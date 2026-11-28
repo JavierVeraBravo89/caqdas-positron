@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CodeBook xmlns="urn:QDA-XML:codebook:1.0" origin="Otro programa 1.0">
+  <Codes>
+    <Code guid="A1B2C3D4-0000-4000-8000-000000000001" name="Adherencia" isCodable="false" color="#FF0000">
+      <Description>Cómo la persona sigue el tratamiento.</Description>
+      <Code guid="A1B2C3D4-0000-4000-8000-000000000002" name="Olvido" isCodable="true" color="#00ff00"/>
+      <Code guid="A1B2C3D4-0000-4000-8000-000000000003" name="Rutina &amp; hábitos" isCodable="true" color="rojo"/>
+    </Code>
+    <Code guid="no-es-guid" name="Familia" isCodable="true"/>
+  </Codes>
+  <Sets>
+    <Set guid="A1B2C3D4-0000-4000-8000-0000000000aa" name="Conjunto">
+      <MemberCode guid="A1B2C3D4-0000-4000-8000-000000000002"/>
+    </Set>
+  </Sets>
+</CodeBook>

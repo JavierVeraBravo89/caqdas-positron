@@ -127,5 +127,21 @@ qda_record_responses <- function(dir) {
   call("source.get", list(guid = "ffffffff-ffff-4fff-8fff-ffffffffffff"), file = "errores/E_NOT_FOUND")
   call("coding.add", list(source_guid = "no-es-guid", start = 0L, end = 1L, code_guid = codes[["Olvido"]]),
        file = "errores/E_VALIDATION")
+  # Importación (etapa A). Va al final para no mover las grabaciones de 0.1.
+  writeBin(charToRaw(enc2utf8(paste0("id;edad;grupo;respuesta\n",
+    "P01;34;A;Me cuesta acordarme de la pastilla de la noche.\n",
+    "P02;51;B;La tomo con el desayuno, nunca se me olvida.\n"))), "encuesta.csv")
+  call("source.importPreview", list(path = "fuentes/E01.txt"))
+  call("table.preview", list(path = "encuesta.csv"))
+  call("table.import", list(spec = list(path = "encuesta.csv", id_column = "id", text_columns = list("respuesta"),
+                                        variable_columns = list(list(column = "edad", type = "Integer"),
+                                                                list(column = "grupo", type = "Text")),
+                                        source_naming = "per_cell")))
+  call("codebook.exportQdc", list(path = "libro.qdc"))
+  call("codebook.importQdc", list(path = "libro.qdc"))
+  writeLines("x", "audio.xyz")
+  call("source.importPreview", list(path = "audio.xyz"), file = "errores/E_UNSUPPORTED_FORMAT")
+  file.create("vacio.txt")
+  call("source.importPreview", list(path = "vacio.txt"), file = "errores/E_EMPTY_IMPORT")
   invisible(written)
 }

@@ -2,8 +2,8 @@
   "openrpc": "1.2.6",
   "info": {
     "title": "Protocolo núcleo R – extensión",
-    "version": "0.1.0",
-    "description": "JSON-RPC 2.0 sobre HTTP local (POST /rpc, cabecera Authorization: Bearer <QDA_TOKEN>). Cada método corresponde a una función exportada del paquete R (x-r-function). Posiciones en puntos de código Unicode, inicio 0, final exclusivo. Toda respuesta trae 'revision'. Las escrituras (x-writes: true) aumentan la revisión en uno y registran el cambio en change_log. Agregar métodos o campos opcionales sube la versión menor; quitar o cambiar significado sube la mayor. El prefijo qda_ es provisional."
+    "version": "0.2.0",
+    "description": "JSON-RPC 2.0 sobre HTTP local (POST /rpc, cabecera Authorization: Bearer <QDA_TOKEN>). Cada método corresponde a una función exportada del paquete R (x-r-function). Posiciones en puntos de código Unicode, inicio 0, final exclusivo. Toda respuesta trae 'revision'. Las escrituras (x-writes: true) aumentan la revisión en uno y registran el cambio en change_log. Agregar métodos o campos opcionales sube la versión menor; quitar o cambiar significado sube la mayor. El prefijo qda_ es provisional. Versión 0.2 (aprobada el 2026-11-28): solo agrega métodos, campos opcionales y errores; los 20 métodos de 0.1 conservan parámetros y significado. Los métodos marcados x-stage B necesitan las migraciones 002 y 003. Todo resultado de análisis trae r_call, la llamada de R que lo reproduce."
   },
   "methods": [
     {
@@ -83,7 +83,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "project.open",
@@ -154,7 +155,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "project.changes",
@@ -218,11 +220,12 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "source.import",
-      "summary": "Importa archivos de texto plano o Markdown como fuentes.",
+      "summary": "Importa archivos como fuentes de texto (desde 0.2: Word, ODT, RTF, HTML, PDF con texto, SRT y VTT; desde la etapa B también imágenes, audio y video).",
       "x-r-function": "qda_import_text",
       "x-writes": true,
       "paramStructure": "by-name",
@@ -236,6 +239,33 @@
             }
           },
           "required": true
+        },
+        {
+          "name": "format",
+          "schema": {
+            "enum": [
+              "auto",
+              "txt",
+              "md",
+              "docx",
+              "odt",
+              "rtf",
+              "html",
+              "pdf",
+              "srt",
+              "vtt"
+            ]
+          },
+          "required": false,
+          "description": "Por omisión auto: se deduce de la extensión."
+        },
+        {
+          "name": "case_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false,
+          "description": "Si se indica, las fuentes importadas quedan como miembros de ese caso."
         }
       ],
       "result": {
@@ -285,7 +315,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "source.list",
@@ -344,7 +375,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "source.get",
@@ -408,7 +440,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "code.list",
@@ -467,7 +500,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "code.create",
@@ -567,7 +601,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "code.update",
@@ -674,7 +709,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "code.move",
@@ -763,7 +799,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "code.merge",
@@ -835,7 +872,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "code.delete",
@@ -900,7 +938,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "coding.add",
@@ -997,7 +1036,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "coding.remove",
@@ -1061,7 +1101,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "selection.update",
@@ -1139,7 +1180,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "segments.query",
@@ -1237,7 +1279,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "note.list",
@@ -1304,7 +1347,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "note.save",
@@ -1399,7 +1443,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "note.delete",
@@ -1463,7 +1508,8 @@
         {
           "$ref": "#/components/errors/E_INTERNAL"
         }
-      ]
+      ],
+      "x-stage": "0.1"
     },
     {
       "name": "search.text",
@@ -1546,6 +1592,3462 @@
         },
         {
           "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ],
+      "x-stage": "0.1"
+    },
+    {
+      "name": "source.importPreview",
+      "summary": "Vista previa de la conversión de un archivo, sin escribir.",
+      "x-r-function": "qda_import_preview",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "format",
+          "schema": {
+            "enum": [
+              "auto",
+              "txt",
+              "md",
+              "docx",
+              "odt",
+              "rtf",
+              "html",
+              "pdf",
+              "srt",
+              "vtt"
+            ]
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "preview": {
+              "$ref": "#/components/schemas/ImportPreview"
+            }
+          },
+          "required": [
+            "revision",
+            "preview"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ],
+      "examples": [
+        {
+          "name": "referencia",
+          "params": [
+            {
+              "name": "path",
+              "value": "entrevista.docx"
+            }
+          ],
+          "result": {
+            "name": "result",
+            "value": {
+              "revision": 49,
+              "preview": {
+                "path": "entrevista.docx",
+                "format": "docx",
+                "n_codepoints": 879,
+                "text_head": "Entrevistadora: ¿Cómo toma sus remedios?\n…",
+                "warnings": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "table.preview",
+      "summary": "Lee una planilla CSV o Excel y propone el tipo de cada columna.",
+      "x-r-function": "qda_table_preview",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "sheet",
+          "schema": {
+            "type": "string"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "preview": {
+              "$ref": "#/components/schemas/TablePreview"
+            }
+          },
+          "required": [
+            "revision",
+            "preview"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "table.import",
+      "summary": "Importa una planilla o encuesta: filas a casos, columnas de texto a fuentes, columnas de atributos a variables.",
+      "x-r-function": "qda_import_table",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "spec",
+          "schema": {
+            "$ref": "#/components/schemas/TableImportSpec"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "report": {
+              "$ref": "#/components/schemas/TableImportReport"
+            }
+          },
+          "required": [
+            "revision",
+            "report"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "codebook.importQdc",
+      "summary": "Importa un libro de códigos REFI-QDA (.qdc); los códigos con el mismo GUID se actualizan.",
+      "x-r-function": "qda_codebook_import",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Code"
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "codes",
+            "warnings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "codebook.exportQdc",
+      "summary": "Exporta el libro de códigos a REFI-QDA (.qdc).",
+      "x-r-function": "qda_codebook_export",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "case.list",
+      "summary": "Lista los casos con sus fuentes y valores de variables.",
+      "x-r-function": "qda_cases",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Case"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "cases"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ],
+      "examples": [
+        {
+          "name": "referencia",
+          "params": [],
+          "result": {
+            "name": "result",
+            "value": {
+              "revision": 49,
+              "cases": [
+                {
+                  "guid": "00000000-0000-4000-8000-000000000101",
+                  "name": "P01",
+                  "description": null,
+                  "source_guids": [
+                    "00000000-0000-4000-8000-000000000003"
+                  ],
+                  "n_selections": 0,
+                  "values": {
+                    "Edad": 64,
+                    "Sexo": "F"
+                  },
+                  "created_at": "2026-11-28T12:00:00Z",
+                  "modified_at": "2026-11-28T12:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "case.save",
+      "summary": "Crea o actualiza un caso (sin guid crea uno nuevo).",
+      "x-r-function": "qda_case_save",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        },
+        {
+          "name": "name",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "description",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "case": {
+              "$ref": "#/components/schemas/Case"
+            }
+          },
+          "required": [
+            "revision",
+            "case"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "case.delete",
+      "summary": "Borra un caso (lógico); sus fuentes no se tocan.",
+      "x-r-function": "qda_case_delete",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "case.assign",
+      "summary": "Agrega o quita fuentes o tramos de un caso.",
+      "x-r-function": "qda_case_assign",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "case_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "add",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseTarget"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "remove",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseTarget"
+            }
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "case": {
+              "$ref": "#/components/schemas/Case"
+            }
+          },
+          "required": [
+            "revision",
+            "case"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "variable.list",
+      "summary": "Lista las variables del proyecto.",
+      "x-r-function": "qda_variables",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Variable"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "variables"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ],
+      "examples": [
+        {
+          "name": "referencia",
+          "params": [],
+          "result": {
+            "name": "result",
+            "value": {
+              "revision": 49,
+              "variables": [
+                {
+                  "guid": "00000000-0000-4000-8000-000000000201",
+                  "name": "Edad",
+                  "type": "Integer",
+                  "description": null,
+                  "n_values": 4
+                },
+                {
+                  "guid": "00000000-0000-4000-8000-000000000202",
+                  "name": "Sexo",
+                  "type": "Text",
+                  "description": null,
+                  "n_values": 4,
+                  "levels": [
+                    "F",
+                    "M"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "variable.save",
+      "summary": "Crea o actualiza una variable; cambiar el tipo convierte los valores o falla con E_VALIDATION.",
+      "x-r-function": "qda_variable_save",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        },
+        {
+          "name": "name",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "type",
+          "schema": {
+            "$ref": "#/components/schemas/VariableType"
+          },
+          "required": true
+        },
+        {
+          "name": "description",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "variable": {
+              "$ref": "#/components/schemas/Variable"
+            }
+          },
+          "required": [
+            "revision",
+            "variable"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "variable.delete",
+      "summary": "Borra una variable y sus valores (lógico).",
+      "x-r-function": "qda_variable_delete",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "variable.setValues",
+      "summary": "Asigna valores a casos o fuentes; value null borra el valor.",
+      "x-r-function": "qda_variable_set",
+      "x-writes": true,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "values",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariableValue"
+            }
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "updated": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "revision",
+            "updated"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "analysis.frequencies",
+      "summary": "Frecuencia de cada código, opcionalmente agrupada.",
+      "x-r-function": "qda_frequencies",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        },
+        {
+          "name": "group_by",
+          "schema": {
+            "enum": [
+              "none",
+              "source",
+              "case",
+              "user",
+              "variable"
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "variable_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false,
+          "description": "Obligatorio si group_by = variable."
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/FrequencyRow"
+              }
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "rows",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ],
+      "examples": [
+        {
+          "name": "referencia",
+          "params": [
+            {
+              "name": "group_by",
+              "value": "none"
+            }
+          ],
+          "result": {
+            "name": "result",
+            "value": {
+              "revision": 49,
+              "rows": [
+                {
+                  "code_guid": "00000000-0000-4000-8000-000000000009",
+                  "code_name": "Olvido",
+                  "code_path": "Barreras > Olvido",
+                  "group_key": null,
+                  "group_label": null,
+                  "n_codings": 4,
+                  "n_sources": 3,
+                  "n_cases": 0,
+                  "n_codepoints": 412
+                }
+              ],
+              "r_call": "caqdas::qda_frequencies(p)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis.cooccurrence",
+      "summary": "Coocurrencia de códigos por superposición o cercanía de tramos.",
+      "x-r-function": "qda_cooccurrence",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        },
+        {
+          "name": "mode",
+          "schema": {
+            "enum": [
+              "overlap",
+              "proximity",
+              "same_source",
+              "same_case"
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "distance",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": false,
+          "description": "Solo para proximity, en puntos de código."
+        },
+        {
+          "name": "include_pairs",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CodeRef"
+              }
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CooccurrenceCell"
+              }
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "codes",
+            "cells",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ],
+      "examples": [
+        {
+          "name": "referencia",
+          "params": [
+            {
+              "name": "mode",
+              "value": "overlap"
+            }
+          ],
+          "result": {
+            "name": "result",
+            "value": {
+              "revision": 49,
+              "codes": [
+                {
+                  "code_guid": "00000000-0000-4000-8000-000000000009",
+                  "code_name": "Olvido",
+                  "code_path": "Barreras > Olvido",
+                  "color": "#E74C3C"
+                },
+                {
+                  "code_guid": "00000000-0000-4000-8000-000000000015",
+                  "code_name": "Rutinas y recordatorios",
+                  "code_path": "Facilitadores > Rutinas y recordatorios",
+                  "color": "#27AE60"
+                }
+              ],
+              "cells": [
+                {
+                  "code_a": "00000000-0000-4000-8000-000000000009",
+                  "code_b": "00000000-0000-4000-8000-000000000015",
+                  "n": 2,
+                  "jaccard": 0.33
+                }
+              ],
+              "r_call": "caqdas::qda_cooccurrence(p, mode = 'overlap')"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis.matrix",
+      "summary": "Matriz de códigos por fuente, caso, valor de variable o codificador.",
+      "x-r-function": "qda_matrix",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        },
+        {
+          "name": "columns",
+          "schema": {
+            "enum": [
+              "source",
+              "case",
+              "variable",
+              "user"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "variable_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CodeRef"
+              }
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/MatrixColumn"
+              }
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/MatrixCell"
+              }
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "rows",
+            "columns",
+            "cells",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "analysis.network",
+      "summary": "Red de códigos: jerarquía, coocurrencias con peso mínimo y, desde la etapa B, relaciones.",
+      "x-r-function": "qda_network",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        },
+        {
+          "name": "include",
+          "schema": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "hierarchy",
+                "cooccurrence",
+                "relation"
+              ]
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "min_weight",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": false
+        },
+        {
+          "name": "mode",
+          "schema": {
+            "enum": [
+              "overlap",
+              "proximity",
+              "same_source",
+              "same_case"
+            ]
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NetworkNode"
+              }
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NetworkEdge"
+              }
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "nodes",
+            "edges",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "analysis.words",
+      "summary": "Frecuencia de palabras en fuentes o en lo codificado con ciertos códigos.",
+      "x-r-function": "qda_words",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        },
+        {
+          "name": "scope",
+          "schema": {
+            "enum": [
+              "sources",
+              "codings"
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "stopwords",
+          "schema": {
+            "enum": [
+              "es",
+              "en",
+              "none"
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "extra_stopwords",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "min_length",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": false
+        },
+        {
+          "name": "top",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "words": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/WordRow"
+              }
+            },
+            "n_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "words",
+            "n_tokens",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "analysis.export",
+      "summary": "Guarda en disco el resultado de un método analysis.* como CSV o Excel.",
+      "x-r-function": "qda_analysis_export",
+      "x-writes": false,
+      "x-stage": "A",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "method",
+          "schema": {
+            "enum": [
+              "analysis.frequencies",
+              "analysis.cooccurrence",
+              "analysis.matrix",
+              "analysis.words",
+              "segments.query",
+              "analysis.agreement"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "params",
+          "schema": {
+            "type": "object"
+          },
+          "required": true
+        },
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "format",
+          "schema": {
+            "enum": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "source.media",
+      "summary": "Información y ruta local del medio de una fuente de imagen, audio o video.",
+      "x-r-function": "qda_source_media",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "media": {
+              "$ref": "#/components/schemas/MediaInfo"
+            }
+          },
+          "required": [
+            "revision",
+            "media"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "coding.addRegion",
+      "summary": "Codifica una región de imagen o un intervalo de audio o video.",
+      "x-r-function": "qda_coding_add_media",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "source_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "code_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "region",
+          "schema": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "required": false
+        },
+        {
+          "name": "time",
+          "schema": {
+            "$ref": "#/components/schemas/TimeSpan"
+          },
+          "required": false
+        },
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "selection": {
+              "$ref": "#/components/schemas/Selection"
+            },
+            "coding": {
+              "$ref": "#/components/schemas/Coding"
+            }
+          },
+          "required": [
+            "revision",
+            "selection",
+            "coding"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "sync.list",
+      "summary": "Puntos de sincronización entre el texto de la transcripción y el medio.",
+      "x-r-function": "qda_sync_points",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "source_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SyncPoint"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "points"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "sync.save",
+      "summary": "Reemplaza los puntos de sincronización de una fuente.",
+      "x-r-function": "qda_sync_points_save",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "source_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "points",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncPoint"
+            }
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "revision",
+            "n"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "graph.list",
+      "summary": "Lista los mapas conceptuales.",
+      "x-r-function": "qda_graphs",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "graphs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/GraphSummary"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "graphs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "graph.get",
+      "summary": "Devuelve un mapa con sus vértices y aristas.",
+      "x-r-function": "qda_graph",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "graph": {
+              "$ref": "#/components/schemas/Graph"
+            }
+          },
+          "required": [
+            "revision",
+            "graph"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "graph.save",
+      "summary": "Crea o reemplaza un mapa completo (sin guid crea uno nuevo).",
+      "x-r-function": "qda_graph_save",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        },
+        {
+          "name": "name",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "description",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "vertices",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraphVertex"
+            }
+          },
+          "required": true
+        },
+        {
+          "name": "edges",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            }
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "graph": {
+              "$ref": "#/components/schemas/Graph"
+            }
+          },
+          "required": [
+            "revision",
+            "graph"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "graph.delete",
+      "summary": "Borra un mapa (lógico).",
+      "x-r-function": "qda_graph_delete",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "relation.list",
+      "summary": "Relaciones con nombre entre códigos.",
+      "x-r-function": "qda_relations",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "relations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CodeRelation"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "relations"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "relation.save",
+      "summary": "Crea o actualiza una relación entre códigos.",
+      "x-r-function": "qda_relation_save",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        },
+        {
+          "name": "from_code",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "to_code",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "type",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "directed",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false
+        },
+        {
+          "name": "description",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "relation": {
+              "$ref": "#/components/schemas/CodeRelation"
+            }
+          },
+          "required": [
+            "revision",
+            "relation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "relation.delete",
+      "summary": "Borra una relación (lógico).",
+      "x-r-function": "qda_relation_delete",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "project.importRefi",
+      "summary": "Crea un proyecto nuevo desde un archivo REFI-QDA (.qdpx).",
+      "x-r-function": "qda_import_refi",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "qdpx_path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Ruta del proyecto .qda que se crea."
+        },
+        {
+          "name": "user",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "project": {
+              "$ref": "#/components/schemas/ProjectInfo"
+            },
+            "report": {
+              "$ref": "#/components/schemas/RefiReport"
+            }
+          },
+          "required": [
+            "revision",
+            "project",
+            "report"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "project.exportRefi",
+      "summary": "Exporta el proyecto abierto a REFI-QDA (.qdpx).",
+      "x-r-function": "qda_export_refi",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "path": {
+              "type": "string"
+            },
+            "report": {
+              "$ref": "#/components/schemas/RefiReport"
+            }
+          },
+          "required": [
+            "revision",
+            "path",
+            "report"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "query.run",
+      "summary": "Ejecuta una consulta de códigos y devuelve los segmentos que la cumplen.",
+      "x-r-function": "qda_query",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "expr",
+          "schema": {
+            "$ref": "#/components/schemas/QueryExpr"
+          },
+          "required": true
+        },
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SegmentRow"
+              }
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "segments",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "query.list",
+      "summary": "Consultas guardadas.",
+      "x-r-function": "qda_queries",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "queries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SavedQuery"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "queries"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "query.save",
+      "summary": "Guarda o actualiza una consulta.",
+      "x-r-function": "qda_query_save",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        },
+        {
+          "name": "name",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "expr",
+          "schema": {
+            "$ref": "#/components/schemas/QueryExpr"
+          },
+          "required": true
+        },
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "query": {
+              "$ref": "#/components/schemas/SavedQuery"
+            }
+          },
+          "required": [
+            "revision",
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "query.delete",
+      "summary": "Borra una consulta guardada.",
+      "x-r-function": "qda_query_delete",
+      "x-writes": true,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "name": "analysis.agreement",
+      "summary": "Acuerdo entre dos codificadores por código (porcentaje y kappa de Cohen por unidad de carácter).",
+      "x-r-function": "qda_agreement",
+      "x-writes": false,
+      "x-stage": "B",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "user_a",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "user_b",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "filter",
+          "schema": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AgreementRow"
+              }
+            },
+            "disagreements": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Disagreement"
+              }
+            },
+            "r_call": {
+              "type": "string",
+              "description": "Llamada de R que reproduce el resultado."
+            }
+          },
+          "required": [
+            "revision",
+            "rows",
+            "disagreements",
+            "r_call"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        },
+        {
+          "$ref": "#/components/errors/E_UNSUPPORTED_FORMAT"
+        },
+        {
+          "$ref": "#/components/errors/E_EMPTY_IMPORT"
+        },
+        {
+          "$ref": "#/components/errors/E_MISSING_DEPENDENCY"
         }
       ]
     }
@@ -1648,6 +5150,23 @@
           },
           "modified_at": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ]
+          },
+          "original_format": {
+            "type": "string"
+          },
+          "case_guids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
           }
         },
         "required": [
@@ -1727,6 +5246,20 @@
           },
           "modified_at": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "region",
+              "time"
+            ],
+            "description": "Si no es text, start y end valen 0 y no se usan."
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "time": {
+            "$ref": "#/components/schemas/TimeSpan"
           }
         },
         "required": [
@@ -1784,6 +5317,17 @@
           },
           "modified_at": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ]
+          },
+          "original_format": {
+            "type": "string"
           }
         },
         "required": [
@@ -1931,6 +5475,26 @@
           },
           "created_at": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "region",
+              "time"
+            ],
+            "description": "Si no es text, start y end valen 0 y no se usan."
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "time": {
+            "$ref": "#/components/schemas/TimeSpan"
+          },
+          "case_guids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
           }
         },
         "required": [
@@ -1960,7 +5524,8 @@
               "selection",
               "code",
               "coding",
-              "case"
+              "case",
+              "graph"
             ]
           },
           "guid": {
@@ -2078,6 +5643,25 @@
               ],
               "additionalProperties": false
             }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -2127,7 +5711,10 @@
               "E_SCHEMA_NEWER",
               "E_NO_PROJECT",
               "E_BUSY",
-              "E_INTERNAL"
+              "E_INTERNAL",
+              "E_UNSUPPORTED_FORMAT",
+              "E_EMPTY_IMPORT",
+              "E_MISSING_DEPENDENCY"
             ]
           },
           "message": {
@@ -2140,6 +5727,1361 @@
         "required": [
           "code",
           "message"
+        ],
+        "additionalProperties": false
+      },
+      "Region": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "w": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "h": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "additionalProperties": false,
+        "description": "Rectángulo en píxeles de la imagen original; origen arriba a la izquierda."
+      },
+      "TimeSpan": {
+        "type": "object",
+        "properties": {
+          "start_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "start_ms",
+          "end_ms"
+        ],
+        "additionalProperties": false,
+        "description": "Intervalo del medio; final exclusivo."
+      },
+      "ImportFormat": {
+        "enum": [
+          "auto",
+          "txt",
+          "md",
+          "docx",
+          "odt",
+          "rtf",
+          "html",
+          "pdf",
+          "srt",
+          "vtt"
+        ]
+      },
+      "ImportPreview": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "auto",
+              "txt",
+              "md",
+              "docx",
+              "odt",
+              "rtf",
+              "html",
+              "pdf",
+              "srt",
+              "vtt"
+            ]
+          },
+          "n_codepoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text_head": {
+            "type": "string",
+            "description": "Primeros 2000 puntos de código del texto canónico."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "path",
+          "format",
+          "n_codepoints",
+          "text_head",
+          "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "TableColumn": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "inferred_type": {
+            "enum": [
+              "Text",
+              "Boolean",
+              "Integer",
+              "Float",
+              "Date",
+              "DateTime"
+            ]
+          },
+          "n_missing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_distinct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "inferred_type",
+          "n_missing",
+          "n_distinct",
+          "examples"
+        ],
+        "additionalProperties": false
+      },
+      "TablePreview": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "n_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableColumn"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "path",
+          "sheets",
+          "sheet",
+          "n_rows",
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "rows trae como máximo 10 filas."
+      },
+      "TableImportSpec": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "id_column": {
+            "type": "string"
+          },
+          "text_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variable_columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "Text",
+                    "Boolean",
+                    "Integer",
+                    "Float",
+                    "Date",
+                    "DateTime"
+                  ]
+                }
+              },
+              "required": [
+                "column",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source_naming": {
+            "enum": [
+              "per_cell",
+              "per_row"
+            ],
+            "description": "per_cell: una fuente por fila y columna de texto (nombre «id – columna»); per_row: una fuente por fila con las columnas como párrafos titulados."
+          }
+        },
+        "required": [
+          "path",
+          "id_column",
+          "text_columns",
+          "variable_columns",
+          "source_naming"
+        ],
+        "additionalProperties": false,
+        "description": "Cada fila crea o actualiza un caso con nombre igual a id_column; sus fuentes quedan como miembros del caso y las columnas de variables como valores del caso."
+      },
+      "TableImportReport": {
+        "type": "object",
+        "properties": {
+          "cases_created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cases_updated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceSummary"
+            }
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "skipped_rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "row",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "cases_created",
+          "cases_updated",
+          "sources",
+          "variables",
+          "skipped_rows"
+        ],
+        "additionalProperties": false
+      },
+      "VariableType": {
+        "enum": [
+          "Text",
+          "Boolean",
+          "Integer",
+          "Float",
+          "Date",
+          "DateTime"
+        ]
+      },
+      "Variable": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/VariableType"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_values": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "type",
+          "description",
+          "n_values"
+        ],
+        "additionalProperties": false,
+        "description": "levels: valores distintos, solo para Text y Boolean, hasta 50."
+      },
+      "Case": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_guids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "n_selections": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "values": {
+            "type": "object",
+            "description": "Nombre de variable → valor (texto, número, lógico o null)."
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "description",
+          "source_guids",
+          "n_selections",
+          "values",
+          "created_at",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "CaseTarget": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "source",
+              "selection"
+            ]
+          },
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          }
+        },
+        "required": [
+          "type",
+          "guid"
+        ],
+        "additionalProperties": false
+      },
+      "VariableValue": {
+        "type": "object",
+        "properties": {
+          "variable_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "target_type": {
+            "enum": [
+              "case",
+              "source"
+            ]
+          },
+          "target_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "variable_guid",
+          "target_type",
+          "target_guid",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "AnalysisFilter": {
+        "type": "object",
+        "properties": {
+          "code_guids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "include_descendants": {
+            "type": "boolean"
+          },
+          "source_guids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "case_guids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "variable": {
+            "type": "object",
+            "properties": {
+              "variable_guid": {
+                "$ref": "#/components/schemas/Guid"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "variable_guid",
+              "values"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "description": "Todos los campos son opcionales; ausente = sin filtro. include_descendants (por omisión true) suma las codificaciones de los subcódigos."
+      },
+      "CodeRef": {
+        "type": "object",
+        "properties": {
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "code_name": {
+            "type": "string"
+          },
+          "code_path": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Color"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code_guid",
+          "code_name",
+          "code_path",
+          "color"
+        ],
+        "additionalProperties": false
+      },
+      "FrequencyRow": {
+        "type": "object",
+        "properties": {
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "code_name": {
+            "type": "string"
+          },
+          "code_path": {
+            "type": "string"
+          },
+          "group_key": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group_label": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_codings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_sources": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_codepoints": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code_guid",
+          "code_name",
+          "code_path",
+          "group_key",
+          "group_label",
+          "n_codings",
+          "n_sources",
+          "n_cases",
+          "n_codepoints"
+        ],
+        "additionalProperties": false,
+        "description": "group_key y group_label son null si no se agrupa."
+      },
+      "CooccurrenceCell": {
+        "type": "object",
+        "properties": {
+          "code_a": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "code_b": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "jaccard": {
+            "type": "number"
+          },
+          "selection_pairs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Guid"
+              }
+            }
+          }
+        },
+        "required": [
+          "code_a",
+          "code_b",
+          "n",
+          "jaccard"
+        ],
+        "additionalProperties": false,
+        "description": "Solo celdas con n > 0 y code_a < code_b. selection_pairs solo si include_pairs."
+      },
+      "MatrixColumn": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "source",
+              "case",
+              "variable_value",
+              "user"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "MatrixCell": {
+        "type": "object",
+        "properties": {
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "column_key": {
+            "type": "string"
+          },
+          "n_codings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pct_row": {
+            "type": "number"
+          },
+          "pct_col": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code_guid",
+          "column_key",
+          "n_codings",
+          "n_units",
+          "pct_row",
+          "pct_col"
+        ],
+        "additionalProperties": false
+      },
+      "NetworkNode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Color"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_codings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "parent_id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code_guid",
+          "label",
+          "color",
+          "n_codings",
+          "parent_id"
+        ],
+        "additionalProperties": false
+      },
+      "NetworkEdge": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "hierarchy",
+              "cooccurrence",
+              "relation"
+            ]
+          },
+          "weight": {
+            "type": "number"
+          },
+          "label": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "directed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind",
+          "weight",
+          "label",
+          "directed"
+        ],
+        "additionalProperties": false
+      },
+      "WordRow": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_sources": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "word",
+          "n",
+          "n_sources"
+        ],
+        "additionalProperties": false
+      },
+      "MediaInfo": {
+        "type": "object",
+        "properties": {
+          "source_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ]
+          },
+          "mime": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "Ruta absoluta en el disco local, dentro de <proyecto>.qda-media/."
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "source_guid",
+          "kind",
+          "mime",
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "additionalProperties": false
+      },
+      "SyncPoint": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "position",
+          "ms"
+        ],
+        "additionalProperties": false
+      },
+      "GraphVertex": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "target_type": {
+            "enum": [
+              "code",
+              "source",
+              "note",
+              "case",
+              "selection",
+              "free"
+            ]
+          },
+          "target_guid": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Guid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Color"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shape": {
+            "enum": [
+              "rectangle",
+              "ellipse",
+              "note"
+            ]
+          }
+        },
+        "required": [
+          "guid",
+          "target_type",
+          "target_guid",
+          "label",
+          "x",
+          "y",
+          "color",
+          "shape"
+        ],
+        "additionalProperties": false
+      },
+      "GraphEdge": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "from": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "to": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "label": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "directed": {
+            "type": "boolean"
+          },
+          "relation_guid": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Guid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "guid",
+          "from",
+          "to",
+          "label",
+          "directed",
+          "relation_guid"
+        ],
+        "additionalProperties": false
+      },
+      "GraphSummary": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "n_vertices": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "n_vertices",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "Graph": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vertices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraphVertex"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            }
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "modified_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "description",
+          "vertices",
+          "edges",
+          "created_by",
+          "created_at",
+          "modified_by",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "CodeRelation": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "from_code": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "to_code": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "type": {
+            "type": "string",
+            "description": "Texto libre; la interfaz sugiere «es parte de», «causa», «contradice», «se asocia con»."
+          },
+          "directed": {
+            "type": "boolean"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_graphs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "guid",
+          "from_code",
+          "to_code",
+          "type",
+          "directed",
+          "description",
+          "n_graphs"
+        ],
+        "additionalProperties": false
+      },
+      "QueryExpr": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "enum": [
+              "code",
+              "and",
+              "or",
+              "not",
+              "near",
+              "followed_by"
+            ]
+          },
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueryExpr"
+            }
+          },
+          "distance": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false,
+        "description": "code usa code_guid; and, or y not usan args; near y followed_by usan args (dos) y distance en puntos de código (0 = superpuestos)."
+      },
+      "SavedQuery": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expr": {
+            "$ref": "#/components/schemas/QueryExpr"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/AnalysisFilter"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "expr",
+          "filter",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "AgreementRow": {
+        "type": "object",
+        "properties": {
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "code_path": {
+            "type": "string"
+          },
+          "n_units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent_agreement": {
+            "type": "number"
+          },
+          "kappa": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code_guid",
+          "code_path",
+          "n_units",
+          "percent_agreement",
+          "kappa"
+        ],
+        "additionalProperties": false
+      },
+      "Disagreement": {
+        "type": "object",
+        "properties": {
+          "source_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "coded_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "not_coded_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          }
+        },
+        "required": [
+          "source_guid",
+          "start",
+          "end",
+          "code_guid",
+          "coded_by",
+          "not_coded_by"
+        ],
+        "additionalProperties": false
+      },
+      "RefiReport": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "codes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "codings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "variables": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "graphs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "element",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sources",
+          "codes",
+          "codings",
+          "notes",
+          "cases",
+          "variables",
+          "graphs",
+          "warnings"
         ],
         "additionalProperties": false
       }
@@ -2204,6 +7146,27 @@
       "E_INTERNAL": {
         "code": -32009,
         "message": "E_INTERNAL",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_UNSUPPORTED_FORMAT": {
+        "code": -32010,
+        "message": "E_UNSUPPORTED_FORMAT",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_EMPTY_IMPORT": {
+        "code": -32011,
+        "message": "E_EMPTY_IMPORT",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_MISSING_DEPENDENCY": {
+        "code": -32012,
+        "message": "E_MISSING_DEPENDENCY",
         "data": {
           "$ref": "#/components/schemas/ErrorData"
         }

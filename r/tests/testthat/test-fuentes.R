@@ -35,7 +35,7 @@ test_that("la importaci\u00f3n omite con motivo lo inv\u00e1lido, lo repetido y 
   ok <- withr::local_tempfile(fileext = ".txt"); writeLines("hola", ok)
   copia <- withr::local_tempfile(fileext = ".md"); writeLines("hola", copia)
   latin1 <- withr::local_tempfile(fileext = ".txt"); writeBin(as.raw(c(0x63, 0x61, 0x66, 0xe9)), latin1)
-  pdf <- withr::local_tempfile(fileext = ".pdf"); writeLines("x", pdf)
+  pdf <- withr::local_tempfile(fileext = ".xyz"); writeLines("x", pdf)
   r <- qda_import_text(c(ok, copia, latin1, pdf, "/no/existe.txt"))
   expect_equal(nrow(r$imported), 1L)
   expect_equal(nrow(r$skipped), 4L)

@@ -1,0 +1,26 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 26,
+    "method": "source.importPreview",
+    "params": {
+      "path": "fuentes/E01.txt"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 26,
+    "result": {
+      "revision": 49,
+      "preview": {
+        "path": "fuentes/E01.txt",
+        "format": "txt",
+        "n_codepoints": 879,
+        "text_head": "Entrevista E01 (sintética). Participante: mujer, 62 años, zona urbana.\n\nE: ¿Cómo ha sido para usted tomar los remedios para la presión?\nP: Al principio me costó mucho. Me olvidaba de la pastilla de la noche porque llegaba cansada del trabajo. Ahora la dejo al lado del cepillo de dientes y ya no se me pasa.\nE: ¿Y qué le dijeron en el consultorio cuando empezó?\nP: La doctora me explicó bien, con calma. Me dibujó en un papel cómo funciona el corazón. Eso me dio confianza, porque antes nadie me había explicado nada.\nE: ¿Ha tenido dificultades para conseguir los medicamentos?\nP: A veces no hay en la farmacia del consultorio y tengo que comprarlos. Son como doce mil pesos al mes, y con la pensión no siempre alcanza.\nE: ¿Alguien la ayuda en la casa?\nP: Mi hija me llama todas las noches para preguntarme si me tomé la pastilla. Sin ella creo que habría dejado el tratamiento.\n",
+        "warnings": [
+
+        ]
+      }
+    }
+  }
+}

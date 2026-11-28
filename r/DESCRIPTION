@@ -26,7 +26,13 @@ Imports:
 Suggests:
     testthat (>= 3.0.0),
     withr,
-    curl
+    curl,
+    readxl,
+    pdftools,
+    xml2,
+    writexl
+SystemRequirements: Pandoc (opcional, para Word, ODT, RTF y HTML; Positron
+    lo trae con Quarto)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1

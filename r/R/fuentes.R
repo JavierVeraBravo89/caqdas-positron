@@ -22,37 +22,60 @@ text_sha256 <- function(txt) {
   as.character(unclass(as.character(openssl::sha256(charToRaw(enc2utf8(txt))))))
 }
 
-#' Importar archivos de texto
+#' Importar archivos como fuentes
 #'
-#' Importa archivos de texto plano o Markdown como fuentes. El texto se guarda
-#' en forma canónica (UTF-8, saltos LF, sin BOM) junto con su `sha256`; el
-#' archivo original se guarda tal cual.
+#' Importa texto plano, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF,
+#' HTML, PDF con capa de texto y subtítulos (`.srt`, `.vtt`). Word, ODT, RTF
+#' y HTML se convierten con Pandoc (el que trae Quarto en Positron, o el que
+#' indique `options(caqdas.pandoc = ...)`); PDF, con el paquete 'pdftools'.
+#' El texto se guarda en forma canónica (UTF-8, saltos LF, sin BOM) junto con
+#' su `sha256`; el archivo original se guarda tal cual.
+#'
+#' Si falta Pandoc o 'pdftools' para algún archivo, no se importa ninguno y
+#' el error es `E_MISSING_DEPENDENCY`, con instrucciones en `details`.
 #'
 #' @param paths Rutas de los archivos.
 #' @param names Nombres de las fuentes; por omisión, el nombre del archivo.
-#' @return Lista con `imported` (tabla de fuentes importadas) y `skipped`
-#'   (tabla con `path` y `reason`), invisible.
+#' @param format `"auto"` (por la extensión de cada archivo) o uno de
+#'   `"txt"`, `"md"`, `"docx"`, `"odt"`, `"rtf"`, `"html"`, `"pdf"`,
+#'   `"srt"`, `"vtt"`, que se aplica a todos.
+#' @param case_guid GUID de un caso; si se indica, las fuentes importadas
+#'   quedan como miembros de ese caso.
+#' @return Lista con `imported` (tabla de fuentes importadas), `skipped`
+#'   (tabla con `path` y `reason`) y `warnings` (tabla con `path` y
+#'   `message`), invisible.
 #' @export
-qda_import_text <- function(paths, names = NULL) {
+qda_import_text <- function(paths, names = NULL, format = "auto", case_guid = NULL) {
   p <- current_project()
   if (!is.character(paths) || length(paths) == 0)
     qda_abort("E_VALIDATION", "'paths' debe ser un vector de rutas")
   if (is.null(names)) names <- basename(paths)
   if (length(names) != length(paths)) qda_abort("E_VALIDATION", "'names' debe tener el largo de 'paths'")
+  if (!is.null(case_guid)) imp_case_live(p$con, case_guid)
   skipped <- data.frame(path = character(), reason = character(), stringsAsFactors = FALSE)
+  warns <- data.frame(path = character(), message = character(), stringsAsFactors = FALSE)
+  fmts <- vapply(paths, function(f) resolve_format(f, format) %||% NA_character_, "", USE.NAMES = FALSE)
+  # Las dependencias se revisan antes de leer nada: o se puede todo, o se avisa.
+  present <- file.exists(paths) & !dir.exists(paths)
+  need <- unique(fmts[present & !is.na(fmts)])
+  if (any(need %in% c("docx", "odt", "rtf", "html"))) require_pandoc(need[need %in% c("docx", "odt", "rtf", "html")][1])
+  if ("pdf" %in% need && !has_pkg("pdftools"))
+    missing_dependency("el paquete pdftools", "PDF", "Inst\u00e1lelo con install.packages(\"pdftools\").")
   todo <- list()
   for (k in seq_along(paths)) {
     f <- paths[k]
-    ext <- tolower(tools::file_ext(f))
+    fmt <- fmts[k]
     reason <- NULL
-    if (!file.exists(f) || dir.exists(f)) reason <- "no existe el archivo"
-    else if (!ext %in% c("txt", "md", "markdown", "text", "")) reason <- sprintf("formato no admitido: .%s", ext)
+    if (!present[k]) reason <- "no existe el archivo"
+    else if (is.na(fmt)) reason <- unsupported_reason(f)
     if (is.null(reason)) {
-      bytes <- readBin(f, "raw", file.info(f)$size)
-      txt <- canonical_text(bytes)
-      if (is.null(txt)) reason <- "el archivo no es texto UTF-8 v\u00e1lido"
+      res <- tryCatch(convert_file(f, fmt),
+                      error = function(e) if (inherits(e, "qda_error")) stop(e) else conditionMessage(e))
+      if (is.character(res)) reason <- res
+      else if (!nzchar(trimws(res$text))) reason <- if (fmt == "pdf") "el PDF no tiene capa de texto (posiblemente es un escaneo)" else "no tiene texto"
     }
     if (is.null(reason)) {
+      txt <- res$text
       sha <- text_sha256(txt)
       dup <- DBI::dbGetQuery(p$con, "SELECT name FROM source WHERE sha256 = ? AND deleted_at IS NULL",
                              params = list(sha))
@@ -63,28 +86,24 @@ qda_import_text <- function(paths, names = NULL) {
       skipped[nrow(skipped) + 1, ] <- list(f, reason)
       next
     }
-    fmt <- if (ext %in% c("md", "markdown")) "md" else "txt"
-    todo[[length(todo) + 1]] <- list(name = names[k], txt = txt, sha = sha, fmt = fmt, bytes = bytes)
+    for (w in res$warnings) warns[nrow(warns) + 1, ] <- list(f, w)
+    todo[[length(todo) + 1]] <- list(name = names[k], txt = txt, sha = sha, fmt = fmt, bytes = res$bytes)
   }
   guids <- character()
   if (length(todo) > 0) {
     guids <- write_tx(function(ctx) {
       vapply(todo, function(t) {
-        g <- new_guid()
-        DBI::dbExecute(ctx$con,
-          "INSERT INTO source (guid, name, description, plain_text, sha256, n_codepoints, original_format,
-             original_blob, created_by, created_at, modified_by, modified_at)
-           VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-          params = list(g, t$name, t$txt, t$sha, nchar(t$txt, type = "chars"), t$fmt,
-                        list(t$bytes), ctx$user, ctx$now, ctx$user, ctx$now))
-        log_change(ctx, "source", g, "import",
-                   after = list(name = t$name, sha256 = t$sha, n_codepoints = nchar(t$txt, type = "chars")))
+        g <- imp_insert_source(ctx, t$name, t$txt, t$fmt, t$bytes)
+        if (!is.null(case_guid)) {
+          imp_case_add_source(ctx, case_guid, g)
+          imp_touch_case(ctx, case_guid)
+        }
         g
       }, character(1))
     }, p)
   }
   src <- qda_sources()
-  invisible(list(imported = src[match(guids, src$guid), , drop = FALSE], skipped = skipped))
+  invisible(list(imported = src[match(guids, src$guid), , drop = FALSE], skipped = skipped, warnings = warns))
 }
 
 #' Fuentes del proyecto

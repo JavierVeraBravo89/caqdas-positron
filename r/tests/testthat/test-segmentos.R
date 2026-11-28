@@ -6,7 +6,8 @@ test_that("criterio de \u00e9xito: tres l\u00edneas devuelven 26 filas con las c
   seg <- qda_segments()
   expect_equal(nrow(seg), 26L)
   schema <- qda_contract()$components$schemas$SegmentRow
-  expect_identical(names(seg), names(schema$properties))
+  expect_true(all(names(seg) %in% names(schema$properties)))
+  expect_true(all(unlist(schema$required) %in% names(seg)))
   expect_type(seg$start, "integer")
   expect_true(all(seg$origin == "human"))
   expect_true(all(seg$coder == "Referencia"))

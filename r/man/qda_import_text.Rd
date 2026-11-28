@@ -2,21 +2,36 @@
 % Please edit documentation in R/fuentes.R
 \name{qda_import_text}
 \alias{qda_import_text}
-\title{Importar archivos de texto}
+\title{Importar archivos como fuentes}
 \usage{
-qda_import_text(paths, names = NULL)
+qda_import_text(paths, names = NULL, format = "auto", case_guid = NULL)
 }
 \arguments{
 \item{paths}{Rutas de los archivos.}
 
 \item{names}{Nombres de las fuentes; por omisión, el nombre del archivo.}
+
+\item{format}{\code{"auto"} (por la extensión de cada archivo) o uno de
+\code{"txt"}, \code{"md"}, \code{"docx"}, \code{"odt"}, \code{"rtf"}, \code{"html"}, \code{"pdf"},
+\code{"srt"}, \code{"vtt"}, que se aplica a todos.}
+
+\item{case_guid}{GUID de un caso; si se indica, las fuentes importadas
+quedan como miembros de ese caso.}
 }
 \value{
-Lista con \code{imported} (tabla de fuentes importadas) y \code{skipped}
-(tabla con \code{path} y \code{reason}), invisible.
+Lista con \code{imported} (tabla de fuentes importadas), \code{skipped}
+(tabla con \code{path} y \code{reason}) y \code{warnings} (tabla con \code{path} y
+\code{message}), invisible.
 }
 \description{
-Importa archivos de texto plano o Markdown como fuentes. El texto se guarda
-en forma canónica (UTF-8, saltos LF, sin BOM) junto con su \code{sha256}; el
-archivo original se guarda tal cual.
+Importa texto plano, Markdown, Word (\code{.docx}), OpenDocument (\code{.odt}), RTF,
+HTML, PDF con capa de texto y subtítulos (\code{.srt}, \code{.vtt}). Word, ODT, RTF
+y HTML se convierten con Pandoc (el que trae Quarto en Positron, o el que
+indique \code{options(caqdas.pandoc = ...)}); PDF, con el paquete 'pdftools'.
+El texto se guarda en forma canónica (UTF-8, saltos LF, sin BOM) junto con
+su \code{sha256}; el archivo original se guarda tal cual.
+}
+\details{
+Si falta Pandoc o 'pdftools' para algún archivo, no se importa ninguno y
+el error es \code{E_MISSING_DEPENDENCY}, con instrucciones en \code{details}.
 }
