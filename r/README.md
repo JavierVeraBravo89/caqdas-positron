@@ -34,6 +34,19 @@ Para probar sin datos propios, `qda_example("referencia.qda")` crea el proyecto 
 | `qda_export()` | Guarda un análisis o la tabla de segmentos en CSV o Excel | `analysis.export` |
 | `qda_serve()` | Servidor JSON-RPC local para la extensión | los métodos implementados; el resto da -32601 |
 | `qda_record_responses()` | Regenera `contract/recorded/` | |
+| `qda_import_text(paths, format, case_guid)` | Importa txt, md, docx, odt, rtf, html, pdf, srt y vtt | `source.import` |
+| `qda_import_preview()` | Vista previa de la conversión, sin escribir | `source.importPreview` |
+| `qda_table_preview()`, `qda_import_table()` | Planillas CSV y Excel: filas a casos, columnas a fuentes y variables | `table.preview`, `table.import` |
+| `qda_codebook_import()`, `qda_codebook_export()` | Libro de códigos REFI-QDA (`.qdc`) | `codebook.importQdc`, `codebook.exportQdc` |
+
+## Importación (contrato 0.2, etapa A)
+
+- Word, ODT, RTF y HTML pasan por Pandoc. El núcleo lo busca en `options(caqdas.pandoc)`, `QDA_PANDOC`, `RSTUDIO_PANDOC`, el `PATH` y el Quarto que trae Positron (`<Positron>/resources/app/quarto/bin/tools/`), o el de `QUARTO_PATH`. PDF usa `pdftools`; Excel, `readxl`; `.qdc`, `xml2` (los tres en Suggests).
+- Si falta una dependencia, la respuesta es `E_MISSING_DEPENDENCY` (-32012) con `details.dependency`, `details.needed_for` y `details.install`, y no se importa ningún archivo del lote.
+- Un archivo de formato desconocido o ilegible queda en `skipped` con su motivo en `source.import`, y da `E_UNSUPPORTED_FORMAT` (-32010) en `source.importPreview`. Un PDF sin capa de texto (escaneo) da `E_EMPTY_IMPORT` (-32011) en la vista previa y queda omitido en la importación.
+- Subtítulos: una intervención por párrafo, `<v Nombre>` de VTT queda como «Nombre: texto», y las marcas de tiempo se descartan hasta la etapa B (`sync_point`).
+- Planillas: CSV con coma, punto y coma o tabulador, en UTF-8 o Windows-1252. Las filas sin identificador o con identificador repetido quedan en `skipped_rows`. Un valor que no cabe en el tipo elegido detiene la importación con `E_VALIDATION` y la lista de celdas en `details.cells`. Reimportar la misma planilla actualiza los casos y no duplica fuentes. Los valores se guardan como texto: `TRUE`/`FALSE`, fechas ISO 8601 y punto decimal.
+- `.qdc`: un código con el mismo GUID se actualiza; sin GUID conocido pero con el mismo nombre en el mismo nivel, se reutiliza. Los `Sets` se ignoran con aviso. La exportación omite los códigos candidatos.
 
 ## Reglas que fija el núcleo
 

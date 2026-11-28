@@ -31,6 +31,9 @@ test_that("los m\u00e9todos implementados responden conforme al contrato", {
   all <- vapply(qda_contract()$methods, `[[`, "", "name")
   expect_true(all(c(vapply(qda_contract()$methods[vapply(qda_contract()$methods, function(m) identical(m$`x-stage`, "0.1"), NA)],
                            `[[`, "", "name")) %in% methods))
+  # Los m\u00e9todos del contrato a\u00fan sin implementar responden -32601.
+  for (m in setdiff(all, methods))
+    expect_equal(rpc(m)$error$code, -32601L, info = m)
   checked <- character()
   for (m in methods) {
     f <- file.path(d, paste0(m, ".json"))

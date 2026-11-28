@@ -1,0 +1,81 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 27,
+    "method": "table.preview",
+    "params": {
+      "path": "encuesta.csv"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 27,
+    "result": {
+      "revision": 49,
+      "preview": {
+        "path": "encuesta.csv",
+        "sheets": [
+
+        ],
+        "sheet": "",
+        "n_rows": 2,
+        "columns": [
+          {
+            "name": "id",
+            "inferred_type": "Text",
+            "n_missing": 0,
+            "n_distinct": 2,
+            "examples": [
+              "P01",
+              "P02"
+            ]
+          },
+          {
+            "name": "edad",
+            "inferred_type": "Integer",
+            "n_missing": 0,
+            "n_distinct": 2,
+            "examples": [
+              "34",
+              "51"
+            ]
+          },
+          {
+            "name": "grupo",
+            "inferred_type": "Text",
+            "n_missing": 0,
+            "n_distinct": 2,
+            "examples": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "name": "respuesta",
+            "inferred_type": "Text",
+            "n_missing": 0,
+            "n_distinct": 2,
+            "examples": [
+              "Me cuesta acordarme de la pastilla de la noche.",
+              "La tomo con el desayuno, nunca se me olvida."
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "P01",
+            "34",
+            "A",
+            "Me cuesta acordarme de la pastilla de la noche."
+          ],
+          [
+            "P02",
+            "51",
+            "B",
+            "La tomo con el desayuno, nunca se me olvida."
+          ]
+        ]
+      }
+    }
+  }
+}

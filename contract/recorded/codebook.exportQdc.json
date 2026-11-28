@@ -1,0 +1,18 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 29,
+    "method": "codebook.exportQdc",
+    "params": {
+      "path": "libro.qdc"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 29,
+    "result": {
+      "revision": 50,
+      "path": "./libro.qdc"
+    }
+  }
+}

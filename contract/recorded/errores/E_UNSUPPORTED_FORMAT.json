@@ -1,0 +1,36 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 31,
+    "method": "source.importPreview",
+    "params": {
+      "path": "audio.xyz"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 31,
+    "error": {
+      "code": -32010,
+      "message": "E_UNSUPPORTED_FORMAT",
+      "data": {
+        "code": "E_UNSUPPORTED_FORMAT",
+        "message": "No se puede importar 'audio.xyz': formato no admitido: .xyz",
+        "details": {
+          "path": "audio.xyz",
+          "supported": [
+            "txt",
+            "md",
+            "docx",
+            "odt",
+            "rtf",
+            "html",
+            "pdf",
+            "srt",
+            "vtt"
+          ]
+        }
+      }
+    }
+  }
+}

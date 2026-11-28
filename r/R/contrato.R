@@ -122,10 +122,12 @@ rpc_handlers <- list(
   "project.open" = function(a) { qda_open(a$path, a$user); list(project = project_info()) },
   "project.changes" = function(a) list(changes = qda_changes(a$since)),
   "source.import" = function(a) {
-    r <- qda_import_text(as_chr(a$paths))
-    list(report = list(imported = df_rows(r$imported), skipped = df_rows(r$skipped)))
+    r <- qda_import_text(as_chr(a$paths), format = a$format %||% "auto", case_guid = a$case_guid)
+    report <- list(imported = source_summaries(current_project()$con, r$imported$guid), skipped = df_rows(r$skipped))
+    if (nrow(r$warnings)) report$warnings <- df_rows(r$warnings)
+    list(report = report)
   },
-  "source.list" = function(a) list(sources = df_rows(qda_sources())),
+  "source.list" = function(a) list(sources = source_summaries(current_project()$con, qda_sources()$guid)),
   "source.get" = function(a) list(source = qda_source(a$guid)),
   "code.list" = function(a) list(codes = qda_codes(tree = TRUE)),
   "code.create" = function(a) list(code = qda_code_add(a$name, a$parent_guid, a$color, a$description, a$guid)),
