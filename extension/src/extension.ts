@@ -71,10 +71,20 @@ export function activate(ctx: vscode.ExtensionContext): void {
     return client;
   };
 
+  /** Cierra las pestañas de fuentes del proyecto (esquema qda:), incluidas las que no están a la vista. */
+  const closeSourceTabs = async () => {
+    const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => {
+      const input = t.input;
+      return input instanceof vscode.TabInputText && input.uri.scheme === SCHEME;
+    });
+    if (tabs.length) await vscode.window.tabGroups.close(tabs, true).then(undefined, () => false);
+  };
+
   const shutdown = async () => {
     unsubscribe?.(); unsubscribe = undefined;
     setClient(undefined);
     project = undefined;
+    await closeSourceTabs();
     docs.clear();
     hub.closeAll();
     sync.code = undefined; sync.hide();
