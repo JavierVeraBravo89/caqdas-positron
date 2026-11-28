@@ -60,6 +60,20 @@ export class SessionSync implements vscode.Disposable {
     return r;
   }
 
+  /**
+   * Ejecuta código a la vista del usuario en la consola de R («Ver código R»
+   * → «Ejecutar»). Sin la API de Positron, lo copia al portapapeles.
+   */
+  async runVisible(code: string): Promise<'ran' | 'copied'> {
+    if (!this.api) {
+      await vscode.env.clipboard.writeText(code);
+      vscode.window.showInformationMessage('Copié el código al portapapeles; pégalo en tu consola de R.');
+      return 'copied';
+    }
+    await this.api.runtime.executeCode('r', code, true);
+    return 'ran';
+  }
+
   /** El botón de la barra de estado: ejecuta a la vista del usuario. */
   async manual(): Promise<SyncOutcome> {
     if (!this.code) {

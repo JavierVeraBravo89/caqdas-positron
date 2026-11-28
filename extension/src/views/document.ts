@@ -158,6 +158,33 @@ export class SourceDocuments implements vscode.TextDocumentContentProvider, vsco
     return out;
   }
 
+  /** Selecciona y muestra un tramo [start, end) en puntos de código. */
+  reveal(editor: vscode.TextEditor, start: number, end: number): void {
+    const l = this.loaded.get(editor.document.uri.query);
+    if (!l) return;
+    const a = editor.document.positionAt(l.map.toUtf16(start));
+    const b = editor.document.positionAt(l.map.toUtf16(end));
+    editor.selection = new vscode.Selection(a, b);
+    editor.revealRange(new vscode.Range(a, b), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+  }
+
+  /** Tramos ya existentes (con alguna codificación) bajo el cursor. */
+  selectionsAtCursor(editor: vscode.TextEditor): { guid: Guid; label: string }[] {
+    const l = this.loaded.get(editor.document.uri.query);
+    if (!l) return [];
+    const cp = l.map.toCodepoint(editor.document.offsetAt(editor.selection.active));
+    return l.source.selections.filter((s) => s.start <= cp && cp < s.end).map((s) => {
+      const text = l.source.text.slice(l.map.toUtf16(s.start), l.map.toUtf16(s.end));
+      return { guid: s.guid, label: `«${text.slice(0, 60)}${text.length > 60 ? '…' : ''}»` };
+    });
+  }
+
+  /** GUID de la fuente abierta en el editor, si es una fuente. */
+  sourceOf(editor: vscode.TextEditor): { guid: Guid; name: string } | undefined {
+    const l = this.loaded.get(editor.document.uri.query);
+    return l ? { guid: l.source.guid, name: l.source.name } : undefined;
+  }
+
   dispose(): void {
     this.clear();
     this.emitter.dispose();

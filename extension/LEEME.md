@@ -1,6 +1,29 @@
 # Extensión de Positron
 
-Panel de codificación cualitativa. Habla con el núcleo R por el contrato de `../contract/qda-rpc.openrpc.json` (JSON-RPC 2.0 sobre HTTP local). Mientras el núcleo no esté, trabaja contra un servidor simulado en memoria que implementa los 20 métodos.
+Análisis cualitativo dentro de Positron, sin escribir código. Habla con el núcleo R por el contrato (JSON-RPC 2.0 sobre HTTP local): los 20 métodos de 0.1 y los de la etapa A de 0.2 (`../contract/0.2/`). Con un núcleo 0.1, las funciones nuevas responden -32601 y la interfaz dice «función aún no disponible en esta versión del núcleo». Sin R, trabaja contra un servidor simulado en memoria que implementa todos esos métodos.
+
+## Interfaz sin código (etapa A, U1-U6)
+
+La barra lateral «CAQDAS» tiene cuatro paneles: **Inicio**, **Fuentes**, **Libro de códigos** y **Memos**. Todo se hace con botones, menús del botón derecho y arrastrar y soltar.
+
+| Ítem | Dónde | Qué hace |
+| --- | --- | --- |
+| U1 | Inicio | Nuevo, abrir y cerrar proyecto; proyecto de ejemplo; simulador. Importar con «Elegir archivos…» o arrastrando (con Mayús en el panel Inicio, o directo sobre «Fuentes»). Los documentos pasan por una vista previa (`source.importPreview`) con caso opcional; las planillas (.csv, .tsv, .xlsx) abren el asistente (`table.preview`, `table.import`); los .qdc van a `codebook.importQdc` |
+| U2 | Libro de códigos | Botón derecho: subcódigo, renombrar, color (paleta o hexadecimal), definición, agrupador, mover, fusionar, borrar, ver segmentos, memo. Arrastrar un código sobre otro lo vuelve subcódigo. Importar y exportar .qdc en el menú del panel. Íconos con el color exacto de cada código |
+| U3 | Casos y variables | Tabla editable de casos con una columna por variable (editor según el tipo), alta y cambio de variables, asignar fuentes. En «Fuentes», botón derecho → «Asignar a un caso…» (admite selección múltiple) |
+| U4 | Memos | Lista y editor de memos vinculados a proyecto, fuente, tramo, código o caso. Se crean desde el panel, desde el botón derecho de fuentes y códigos, desde la tabla de casos y desde el visor («Escribir memo sobre esta fuente o tramo…») |
+| U5 | Recuperar y buscar | Segmentos por código (con subcódigos), fuente, caso y texto; búsqueda literal con contexto resaltado y «codificar todos los resultados». Un clic abre el pasaje seleccionado en su fuente. Exporta a CSV o Excel |
+| U6 y A1-A6 | Análisis | Frecuencias (barras, agrupables por fuente, caso, codificador o variable), coocurrencias (mapa de calor), matriz (códigos por fuente, caso, valor de variable o codificador), red de códigos (Cytoscape.js, arrastrable, umbral deslizante) y palabras (nube y tabla, palabras vacías editables). Filtros comunes por códigos, fuente, caso y variable. Clic en una barra, celda, nodo o arista muestra los pasajes. Cada vista exporta la tabla (`analysis.export`, CSV o Excel) y el gráfico (PNG o SVG), y tiene «Ver código R» con la llamada `r_call` antecedida de `p <- caqdas::qda_open(...)`, para copiar o ejecutar en la consola |
+
+Las páginas están en `media/` (JavaScript sin compilar, una por panel, más `comun.js` y `comun.css`). Hablan con la extensión por mensajes: `rpc` reenvía un método del contrato y `host` pide lo que solo la extensión puede hacer (diálogos de archivos, abrir un pasaje, copiar, consola de R). `src/views/webview.ts` arma cada página con una política de seguridad que solo deja cargar archivos de la propia extensión. Vega-Lite 6, Vega 6 y Cytoscape.js 3 se copian de `node_modules` a `media/vendor/` en cada build (`scripts/copiar-vendor.js`, con sus licencias en `LICENCIAS.txt`), así que todo funciona sin conexión. La página de análisis permite `'unsafe-eval'` porque Vega compila sus expresiones; las demás no.
+
+Para ver las páginas en un navegador, sin Positron: `npm run build && node scripts/vista-previa.js` y abrir http://127.0.0.1:7300/. Usa el simulador con el proyecto de referencia.
+
+### Simulador de la etapa A
+
+`src/mock/stageA.ts` implementa los 19 métodos de la etapa A; `src/mock/formats.ts` convierte Word, ODT, RTF, HTML, SRT y VTT y lee CSV y Excel sin dependencias (el núcleo R usa Pandoc, pdftools y readxl); `src/mock/xlsx.ts` escribe Excel. El PDF responde `E_MISSING_DEPENDENCY` con la instalación sugerida, para probar ese aviso. El proyecto de referencia trae en el simulador cuatro casos (P01 a P04, uno por entrevista) con Edad y Sexo, solo para demostrar la interfaz.
+
+Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reciben el proyecto como primer argumento `p` y `r_call` empieza con `caqdas::qda_xxx(p` seguido de los argumentos que no son los de por omisión; `qda_cases(p)` y `qda_variables(p)` para casos y variables; matrix trae todas las celdas, incluidos ceros; sin valor de variable la clave es `"NA"` y la etiqueta «(sin valor)»; por omisión mode `overlap`, distance 100, min_weight 1, include jerarquía y coocurrencias; words con scope `sources`, stopwords `es`, min_length 3 y top 100 (0 = todas).
 
 ## Estructura
 
@@ -12,9 +35,10 @@ Panel de codificación cualitativa. Habla con el núcleo R por el contrato de `.
 | `src/core/process.ts` | Lanza `Rscript -e "caqdas::qda_serve()"`, espera la línea `qda-ready` y verifica el protocolo (X2, primera versión) |
 | `src/views/document.ts` | Visor de fuentes con tramos resaltados por código, y conversión de la selección a posiciones del contrato (X4 y X5, primera versión) |
 | `src/positron/sessionSync.ts` | Único punto que usa la API de Positron: refresca `segmentos` en la consola de R. Si la API no está, muestra un botón |
-| `src/mock/` | Núcleo simulado: `store.ts` (los 20 métodos en memoria), `server.ts` (transporte HTTP), `reference.ts` (carga `../referencia/`), `cli.ts` |
-| `src/views/` | Paneles «Fuentes» y «Libro de códigos» |
-| `test/` | Pruebas con `node --test` |
+| `src/mock/` | Núcleo simulado: `store.ts` (los 20 métodos de 0.1 en memoria), `stageA.ts` (etapa A), `formats.ts` y `xlsx.ts` (formatos), `server.ts` (transporte HTTP), `reference.ts` (carga `../referencia/`), `cli.ts` |
+| `src/views/` | Árboles «Fuentes», «Libro de códigos» y «Memos» (`trees.ts`), visor de fuentes (`document.ts`) y paneles web (`webview.ts`) |
+| `media/` | Páginas de la interfaz sin código, ícono y bibliotecas de gráficos (`vendor/`, generada) |
+| `test/` | Pruebas con `node --test`; `stageA.test.ts` recorre los 19 métodos nuevos contra el contrato 0.2 |
 | `poc/` | Prueba de concepto del modo silencioso de `executeCode` (ítem B3), extensión aparte |
 
 ## Uso
@@ -39,6 +63,7 @@ Las pruebas buscan `contract/` y `referencia/` en la raíz del repositorio. Si e
 - Los largos de las cinco fuentes coinciden con `referencia/fuentes.csv` en puntos de código, UTF-16 y bytes.
 - Las 26 codificaciones de referencia recortan exactamente su texto, incluida la fuente de caracteres difíciles.
 - Ida y vuelta puntos de código ↔ UTF-16 en cada posición de `X01-caracteres.txt`, y redondeo cuando una posición cae dentro de un emoji.
+- Los 19 métodos de la etapa A validan contra el contrato 0.2, con la misma forma que sus ejemplos; los análisis dan totales comprobables a mano (26 codificaciones, 9 aristas de jerarquía, celdas en cero en la matriz); la conversión de .docx, .odt, .rtf, .html, .srt y .vtt da el texto esperado; una planilla CSV con punto y coma y un Excel crean casos, fuentes y variables, y reportan las filas omitidas; el libro de códigos .qdc va y vuelve sin pérdida; un método que el núcleo no tiene da `E_NOT_IMPLEMENTED`.
 
 ## Reglas acordadas con el núcleo
 
