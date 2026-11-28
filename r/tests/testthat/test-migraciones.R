@@ -5,9 +5,12 @@ mig_dir <- function(extra = list()) {
   d
 }
 
+# Proyecto de referencia con el esquema 1, aunque el paquete traiga m\u00e1s migraciones.
 v1_project <- function(env = parent.frame()) {
   f <- withr::local_tempfile(fileext = ".qda", .local_envir = env)
-  qda_example(f)
+  d <- withr::local_tempdir()
+  file.copy(system.file("migraciones", "001-esquema-inicial.sql", package = "caqdas"), d)
+  testthat::with_mocked_bindings(qda_example(f), migrations_dir = function() d, .package = "caqdas")
   qda_close()
   f
 }
