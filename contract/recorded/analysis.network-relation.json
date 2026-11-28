@@ -1,0 +1,54 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 45,
+    "method": "analysis.network",
+    "params": {
+      "filter": {
+        "code_guids": [
+          "00000000-0000-4000-8000-000000000009",
+          "00000000-0000-4000-8000-000000000015"
+        ]
+      },
+      "include": [
+        "relation"
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 45,
+    "result": {
+      "revision": 69,
+      "nodes": [
+        {
+          "id": "00000000-0000-4000-8000-000000000009",
+          "code_guid": "00000000-0000-4000-8000-000000000009",
+          "label": "Olvido",
+          "color": "#E74C3C",
+          "n_codings": 4,
+          "parent_id": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000015",
+          "code_guid": "00000000-0000-4000-8000-000000000015",
+          "label": "Rutinas y recordatorios",
+          "color": "#27AE60",
+          "n_codings": 3,
+          "parent_id": null
+        }
+      ],
+      "edges": [
+        {
+          "source": "00000000-0000-4000-8000-000000000009",
+          "target": "00000000-0000-4000-8000-000000000015",
+          "kind": "relation",
+          "weight": 1,
+          "label": "se contrarresta con",
+          "directed": true
+        }
+      ],
+      "r_call": "caqdas::qda_network(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000009\", \"00000000-0000-4000-8000-000000000015\")), include = \"relation\")"
+    }
+  }
+}

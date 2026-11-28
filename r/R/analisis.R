@@ -394,7 +394,9 @@ network_impl <- function(con, filter = NULL, include = NULL, min_weight = NULL, 
       edges[[length(edges) + 1]] <- list(source = c$code_a, target = c$code_b, kind = "cooccurrence", weight = c$n,
                                          label = NULL, directed = FALSE)
   }
-  # "relation" llega con la etapa B (tabla code_relation); hasta entonces no aporta aristas.
+  # Relaciones con nombre entre códigos (etapa B, tabla code_relation de la migración 003).
+  if ("relation" %in% include && DBI::dbExistsTable(con, "code_relation"))
+    edges <- c(edges, relation_network_edges(con, d$set))
   inc <- if (!setequal(include, c("hierarchy", "cooccurrence"))) include
   call <- r_call("qda_network", list(filter = filter_arg(d$filter), include = inc,
                                      min_weight = if (!is.null(min_weight) && minw != 1L) minw,

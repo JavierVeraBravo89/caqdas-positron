@@ -1,0 +1,163 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 42,
+    "method": "graph.save",
+    "params": {
+      "name": "Olvido y rutinas",
+      "description": "Mapa de ejemplo",
+      "vertices": [
+        {
+          "guid": "00000000-0000-4000-8000-000000000084",
+          "target_type": "code",
+          "target_guid": "00000000-0000-4000-8000-000000000009",
+          "label": "Olvido",
+          "x": 120,
+          "y": 80,
+          "color": "#d62728",
+          "shape": "rectangle"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000085",
+          "target_type": "code",
+          "target_guid": "00000000-0000-4000-8000-000000000015",
+          "label": "Rutinas y recordatorios",
+          "x": 420,
+          "y": 80,
+          "color": null,
+          "shape": "rectangle"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000086",
+          "target_type": "source",
+          "target_guid": "00000000-0000-4000-8000-000000000003",
+          "label": "E01.txt",
+          "x": 120,
+          "y": 260,
+          "color": null,
+          "shape": "ellipse"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000087",
+          "target_type": "free",
+          "target_guid": null,
+          "label": "Idea: el apoyo familiar sostiene la rutina",
+          "x": 420,
+          "y": 260,
+          "color": "#ffdd57",
+          "shape": "note"
+        }
+      ],
+      "edges": [
+        {
+          "guid": "00000000-0000-4000-8000-000000000088",
+          "from": "00000000-0000-4000-8000-000000000084",
+          "to": "00000000-0000-4000-8000-000000000085",
+          "label": "se contrarresta con",
+          "directed": true,
+          "relation_guid": "00000000-0000-4000-8000-000000000083"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000089",
+          "from": "00000000-0000-4000-8000-000000000086",
+          "to": "00000000-0000-4000-8000-000000000084",
+          "label": "ejemplo",
+          "directed": true,
+          "relation_guid": null
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000090",
+          "from": "00000000-0000-4000-8000-000000000087",
+          "to": "00000000-0000-4000-8000-000000000085",
+          "label": null,
+          "directed": false,
+          "relation_guid": null
+        }
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 42,
+    "result": {
+      "revision": 69,
+      "graph": {
+        "guid": "00000000-0000-4000-8000-000000000091",
+        "name": "Olvido y rutinas",
+        "description": "Mapa de ejemplo",
+        "vertices": [
+          {
+            "guid": "00000000-0000-4000-8000-000000000084",
+            "target_type": "code",
+            "target_guid": "00000000-0000-4000-8000-000000000009",
+            "label": "Olvido",
+            "x": 120,
+            "y": 80,
+            "color": "#d62728",
+            "shape": "rectangle"
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000085",
+            "target_type": "code",
+            "target_guid": "00000000-0000-4000-8000-000000000015",
+            "label": "Rutinas y recordatorios",
+            "x": 420,
+            "y": 80,
+            "color": null,
+            "shape": "rectangle"
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000086",
+            "target_type": "source",
+            "target_guid": "00000000-0000-4000-8000-000000000003",
+            "label": "E01.txt",
+            "x": 120,
+            "y": 260,
+            "color": null,
+            "shape": "ellipse"
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000087",
+            "target_type": "free",
+            "target_guid": null,
+            "label": "Idea: el apoyo familiar sostiene la rutina",
+            "x": 420,
+            "y": 260,
+            "color": "#ffdd57",
+            "shape": "note"
+          }
+        ],
+        "edges": [
+          {
+            "guid": "00000000-0000-4000-8000-000000000088",
+            "from": "00000000-0000-4000-8000-000000000084",
+            "to": "00000000-0000-4000-8000-000000000085",
+            "label": "se contrarresta con",
+            "directed": true,
+            "relation_guid": "00000000-0000-4000-8000-000000000083"
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000089",
+            "from": "00000000-0000-4000-8000-000000000086",
+            "to": "00000000-0000-4000-8000-000000000084",
+            "label": "ejemplo",
+            "directed": true,
+            "relation_guid": null
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000090",
+            "from": "00000000-0000-4000-8000-000000000087",
+            "to": "00000000-0000-4000-8000-000000000085",
+            "label": null,
+            "directed": false,
+            "relation_guid": null
+          }
+        ],
+        "created_by": "00000000-0000-4000-8000-000000000002",
+        "created_at": "2026-11-28T12:00:00Z",
+        "modified_by": "00000000-0000-4000-8000-000000000002",
+        "modified_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  }
+}
