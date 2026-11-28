@@ -1,0 +1,2213 @@
+{
+  "openrpc": "1.2.6",
+  "info": {
+    "title": "Protocolo núcleo R – extensión",
+    "version": "0.1.0",
+    "description": "JSON-RPC 2.0 sobre HTTP local (POST /rpc, cabecera Authorization: Bearer <QDA_TOKEN>). Cada método corresponde a una función exportada del paquete R (x-r-function). Posiciones en puntos de código Unicode, inicio 0, final exclusivo. Toda respuesta trae 'revision'. Las escrituras (x-writes: true) aumentan la revisión en uno y registran el cambio en change_log. Agregar métodos o campos opcionales sube la versión menor; quitar o cambiar significado sube la mayor. El prefijo qda_ es provisional."
+  },
+  "methods": [
+    {
+      "name": "project.create",
+      "summary": "Crea un proyecto nuevo y lo deja abierto.",
+      "x-r-function": "qda_create",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "user",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Nombre del codificador."
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "project": {
+              "$ref": "#/components/schemas/ProjectInfo"
+            }
+          },
+          "required": [
+            "revision",
+            "project"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "project.open",
+      "summary": "Abre un proyecto. Migra el esquema si es anterior (con respaldo); abre en solo lectura si es más nuevo.",
+      "x-r-function": "qda_open",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "user",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "project": {
+              "$ref": "#/components/schemas/ProjectInfo"
+            }
+          },
+          "required": [
+            "revision",
+            "project"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "project.changes",
+      "summary": "Entidades modificadas después de una revisión.",
+      "x-r-function": "qda_changes",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "since",
+          "schema": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "changes": {
+              "$ref": "#/components/schemas/Changes"
+            }
+          },
+          "required": [
+            "revision",
+            "changes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "source.import",
+      "summary": "Importa archivos de texto plano o Markdown como fuentes.",
+      "x-r-function": "qda_import_text",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "paths",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "report": {
+              "$ref": "#/components/schemas/ImportReport"
+            }
+          },
+          "required": [
+            "revision",
+            "report"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "source.list",
+      "summary": "Lista las fuentes vigentes.",
+      "x-r-function": "qda_sources",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SourceSummary"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "sources"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "source.get",
+      "summary": "Una fuente con su texto y sus tramos codificados.",
+      "x-r-function": "qda_source",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "source": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "required": [
+            "revision",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "code.list",
+      "summary": "Árbol de códigos con conteo de uso.",
+      "x-r-function": "qda_codes",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "codes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "code.create",
+      "summary": "Crea un código.",
+      "x-r-function": "qda_code_add",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "name",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "parent_guid",
+          "schema": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Guid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "color",
+          "schema": {
+            "$ref": "#/components/schemas/Color"
+          },
+          "required": false
+        },
+        {
+          "name": "description",
+          "schema": {
+            "type": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false,
+          "description": "GUID propuesto por el cliente, para idempotencia."
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "code": {
+              "$ref": "#/components/schemas/Code"
+            }
+          },
+          "required": [
+            "revision",
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "code.update",
+      "summary": "Cambia nombre, descripción, color, is_codable o status.",
+      "x-r-function": "qda_code_update",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "fields",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "color": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Color"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_codable": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "candidate"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "code": {
+              "$ref": "#/components/schemas/Code"
+            }
+          },
+          "required": [
+            "revision",
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "code.move",
+      "summary": "Cambia el padre o el orden de un código.",
+      "x-r-function": "qda_code_move",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "parent_guid",
+          "schema": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Guid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "position",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "codes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "code.merge",
+      "summary": "Traslada las codificaciones de un código a otro y borra el primero.",
+      "x-r-function": "qda_code_merge",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "from_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "into_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "moved": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "revision",
+            "moved"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "code.delete",
+      "summary": "Borrado lógico de un código y de sus codificaciones.",
+      "x-r-function": "qda_code_delete",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "affected_codings": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "revision",
+            "affected_codings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "coding.add",
+      "summary": "Aplica un código a un tramo. Reutiliza el tramo si ya existe con las mismas posiciones.",
+      "x-r-function": "qda_coding_add",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "source_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "start",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "required": true
+        },
+        {
+          "name": "end",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "required": true
+        },
+        {
+          "name": "code_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false,
+          "description": "GUID propuesto para la codificación."
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "selection": {
+              "$ref": "#/components/schemas/Selection"
+            },
+            "coding": {
+              "$ref": "#/components/schemas/Coding"
+            }
+          },
+          "required": [
+            "revision",
+            "selection",
+            "coding"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "coding.remove",
+      "summary": "Quita una codificación; borra el tramo si queda sin codificaciones ni memos.",
+      "x-r-function": "qda_coding_remove",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "selection.update",
+      "summary": "Cambia los límites de un tramo.",
+      "x-r-function": "qda_selection_update",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        },
+        {
+          "name": "start",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "required": true
+        },
+        {
+          "name": "end",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "selection": {
+              "$ref": "#/components/schemas/Selection"
+            }
+          },
+          "required": [
+            "revision",
+            "selection"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "segments.query",
+      "summary": "Tabla de segmentos codificados; es la misma que queda como objeto en R.",
+      "x-r-function": "qda_segments",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code_guids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "source_guids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "users",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "text",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Filtro por texto contenido en el segmento."
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SegmentRow"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "segments"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "note.list",
+      "summary": "Memos, opcionalmente los vinculados a una entidad.",
+      "x-r-function": "qda_notes",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "target_guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Note"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "notes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "note.save",
+      "summary": "Crea o actualiza un memo y sus vínculos.",
+      "x-r-function": "qda_note_save",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": false
+        },
+        {
+          "name": "title",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "text",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "targets",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteTarget"
+            }
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "note": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "required": [
+            "revision",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "note.delete",
+      "summary": "Borrado lógico de un memo.",
+      "x-r-function": "qda_note_delete",
+      "x-writes": true,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "guid",
+          "schema": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "removed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "revision",
+            "removed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "search.text",
+      "summary": "Búsqueda literal en el texto de las fuentes.",
+      "x-r-function": "qda_search",
+      "x-writes": false,
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "query",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "source_guids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "ignore_case",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "hits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SearchHit"
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "hits"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_INVALID_RANGE"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_READ_ONLY"
+        },
+        {
+          "$ref": "#/components/errors/E_SCHEMA_NEWER"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_BUSY"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Guid": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "UUID en minúsculas, sin llaves."
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time",
+        "description": "ISO 8601 en UTC."
+      },
+      "Revision": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Contador del proyecto; cada escritura lo aumenta en uno."
+      },
+      "Position": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Punto de código Unicode sobre el texto canónico de la fuente; inicio 0."
+      },
+      "Color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "ProjectInfo": {
+        "type": "object",
+        "properties": {
+          "project_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "required": [
+          "project_guid",
+          "name",
+          "path",
+          "schema_version",
+          "read_only",
+          "user",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guid",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "SourceSummary": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "n_codepoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_codings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "n_codepoints",
+          "n_codings",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "Coding": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "selection_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "origin": {
+            "enum": [
+              "human",
+              "ai"
+            ]
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "selection_guid",
+          "code_guid",
+          "origin",
+          "created_by",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "Selection": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "source_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Position",
+            "description": "Final exclusivo."
+          },
+          "codings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coding"
+            }
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "modified_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "source_guid",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Texto canónico: UTF-8, saltos LF, sin BOM."
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "n_codepoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Selection"
+            }
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "modified_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "description",
+          "text",
+          "sha256",
+          "n_codepoints",
+          "selections",
+          "created_by",
+          "created_at",
+          "modified_by",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "Code": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Color"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_codable": {
+            "type": "boolean"
+          },
+          "parent_guid": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Guid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "active",
+              "candidate"
+            ]
+          },
+          "n_codings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Code"
+            }
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "modified_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "name",
+          "is_codable",
+          "parent_guid",
+          "position",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "SegmentRow": {
+        "type": "object",
+        "properties": {
+          "coding_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "selection_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "source_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "code_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "code_name": {
+            "type": "string"
+          },
+          "code_path": {
+            "type": "string",
+            "description": "Ruta en la jerarquía, separada por ' > '."
+          },
+          "start": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "text": {
+            "type": "string"
+          },
+          "coder": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "human",
+              "ai"
+            ]
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "coding_guid",
+          "selection_guid",
+          "source_guid",
+          "source_name",
+          "code_guid",
+          "code_name",
+          "code_path",
+          "start",
+          "end",
+          "text",
+          "coder",
+          "origin",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "NoteTarget": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "project",
+              "source",
+              "selection",
+              "code",
+              "coding",
+              "case"
+            ]
+          },
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          }
+        },
+        "required": [
+          "type",
+          "guid"
+        ],
+        "additionalProperties": false
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "title": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteTarget"
+            }
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "modified_by": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "modified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "guid",
+          "title",
+          "text",
+          "targets",
+          "created_by",
+          "created_at",
+          "modified_by",
+          "modified_at"
+        ],
+        "additionalProperties": false
+      },
+      "SearchHit": {
+        "type": "object",
+        "properties": {
+          "source_guid": {
+            "$ref": "#/components/schemas/Guid"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "context": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_guid",
+          "source_name",
+          "start",
+          "end",
+          "context"
+        ],
+        "additionalProperties": false
+      },
+      "ImportReport": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceSummary"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "imported",
+          "skipped"
+        ],
+        "additionalProperties": false
+      },
+      "Changes": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Guid"
+            }
+          },
+          "codes": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "boolean"
+          },
+          "full_reload": {
+            "type": "boolean",
+            "description": "true si el cliente debe recargar todo (revisión demasiado antigua)."
+          }
+        },
+        "required": [
+          "sources",
+          "codes",
+          "notes",
+          "full_reload"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorData": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "E_NOT_FOUND",
+              "E_INVALID_RANGE",
+              "E_VALIDATION",
+              "E_CONFLICT",
+              "E_READ_ONLY",
+              "E_SCHEMA_NEWER",
+              "E_NO_PROJECT",
+              "E_BUSY",
+              "E_INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "errors": {
+      "E_NOT_FOUND": {
+        "code": -32001,
+        "message": "E_NOT_FOUND",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_INVALID_RANGE": {
+        "code": -32002,
+        "message": "E_INVALID_RANGE",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_VALIDATION": {
+        "code": -32003,
+        "message": "E_VALIDATION",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_CONFLICT": {
+        "code": -32004,
+        "message": "E_CONFLICT",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_READ_ONLY": {
+        "code": -32005,
+        "message": "E_READ_ONLY",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_SCHEMA_NEWER": {
+        "code": -32006,
+        "message": "E_SCHEMA_NEWER",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_NO_PROJECT": {
+        "code": -32007,
+        "message": "E_NO_PROJECT",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_BUSY": {
+        "code": -32008,
+        "message": "E_BUSY",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      },
+      "E_INTERNAL": {
+        "code": -32009,
+        "message": "E_INTERNAL",
+        "data": {
+          "$ref": "#/components/schemas/ErrorData"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+codigo,padre,descripcion,color
+Barreras,,Lo que dificulta seguir el tratamiento,#C0392B
+Olvido,Barreras,Olvidar la toma por rutina o cansancio,#E74C3C
+Costo,Barreras,Gasto de bolsillo en medicamentos,#E67E22
+Acceso,Barreras,"Distancia, transporte, esperas o falta de stock",#D35400
+Efectos adversos,Barreras,Molestias atribuidas al medicamento,#A93226
+Ausencia de síntomas,Barreras,No tomar porque se siente bien,#CD6155
+Facilitadores,,Lo que ayuda a seguir el tratamiento,#1E8449
+Rutinas y recordatorios,Facilitadores,Estrategias propias para no olvidar,#27AE60
+Apoyo familiar,Facilitadores,Personas cercanas que acompañan o recuerdan,#2ECC71
+Relación con el equipo de salud,,Trato y comunicación con profesionales,#2471A3
+Trato que motiva,Relación con el equipo de salud,Explicación clara o reconocimiento,#3498DB
+Trato que aleja,Relación con el equipo de salud,"Reto, apuro o falta de escucha",#5DADE2
+Emociones,,"Miedo, vergüenza, rabia o confianza frente a la enfermedad",#8E44AD
