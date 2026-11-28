@@ -4,7 +4,7 @@
   'use strict';
   const { rpc, host, h, clear, add, put, button, errorBox, guard, toast, flattenCodes } = window.QDA;
   const app = document.getElementById('app');
-  let notes = []; let names = new Map();
+  let notes = []; let names = new Map(); let spans = new Map();
   let current = null; // memo en edición: {guid?, title, text, targets}
   let dirty = false;
   let filtro = '';
@@ -20,9 +20,10 @@
 
   async function load() {
     const r = await Promise.all([rpc('note.list'), rpc('source.list'), rpc('code.list'), rpc('case.list').catch(() => ({ cases: [] })), host('context'),
+      rpc('segments.query', {}).catch(() => ({ segments: [] })),
       rpc('graph.list').catch(() => ({ graphs: [] }))]).catch((e) => e);
     if (r instanceof Error) { put(app, h('h1', 'Memos'), errorBox(r)); return; }
-    const [n, s, c, k, ctx, gr] = r;
+    const [n, s, c, k, ctx, sg, gr] = r;
     notes = n.notes.sort((a, b) => b.modified_at.localeCompare(a.modified_at));
     names = new Map([
       ...s.sources.map((x) => [x.guid, x.name]),
@@ -31,6 +32,15 @@
       [ctx.project.project_guid, ctx.project.name],
       ...gr.graphs.map((x) => [x.guid, x.name]),
     ]);
+    // Tramos y codificaciones no tienen nombre: se muestran por su texto y su fuente.
+    spans = new Map();
+    for (const x of sg.segments) {
+      const t = (x.text || '').replace(/\s+/g, ' ').trim();
+      const short = t.length > 50 ? t.slice(0, 50) + '…' : t;
+      const lab = `«${short}» (${x.source_name})`;
+      spans.set(x.selection_guid, lab);
+      spans.set(x.coding_guid, `${lab} con ${x.code_path}`);
+    }
     if (current && current.guid && !current.text && current.text !== '') {
       const found = notes.find((x) => x.guid === current.guid);
       current = found ? { ...found } : null;
@@ -38,7 +48,13 @@
     draw();
   }
 
-  const label = (t) => `${TYPE_LABEL[t.type] || t.type}: ${names.get(t.guid) || (t.type === 'selection' || t.type === 'coding' ? 'tramo' : t.guid.slice(0, 8))}`;
+  const label = (t) => `${TYPE_LABEL[t.type] || t.type}: ${spans.get(t.guid) || names.get(t.guid) || (t.type === 'selection' || t.type === 'coding' ? 'tramo sin codificar' : t.guid.slice(0, 8))}`;
+
+  /** Vuelve a leer la lista de memos (la revisión puede llegar antes de que termine el guardado). */
+  async function reloadNotes() {
+    const n = await rpc('note.list').catch(() => null);
+    if (n) notes = n.notes.sort((a, b) => b.modified_at.localeCompare(a.modified_at));
+  }
 
   function draw() {
     const list = notes.filter((n) => !filtro || (n.title || '').toLowerCase().includes(filtro) || n.text.toLowerCase().includes(filtro));
@@ -61,7 +77,7 @@
     const p = { title: current.title || null, text: current.text || '', targets: current.targets || [] };
     if (current.guid) p.guid = current.guid;
     const ok = await rpc('note.save', p).then(() => true, (e) => { toast(e.message, 'error'); return false; });
-    if (ok) toast('Guardé el memo anterior.');
+    if (ok) { toast('Guardé el memo anterior.'); dirty = false; await reloadNotes(); }
     return ok;
   }
 
@@ -75,6 +91,8 @@
       if (current.guid) p.guid = current.guid;
       const r = await rpc('note.save', p);
       current = { ...r.note }; dirty = false;
+      await reloadNotes();
+      draw();
       toast('Memo guardado.');
     }, err);
     text.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
@@ -87,7 +105,7 @@
       h('div.fila', button('Guardar (Ctrl+S)', save),
         current.guid ? button('Borrar memo', async () => {
           if (!(await host('confirm', { message: '¿Borrar este memo?', ok: 'Borrar' }))) return;
-          await guard(async () => { await rpc('note.delete', { guid: current.guid }); current = null; dirty = false; toast('Memo borrado.'); });
+          await guard(async () => { await rpc('note.delete', { guid: current.guid }); current = null; dirty = false; await reloadNotes(); draw(); toast('Memo borrado.'); });
         }, 'secundario') : null,
         current.created_at ? h('span.nota.derecha', `Creado ${new Date(current.created_at).toLocaleString('es')}`) : null));
   }
