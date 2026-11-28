@@ -5,7 +5,7 @@
 import * as http from 'node:http';
 import { AddressInfo } from 'node:net';
 import { randomBytes } from 'node:crypto';
-import { ERROR_CODES, METHOD_NAMES, MethodName } from '../rpc/types';
+import { ALL_METHODS, ERROR_CODES, MethodName } from '../rpc/types';
 import { MockProject, RpcFailure } from './store';
 
 export interface MockServer {
@@ -49,7 +49,7 @@ export async function startMockServer(opts: { project?: MockProject; port?: numb
         if (msg?.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
           return reply(200, { jsonrpc: '2.0', id, error: { code: -32600, message: 'Invalid Request' } });
         }
-        if (!METHOD_NAMES.includes(msg.method)) {
+        if (!ALL_METHODS.includes(msg.method) || project.disabled.has(msg.method)) {
           return reply(200, { jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } });
         }
         try {

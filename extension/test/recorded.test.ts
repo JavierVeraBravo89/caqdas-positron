@@ -61,7 +61,7 @@ describe('respuestas grabadas', { skip: !fs.existsSync(dir) && 'sin contract/rec
     before(async () => {
       const ref = referenceDir();
       const project = new MockProject();
-      project.registerOpenable(ref, (p) => loadReference(p, ref));
+      project.registerOpenable(ref, (p) => loadReference(p, ref, { cases: false }));
       srv = await startMockServer({ project });
       c = new QdaClient({ baseUrl: srv.url, token: srv.token });
       await c.call('project.open', { path: ref, user: 'Referencia' });
@@ -72,7 +72,9 @@ describe('respuestas grabadas', { skip: !fs.existsSync(dir) && 'sin contract/rec
       const a = shape(mine); const b = shape(theirs);
       for (const [p, keys] of b) {
         if (!a.has(p)) continue; // listas vacías de un lado
-        assert.deepEqual([...a.get(p)!].sort(), [...keys].sort(), `${method} ${p}`);
+        // El simulador ya habla 0.2: puede traer campos opcionales nuevos, pero no le falta ninguno.
+        const missing = [...keys].filter((k) => !a.get(p)!.has(k));
+        assert.deepEqual(missing, [], `${method} ${p}`);
       }
     };
 

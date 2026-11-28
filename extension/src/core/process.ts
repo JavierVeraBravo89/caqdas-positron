@@ -9,7 +9,7 @@ import { ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { PROTOCOL_VERSION } from '../rpc/types';
+import { PROTOCOL_VERSION, SUPPORTED_PROTOCOLS } from '../rpc/types';
 
 export interface CoreHandle {
   url: string;
@@ -115,11 +115,10 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
         if (msg?.event !== 'qda-ready') continue;
         ready = true;
         clearTimeout(timer);
-        const major = (v: string) => String(v).split('.')[0];
-        const minor = (v: string) => String(v).split('.')[1];
-        if (major(msg.protocol) !== major(PROTOCOL_VERSION) || (major(PROTOCOL_VERSION) === '0' && minor(msg.protocol) !== minor(PROTOCOL_VERSION))) {
+        const majorMinor = String(msg.protocol).split('.').slice(0, 2).join('.');
+        if (!SUPPORTED_PROTOCOLS.includes(majorMinor)) {
           child.kill();
-          reject(new CoreStartError(`El núcleo habla el protocolo ${msg.protocol} y la extensión el ${PROTOCOL_VERSION}. Actualiza el paquete caqdas o la extensión.`));
+          reject(new CoreStartError(`El núcleo habla el protocolo ${msg.protocol} y la extensión entiende ${SUPPORTED_PROTOCOLS.join(' y ')} (hasta ${PROTOCOL_VERSION}). Actualiza el paquete caqdas o la extensión.`));
           return;
         }
         resolve({

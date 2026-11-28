@@ -1,4 +1,4 @@
-import { ErrorData, MethodName, Methods } from './types';
+import { ErrorData, MethodName, Methods, NOT_IMPLEMENTED } from './types';
 
 /** Error devuelto por el núcleo (o por el transporte). */
 export class QdaError extends Error {
@@ -76,6 +76,9 @@ export class QdaClient {
       throw new QdaError('E_PROTOCOL', 'Respuesta JSON-RPC mal formada.');
     }
     if (msg.error) {
+      if (msg.error.code === -32601) {
+        throw new QdaError(NOT_IMPLEMENTED, 'Función aún no disponible en esta versión del núcleo. Actualiza el paquete caqdas para usarla.', -32601, { method });
+      }
       const data = msg.error.data as ErrorData | undefined;
       throw new QdaError(data?.code ?? msg.error.message ?? 'E_INTERNAL', data?.message ?? msg.error.message, msg.error.code, data?.details);
     }

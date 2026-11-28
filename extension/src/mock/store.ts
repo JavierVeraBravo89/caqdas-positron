@@ -9,9 +9,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { PositionMap, sliceCodepoints } from '../positions';
+import { Converted, convertFile } from './formats';
+import { stageA } from './stageA';
 import {
-  Changes, Code, CodeFields, Coding, ErrorCode, Guid, MethodName, Methods, Note, NoteTarget,
-  ProjectInfo, SearchHit, SegmentRow, Selection, Source, SourceSummary, User,
+  CaseTarget, Cell, Changes, Code, CodeFields, Coding, ErrorCode, Guid, MethodName, Methods, Note, NoteTarget,
+  IMPORT_FORMATS, ProjectInfo, SearchHit, SegmentRow, Selection, Source, SourceSummary, User, VariableType,
 } from '../rpc/types';
 
 export class RpcFailure extends Error {
@@ -20,28 +22,28 @@ export class RpcFailure extends Error {
   }
 }
 
-const fail = (code: ErrorCode, message: string, details?: Record<string, unknown>): never => {
+export const fail = (code: ErrorCode, message: string, details?: Record<string, unknown>): never => {
   throw new RpcFailure(code, message, details);
 };
 
-const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+export const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 
-interface CodeRow {
+export interface CodeRow {
   guid: Guid; name: string; description: string | null; color: string | null;
   is_codable: boolean; parent_guid: Guid | null; position: number; status: 'active' | 'candidate';
   deleted: boolean; created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
 }
-interface SourceRow {
+export interface SourceRow {
   guid: Guid; name: string; description: string | null; text: string; sha256: string;
-  map: PositionMap; created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
+  map: PositionMap; original_format: string; created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
 }
-interface SelectionRow {
+export interface SelectionRow {
   guid: Guid; source_guid: Guid; start: number; end: number;
   created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
 }
-interface CodingRow {
+export interface CodingRow {
   guid: Guid; selection_guid: Guid; code_guid: Guid; origin: 'human' | 'ai';
   created_by: Guid; created_at: string; deleted: boolean;
 }
@@ -49,6 +51,12 @@ interface NoteRow {
   guid: Guid; title: string | null; text: string; targets: NoteTarget[]; deleted: boolean;
   created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
 }
+export interface CaseRow {
+  guid: Guid; name: string; description: string | null; deleted: boolean;
+  members: CaseTarget[]; created_at: string; modified_at: string;
+}
+export interface VariableRow { guid: Guid; name: string; type: VariableType; description: string | null; deleted: boolean }
+export interface ValueRow { variable_guid: Guid; target_type: 'case' | 'source'; target_guid: Guid; value: Cell }
 interface ChangeEntry { revision: number; sources: Guid[]; codes: boolean; notes: boolean }
 
 /** Texto canónico: sin BOM, saltos LF. */
@@ -59,16 +67,22 @@ export function canonicalText(raw: string): string {
 export class MockProject {
   info: ProjectInfo | null = null;
   revision = 0;
-  private users = new Map<Guid, User>();
-  private user!: User;
-  private codes = new Map<Guid, CodeRow>();
-  private sources = new Map<Guid, SourceRow>();
-  private selections = new Map<Guid, SelectionRow>();
-  private codings = new Map<Guid, CodingRow>();
-  private notes = new Map<Guid, NoteRow>();
-  private log: ChangeEntry[] = [];
+  users = new Map<Guid, User>();
+  user!: User;
+  codes = new Map<Guid, CodeRow>();
+  sources = new Map<Guid, SourceRow>();
+  selections = new Map<Guid, SelectionRow>();
+  codings = new Map<Guid, CodingRow>();
+  notes = new Map<Guid, NoteRow>();
+  cases = new Map<Guid, CaseRow>();
+  variables = new Map<Guid, VariableRow>();
+  /** Clave: variable|tipo|guid. */
+  values = new Map<string, ValueRow>();
+  log: ChangeEntry[] = [];
+  /** Métodos que el simulador finge no tener (responden -32601), para probar un núcleo 0.1. */
+  readonly disabled = new Set<string>();
   /** Ruta a la que responde project.open, además de cualquier proyecto creado. */
-  private readonly openable = new Map<string, () => void>();
+  readonly openable = new Map<string, () => void>();
 
   /** Registra un proyecto que project.open puede abrir (ej. el de referencia). */
   registerOpenable(p: string, load: (proj: MockProject) => void): void {
@@ -88,7 +102,8 @@ export class MockProject {
     return fn.call(this, p);
   }
 
-  private methods: { [M in MethodName]: (p: any) => Methods[M]['result'] } = {
+  methods: { [M in MethodName]: (p: any) => Methods[M]['result'] } = {
+    ...stageA(this),
     'project.create': (p) => {
       str(p, 'path'); str(p, 'name'); str(p, 'user');
       this.reset(p.name, path.resolve(p.path));
@@ -125,19 +140,31 @@ export class MockProject {
     'source.import': (p) => {
       this.writable();
       if (!Array.isArray(p.paths)) fail('E_VALIDATION', 'paths debe ser una lista.');
+      if (p.format !== undefined && !IMPORT_FORMATS.includes(p.format)) fail('E_VALIDATION', `Formato desconocido: ${p.format}`);
+      let kase: CaseRow | undefined;
+      if (p.case_guid !== undefined) {
+        guid(p, 'case_guid');
+        kase = this.cases.get(p.case_guid);
+        if (!kase || kase.deleted) fail('E_NOT_FOUND', 'Caso inexistente.');
+      }
       const imported: SourceSummary[] = [];
       const skipped: { path: string; reason: string }[] = [];
+      const warnings: { path: string; message: string }[] = [];
       for (const f of p.paths as string[]) {
-        let raw: string;
-        try { raw = fs.readFileSync(f, 'utf8'); } catch { skipped.push({ path: f, reason: 'No se pudo leer el archivo.' }); continue; }
-        if (!/\.(txt|md)$/i.test(f)) { skipped.push({ path: f, reason: 'Solo se importa texto plano o Markdown.' }); continue; }
+        let conv: Converted;
+        try { conv = convertFile(f, p.format ?? 'auto'); } catch (e) {
+          skipped.push({ path: f, reason: (e as any).notFound ? 'No se pudo leer el archivo.' : (e as Error).message });
+          continue;
+        }
         const name = path.basename(f);
         if ([...this.sources.values()].some((s) => s.name === name)) { skipped.push({ path: f, reason: 'Ya existe una fuente con ese nombre.' }); continue; }
-        const s = this.addSource(name, raw);
+        const s = this.addSource(name, conv.text, conv.format);
+        if (kase) kase.members.push({ type: 'source', guid: s.guid });
+        conv.warnings.forEach((w) => warnings.push({ path: f, message: w }));
         imported.push(this.sourceSummary(s));
       }
       if (imported.length) this.bump({ sources: imported.map((s) => s.guid) });
-      return { revision: this.revision, report: { imported, skipped } };
+      return { revision: this.revision, report: { imported, skipped, ...(warnings.length ? { warnings } : {}) } };
     },
     'source.list': () => ({
       revision: this.revision,
@@ -312,6 +339,7 @@ export class MockProject {
           coding_guid: cd.guid, selection_guid: sel.guid, source_guid: s.guid, source_name: s.name,
           code_guid: c.guid, code_name: c.name, code_path: this.codePath(c), start: sel.start, end: sel.end,
           text, coder: this.users.get(cd.created_by)?.name ?? cd.created_by, origin: cd.origin, created_at: cd.created_at,
+          kind: 'text', case_guids: this.casesOfSelection(sel),
         });
       }
       rows.sort((a, b) => a.source_name.localeCompare(b.source_name) || a.start - b.start || a.end - b.end);
@@ -378,6 +406,7 @@ export class MockProject {
   /** Vacía el proyecto y lo deja abierto. */
   reset(name: string, p: string): void {
     this.codes.clear(); this.sources.clear(); this.selections.clear(); this.codings.clear(); this.notes.clear();
+    this.cases.clear(); this.variables.clear(); this.values.clear();
     this.log = []; this.revision = 0;
     this.info = { project_guid: randomUUID(), name, path: p, schema_version: 1, read_only: false, user: { guid: '', name: '' }, revision: 0 };
   }
@@ -388,12 +417,12 @@ export class MockProject {
     this.users.set(this.user.guid, this.user);
   }
 
-  addSource(name: string, raw: string): SourceRow {
+  addSource(name: string, raw: string, originalFormat = 'txt'): SourceRow {
     const text = canonicalText(raw);
     const t = now();
     const s: SourceRow = {
       guid: randomUUID(), name, description: null, text, sha256: createHash('sha256').update(text, 'utf8').digest('hex'),
-      map: new PositionMap(text), created_by: this.user.guid, created_at: t, modified_by: this.user.guid, modified_at: t,
+      map: new PositionMap(text), original_format: originalFormat, created_by: this.user.guid, created_at: t, modified_by: this.user.guid, modified_at: t,
     };
     this.sources.set(s.guid, s);
     return s;
@@ -421,52 +450,52 @@ export class MockProject {
 
   // ---------------------------------------------------------------- ayudas
 
-  private bump(ch: Partial<ChangeEntry>): void {
+  bump(ch: Partial<ChangeEntry>): void {
     this.revision++;
     this.log.push({ revision: this.revision, sources: ch.sources ?? [], codes: !!ch.codes, notes: !!ch.notes });
     if (this.info) this.info.revision = this.revision;
   }
 
-  private writable(): void {
+  writable(): void {
     if (this.info?.read_only) fail('E_READ_ONLY', 'El proyecto está abierto en solo lectura.');
   }
 
-  private touch(x: { modified_by: Guid; modified_at: string }): void {
+  touch(x: { modified_by: Guid; modified_at: string }): void {
     x.modified_by = this.user.guid; x.modified_at = now();
   }
 
-  private projectInfo(): ProjectInfo {
+  projectInfo(): ProjectInfo {
     return { ...this.info!, user: { ...this.user }, revision: this.revision };
   }
 
-  private liveCode(g: unknown): CodeRow {
+  liveCode(g: unknown): CodeRow {
     if (typeof g !== 'string' || !GUID_RE.test(g)) fail('E_VALIDATION', 'GUID inválido.');
     const c = this.codes.get(g as string);
     if (!c || c.deleted) fail('E_NOT_FOUND', 'Código inexistente.');
     return c!;
   }
 
-  private optParent(g: unknown, required = false): Guid | null {
+  optParent(g: unknown, required = false): Guid | null {
     if (g === undefined && !required) return null;
     if (g === null) return null;
     return this.liveCode(g).guid;
   }
 
-  private children(parent: Guid | null): CodeRow[] {
+  children(parent: Guid | null): CodeRow[] {
     return [...this.codes.values()].filter((c) => !c.deleted && c.parent_guid === parent).sort((a, b) => a.position - b.position);
   }
 
-  private checkSiblingName(parent: Guid | null, name: string): void {
+  checkSiblingName(parent: Guid | null, name: string): void {
     if (this.children(parent).some((c) => c.name === name)) fail('E_CONFLICT', `Ya existe un código «${name}» en ese nivel.`);
   }
 
-  private checkRange(s: SourceRow, start: number, end: number): void {
+  checkRange(s: SourceRow, start: number, end: number): void {
     if (start < 0 || end > s.map.lengthCodepoints || start >= end) {
       fail('E_INVALID_RANGE', `Tramo [${start}, ${end}) fuera de [0, ${s.map.lengthCodepoints}] o vacío.`, { n_codepoints: s.map.lengthCodepoints });
     }
   }
 
-  private checkTarget(t: NoteTarget): void {
+  checkTarget(t: NoteTarget): void {
     if (!t || typeof t !== 'object' || typeof t.guid !== 'string' || !GUID_RE.test(t.guid)) fail('E_VALIDATION', 'Vínculo inválido.');
     const exists: Record<string, () => boolean> = {
       project: () => t.guid === this.info!.project_guid,
@@ -474,22 +503,32 @@ export class MockProject {
       selection: () => this.selections.has(t.guid),
       code: () => !!this.codes.get(t.guid) && !this.codes.get(t.guid)!.deleted,
       coding: () => !!this.codings.get(t.guid) && !this.codings.get(t.guid)!.deleted,
-      case: () => false,
+      case: () => !!this.cases.get(t.guid) && !this.cases.get(t.guid)!.deleted,
     };
     if (!exists[t.type]) fail('E_VALIDATION', `Tipo de vínculo inválido: ${t.type}`);
     if (!exists[t.type]()) fail('E_NOT_FOUND', `No existe ${t.type} ${t.guid}.`);
   }
 
-  private liveCodings(): CodingRow[] { return [...this.codings.values()].filter((c) => !c.deleted); }
-  private liveNotes(): NoteRow[] { return [...this.notes.values()].filter((n) => !n.deleted); }
+  liveCodings(): CodingRow[] { return [...this.codings.values()].filter((c) => !c.deleted); }
+  liveNotes(): NoteRow[] { return [...this.notes.values()].filter((n) => !n.deleted); }
 
-  private codePath(c: CodeRow): string {
+  codePath(c: CodeRow): string {
     const parts: string[] = [];
     for (let x: CodeRow | undefined = c; x; x = x.parent_guid ? this.codes.get(x.parent_guid) : undefined) parts.unshift(x.name);
     return parts.join(' > ');
   }
 
-  private codeOut(c: CodeRow, withChildren = false): Code {
+  /** Casos vivos que tienen la fuente como miembro. */
+  casesOfSource(g: Guid): Guid[] {
+    return [...this.cases.values()].filter((c) => !c.deleted && c.members.some((m) => m.type === 'source' && m.guid === g)).map((c) => c.guid);
+  }
+
+  /** Casos de un tramo: los de su fuente y los que lo tienen como miembro directo. */
+  casesOfSelection(sel: SelectionRow): Guid[] {
+    return [...this.cases.values()].filter((c) => !c.deleted && c.members.some((m) => (m.type === 'source' && m.guid === sel.source_guid) || (m.type === 'selection' && m.guid === sel.guid))).map((c) => c.guid);
+  }
+
+  codeOut(c: CodeRow, withChildren = false): Code {
     const n = this.liveCodings().filter((x) => x.code_guid === c.guid).length;
     const out: Code = {
       guid: c.guid, name: c.name, description: c.description, color: c.color, is_codable: c.is_codable,
@@ -501,16 +540,19 @@ export class MockProject {
   }
 
   /** «Árbol» = lista de raíces, cada una con sus hijos en children. */
-  private codeTree(): Code[] {
+  codeTree(): Code[] {
     return this.children(null).map((c) => this.codeOut(c, true));
   }
 
-  private sourceSummary(s: SourceRow): SourceSummary {
+  sourceSummary(s: SourceRow): SourceSummary {
     const n = this.liveCodings().filter((cd) => this.selections.get(cd.selection_guid)!.source_guid === s.guid).length;
-    return { guid: s.guid, name: s.name, n_codepoints: s.map.lengthCodepoints, n_codings: n, modified_at: s.modified_at };
+    return {
+      guid: s.guid, name: s.name, n_codepoints: s.map.lengthCodepoints, n_codings: n, modified_at: s.modified_at,
+      kind: 'text', original_format: s.original_format, case_guids: this.casesOfSource(s.guid),
+    };
   }
 
-  private selectionOut(sel: SelectionRow): Selection {
+  selectionOut(sel: SelectionRow): Selection {
     return {
       guid: sel.guid, source_guid: sel.source_guid, start: sel.start, end: sel.end,
       codings: this.liveCodings().filter((c) => c.selection_guid === sel.guid).map((c) => this.codingOut(c)),
@@ -518,36 +560,36 @@ export class MockProject {
     };
   }
 
-  private codingOut(c: CodingRow): Coding {
+  codingOut(c: CodingRow): Coding {
     return { guid: c.guid, selection_guid: c.selection_guid, code_guid: c.code_guid, origin: c.origin, created_by: c.created_by, created_at: c.created_at };
   }
 
-  private sourceFull(s: SourceRow): Source {
+  sourceFull(s: SourceRow): Source {
     const sels = [...this.selections.values()].filter((x) => x.source_guid === s.guid).sort((a, b) => a.start - b.start || a.end - b.end);
     return {
       guid: s.guid, name: s.name, description: s.description, text: s.text, sha256: s.sha256, n_codepoints: s.map.lengthCodepoints,
-      selections: sels.map((x) => this.selectionOut(x)),
+      selections: sels.map((x) => this.selectionOut(x)), kind: 'text', original_format: s.original_format,
       created_by: s.created_by, created_at: s.created_at, modified_by: s.modified_by, modified_at: s.modified_at,
     };
   }
 
-  private noteOut(n: NoteRow): Note {
+  noteOut(n: NoteRow): Note {
     return { guid: n.guid, title: n.title, text: n.text, targets: n.targets.map((t) => ({ ...t })), created_by: n.created_by, created_at: n.created_at, modified_by: n.modified_by, modified_at: n.modified_at };
   }
 }
 
 // -------------------------------------------------------------- validación
 
-function str(p: any, k: string, allowEmpty = false): void {
+export function str(p: any, k: string, allowEmpty = false): void {
   if (typeof p[k] !== 'string' || (!allowEmpty && !p[k].trim())) fail('E_VALIDATION', `Falta ${k} o no es texto.`);
 }
-function int(p: any, k: string): void {
+export function int(p: any, k: string): void {
   if (!Number.isInteger(p[k]) || p[k] < 0) fail('E_VALIDATION', `${k} debe ser un entero no negativo.`);
 }
-function guid(p: any, k: string): void {
+export function guid(p: any, k: string): void {
   if (typeof p[k] !== 'string' || !GUID_RE.test(p[k])) fail('E_VALIDATION', `${k} no es un GUID válido.`);
 }
-function arr(p: any, k: string): string[] {
+export function arr(p: any, k: string): string[] {
   if (!Array.isArray(p[k])) fail('E_VALIDATION', `${k} debe ser una lista.`);
   return p[k];
 }

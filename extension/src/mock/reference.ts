@@ -3,32 +3,12 @@
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { parseCsvRows } from './csv';
 import { MockProject } from './store';
 
 /** CSV mínimo: comas, comillas dobles, primera fila de encabezados. */
 export function parseCsv(raw: string): Record<string, string>[] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let q = false;
-  const text = raw.replace(/^﻿/, '');
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') { field += '"'; i++; } else q = false;
-      } else field += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ',') { row.push(field); field = ''; }
-    else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); field = '';
-      if (row.some((f) => f !== '')) rows.push(row);
-      row = [];
-    } else field += ch;
-  }
-  if (field !== '' || row.length) { row.push(field); rows.push(row); }
-  const [head, ...body] = rows;
+  const [head, ...body] = parseCsvRows(raw);
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
@@ -51,7 +31,7 @@ export interface ReferenceLoad {
  * Deja `proj` con el proyecto de referencia abierto: fuentes, libro de códigos
  * y las codificaciones de referencia, a nombre del usuario «referencia».
  */
-export function loadReference(proj: MockProject, dir: string): ReferenceLoad {
+export function loadReference(proj: MockProject, dir: string, opts: { cases?: boolean } = {}): ReferenceLoad {
   proj.reset('Proyecto de referencia', path.resolve(dir));
   proj.setUser('referencia');
 
@@ -82,5 +62,32 @@ export function loadReference(proj: MockProject, dir: string): ReferenceLoad {
     if (!s || !code) throw new Error(`Codificación con fuente o código desconocido: ${c.fuente} / ${c.codigo}`);
     proj.handle('coding.add', { source_guid: s.guid, start: Number(c.inicio), end: Number(c.fin), code_guid: code.guid });
   }
+  if (opts.cases !== false) addReferenceCases(proj);
   return { sources: fuentes.length, codes: libro.length, codings: cods.length };
+}
+
+/**
+ * Casos y variables de demostración para la interfaz (solo en el simulador):
+ * un caso por entrevista, con Edad y Sexo. No vienen de referencia/, que es
+ * de la fase 1 y no tiene casos.
+ */
+export const REFERENCE_CASES: [string, string, number, string][] = [
+  ['P01', 'E01.txt', 64, 'F'], ['P02', 'E02.txt', 58, 'M'], ['P03', 'E03.txt', 71, 'F'], ['P04', 'E04.txt', 49, 'M'],
+];
+
+function addReferenceCases(proj: MockProject): void {
+  const edad = proj.handle('variable.save', { name: 'Edad', type: 'Integer' }).variable;
+  const sexo = proj.handle('variable.save', { name: 'Sexo', type: 'Text' }).variable;
+  for (const [name, fuente, e, sx] of REFERENCE_CASES) {
+    const s = proj.sourceByName(fuente);
+    if (!s) continue;
+    const c = proj.handle('case.save', { name }).case;
+    proj.handle('case.assign', { case_guid: c.guid, add: [{ type: 'source', guid: s.guid }] });
+    proj.handle('variable.setValues', {
+      values: [
+        { variable_guid: edad.guid, target_type: 'case', target_guid: c.guid, value: e },
+        { variable_guid: sexo.guid, target_type: 'case', target_guid: c.guid, value: sx },
+      ],
+    });
+  }
 }

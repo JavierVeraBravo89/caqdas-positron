@@ -1,7 +1,9 @@
 /**
  * El servidor simulado contra el contrato: cada respuesta de los 20 métodos
- * valida contra el esquema de resultado del archivo OpenRPC, y cada error
- * contra ErrorData con el código numérico correcto.
+ * de 0.1 valida contra el esquema de resultado del contrato 0.2 (que los
+ * incluye sin cambios de significado), y cada error contra ErrorData con el
+ * código numérico correcto. Los métodos de la etapa A están en
+ * test/stageA.test.ts.
  */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,13 +12,14 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import Ajv from 'ajv';
 import { QdaClient, QdaError } from '../src/rpc/client';
-import { ERROR_CODES, METHOD_NAMES, MethodName, Methods, WRITE_METHODS } from '../src/rpc/types';
+import { ALL_METHODS, ERROR_CODES, METHOD_NAMES, MethodName, Methods, WRITE_METHODS } from '../src/rpc/types';
 import { loadReference } from '../src/mock/reference';
 import { MockServer, startMockServer } from '../src/mock/server';
 import { MockProject } from '../src/mock/store';
-import { loadContract, referenceDir } from './helpers';
+import { loadContract, loadContract02, referenceDir } from './helpers';
 
-const contract = loadContract();
+const active = loadContract();
+const contract = loadContract02();
 const ajv = new Ajv({ strict: false, allErrors: true });
 // Las referencias del contrato son '#/components/schemas/X': se compila cada
 // esquema dentro de un documento que lleva los componentes.
@@ -52,15 +55,17 @@ async function expectError(code: keyof typeof ERROR_CODES, fn: () => Promise<unk
 }
 
 describe('contrato', () => {
-  test('la lista de métodos y de escrituras coincide con el archivo', () => {
-    const names = contract.methods.map((m: any) => m.name).sort();
-    assert.deepEqual(names, [...METHOD_NAMES].sort());
-    const writes = contract.methods.filter((m: any) => m['x-writes']).map((m: any) => m.name).sort();
+  test('la lista de métodos y de escrituras coincide con el archivo (0.1 y etapa A)', () => {
+    const mine = contract.methods.filter((m: any) => m['x-stage'] === '0.1' || m['x-stage'] === 'A');
+    assert.deepEqual(mine.filter((m: any) => m['x-stage'] === '0.1').map((m: any) => m.name).sort(), [...METHOD_NAMES].sort());
+    assert.deepEqual(mine.map((m: any) => m.name).sort(), [...ALL_METHODS].sort());
+    const writes = mine.filter((m: any) => m['x-writes']).map((m: any) => m.name).sort();
     assert.deepEqual(writes, [...WRITE_METHODS].sort());
     for (const [k, v] of Object.entries(contract.components.errors) as [string, any][]) {
       assert.equal((ERROR_CODES as any)[k], v.code, k);
     }
-    assert.equal(contract.info.version, '0.1.0');
+    assert.equal(contract.info.version, '0.2.0');
+    assert.ok(['0.1.0', '0.2.0'].includes(active.info.version), active.info.version);
   });
 });
 
@@ -68,7 +73,7 @@ describe('servidor simulado', () => {
   const ref = referenceDir();
   before(async () => {
     const project = new MockProject();
-    project.registerOpenable(ref, (p) => loadReference(p, ref));
+    project.registerOpenable(ref, (p) => loadReference(p, ref, { cases: false }));
     srv = await startMockServer({ project, contract });
     c = new QdaClient({ baseUrl: srv.url, token: srv.token });
   });
@@ -82,7 +87,7 @@ describe('servidor simulado', () => {
   test('rpc.discover devuelve el contrato y las notificaciones responden 202', async () => {
     const post = (body: object) => fetch(`${srv.url}/rpc`, { method: 'POST', headers: { Authorization: `Bearer ${srv.token}` }, body: JSON.stringify(body) });
     const d = await (await post({ jsonrpc: '2.0', id: 1, method: 'rpc.discover' })).json() as any;
-    assert.equal(d.result.info.version, '0.1.0');
+    assert.equal(d.result.info.version, '0.2.0');
     const n = await post({ jsonrpc: '2.0', method: 'source.list', params: {} });
     assert.equal(n.status, 202);
     assert.equal(await n.text(), '');

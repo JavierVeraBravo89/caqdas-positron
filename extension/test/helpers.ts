@@ -17,3 +17,17 @@ export function repoRoot(): string {
 export const referenceDir = () => path.join(repoRoot(), 'referencia');
 export const contractPath = () => path.join(repoRoot(), 'contract', 'qda-rpc.openrpc.json');
 export const loadContract = () => JSON.parse(fs.readFileSync(contractPath(), 'utf8'));
+
+/**
+ * Contrato 0.2. Mientras el contrato activo siga en 0.1, está en
+ * contract/0.2/; cuando el núcleo lo active, es el mismo archivo activo.
+ */
+export const contract02Path = () => {
+  const frozen = path.join(repoRoot(), 'contract', '0.2', 'qda-rpc.openrpc.json');
+  return fs.existsSync(frozen) ? frozen : contractPath();
+};
+export const loadContract02 = () => {
+  const c = JSON.parse(fs.readFileSync(contract02Path(), 'utf8'));
+  if (!String(c.info.version).startsWith('0.2')) throw new Error(`Se esperaba el contrato 0.2 y encontré ${c.info.version}.`);
+  return c;
+};
