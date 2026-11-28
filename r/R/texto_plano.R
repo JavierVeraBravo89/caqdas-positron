@@ -6,8 +6,13 @@
 #   fuentes/<guid>.txt       texto canónico de cada fuente (fuera del JSON,
 #                            para que git muestre diferencias legibles)
 
-export_tables <- c("meta", "user", "source", "code", "selection", "ai_suggestion", "coding", "note",
-                   "note_link", "case", "case_member", "variable", "variable_value", "change_log")
+# Todas las tablas del archivo, con meta primero. Cada migración que agrega
+# tablas queda cubierta sin tocar esta lista; la restauración difiere las
+# llaves foráneas, así que el orden no importa.
+export_tables <- function(con) {
+  tabs <- setdiff(DBI::dbListTables(con), "sqlite_sequence")
+  c("meta", sort(setdiff(tabs, "meta")))
+}
 
 table_pk <- function(con, table) {
   info <- DBI::dbGetQuery(con, sprintf("PRAGMA table_info(\"%s\")", table))
@@ -16,7 +21,8 @@ table_pk <- function(con, table) {
 }
 
 read_table_sorted <- function(con, table) {
-  pk <- table_pk(con, table)$pk
+  meta <- table_pk(con, table)
+  pk <- if (length(meta$pk)) meta$pk else meta$columns
   DBI::dbGetQuery(con, sprintf("SELECT * FROM \"%s\" ORDER BY %s", table,
                                paste(sprintf("\"%s\"", pk), collapse = ", ")))
 }
@@ -39,7 +45,7 @@ qda_export_text <- function(dir) {
   unlink(list.files(file.path(dir, "fuentes"), full.names = TRUE))
   writeLines(to_json(list(format = "caqdas-texto", format_version = 1L, schema_version = schema_version(con))),
              file.path(dir, "proyecto.json"), useBytes = TRUE)
-  for (tb in export_tables) {
+  for (tb in export_tables(con)) {
     df <- read_table_sorted(con, tb)
     if (tb == "source") {
       Encoding(df$plain_text) <- "UTF-8"
@@ -88,7 +94,7 @@ qda_restore_text <- function(dir, path) {
   migrate(con, path = NULL, dir = tmp)
   DBI::dbExecute(con, "BEGIN IMMEDIATE")
   DBI::dbExecute(con, "PRAGMA defer_foreign_keys = ON")
-  for (tb in export_tables) {
+  for (tb in export_tables(con)) {
     f <- file.path(dir, "tablas", paste0(tb, ".jsonl"))
     if (!file.exists(f)) next
     lines <- readLines(f, encoding = "UTF-8", warn = FALSE)
