@@ -28,10 +28,10 @@ media_convert_to <- c(mp4 = "webm", m4v = "webm", mov = "webm", m4a = "ogg", aac
 
 # Extensiones de medio conocidas que no se admiten, con el motivo.
 media_unsupported <- c(
-  tif = "Positron no muestra TIFF; guárdela como PNG o JPEG",
-  tiff = "Positron no muestra TIFF; guárdela como PNG o JPEG",
-  heic = "Positron no muestra HEIC; guárdela como JPEG",
-  svg = "las imágenes SVG aún no se admiten; guárdela como PNG",
+  tif = "Positron no muestra TIFF; gu\u00e1rdela como PNG o JPEG",
+  tiff = "Positron no muestra TIFF; gu\u00e1rdela como PNG o JPEG",
+  heic = "Positron no muestra HEIC; gu\u00e1rdela como JPEG",
+  svg = "las im\u00e1genes SVG a\u00fan no se admiten; gu\u00e1rdela como PNG",
   avi = "convierta el video a MP4 o WebM", wmv = "convierta el video a MP4 o WebM",
   mkv = "convierta el video a MP4 o WebM", wma = "convierta el audio a MP3, WAV u Ogg"
 )
@@ -289,12 +289,12 @@ check_sync_points <- function(points, n, duration_ms = NA) {
     ms <- c(ms, check_position(pt$ms, "ms"))
   }
   if (any(pos > n))
-    qda_abort("E_INVALID_RANGE", sprintf("Hay puntos fuera del texto de la transcripción (%d puntos de código)", n),
+    qda_abort("E_INVALID_RANGE", sprintf("Hay puntos fuera del texto de la transcripci\u00f3n (%d puntos de c\u00f3digo)", n),
               list(n_codepoints = n))
   if (!is.na(duration_ms) && any(ms > duration_ms))
-    qda_abort("E_INVALID_RANGE", sprintf("Hay puntos después del final del medio (%d ms)", duration_ms),
+    qda_abort("E_INVALID_RANGE", sprintf("Hay puntos despu\u00e9s del final del medio (%d ms)", duration_ms),
               list(duration_ms = duration_ms))
-  if (anyDuplicated(pos)) qda_abort("E_VALIDATION", "Dos puntos no pueden estar en la misma posición", list(param = "points"))
+  if (anyDuplicated(pos)) qda_abort("E_VALIDATION", "Dos puntos no pueden estar en la misma posici\u00f3n", list(param = "points"))
   o <- order(pos)
   pos <- pos[o]; ms <- ms[o]
   if (any(diff(ms) < 0))
@@ -370,7 +370,7 @@ qda_source_media <- function(guid) {
   m <- media_source(p$con, guid)
   path <- file.path(qda_media_dir(p$path), m$rel_path)
   if (!file.exists(path))
-    qda_abort("E_NOT_FOUND", sprintf("No se encuentra el archivo de '%s' en la carpeta de medios (%s). Si movió el proyecto, copie también la carpeta %s.",
+    qda_abort("E_NOT_FOUND", sprintf("No se encuentra el archivo de '%s' en la carpeta de medios (%s). Si movi\u00f3 el proyecto, copie tambi\u00e9n la carpeta %s.",
                                      m$name, path, basename(qda_media_dir(p$path))), list(guid = guid, path = path))
   out <- list(source_guid = guid, kind = m$kind, mime = m$mime, path = normalizePath(path, winslash = "/"),
               sha256 = m$sha256, bytes = as.integer(m$bytes))
@@ -383,13 +383,13 @@ qda_source_media <- function(guid) {
 check_region <- function(region, m) {
   if (!is.list(region)) qda_abort("E_VALIDATION", "'region' debe tener x, y, w y h", list(param = "region"))
   v <- vapply(c("x", "y", "w", "h"), function(k) {
-    if (is.null(region[[k]])) qda_abort("E_VALIDATION", sprintf("Falta '%s' en la región", k), list(param = "region"))
+    if (is.null(region[[k]])) qda_abort("E_VALIDATION", sprintf("Falta '%s' en la regi\u00f3n", k), list(param = "region"))
     check_position(region[[k]], k)
   }, integer(1))
   if (v[["w"]] == 0 || v[["h"]] == 0)
-    qda_abort("E_INVALID_RANGE", "La región debe tener ancho y alto mayores que cero", as.list(v))
+    qda_abort("E_INVALID_RANGE", "La regi\u00f3n debe tener ancho y alto mayores que cero", as.list(v))
   if (!is.na(m$width) && (v[["x"]] + v[["w"]] > m$width || v[["y"]] + v[["h"]] > m$height))
-    qda_abort("E_INVALID_RANGE", sprintf("La región se sale de la imagen (%d × %d píxeles)", m$width, m$height),
+    qda_abort("E_INVALID_RANGE", sprintf("La regi\u00f3n se sale de la imagen (%d \u00d7 %d p\u00edxeles)", m$width, m$height),
               c(as.list(v), list(width = as.integer(m$width), height = as.integer(m$height))))
   v
 }
@@ -398,9 +398,9 @@ check_timespan <- function(time, m) {
   if (!is.list(time)) qda_abort("E_VALIDATION", "'time' debe tener start_ms y end_ms", list(param = "time"))
   s <- check_position(time$start_ms, "start_ms")
   e <- check_position(time$end_ms, "end_ms")
-  if (s >= e) qda_abort("E_INVALID_RANGE", "El intervalo debe terminar después de empezar", list(start_ms = s, end_ms = e))
+  if (s >= e) qda_abort("E_INVALID_RANGE", "El intervalo debe terminar despu\u00e9s de empezar", list(start_ms = s, end_ms = e))
   if (!is.na(m$duration_ms) && e > m$duration_ms)
-    qda_abort("E_INVALID_RANGE", sprintf("El intervalo termina después del final del medio (%s)", format_ms(m$duration_ms)),
+    qda_abort("E_INVALID_RANGE", sprintf("El intervalo termina despu\u00e9s del final del medio (%s)", format_ms(m$duration_ms)),
               list(start_ms = s, end_ms = e, duration_ms = as.integer(m$duration_ms)))
   c(start_ms = s, end_ms = e)
 }
@@ -449,7 +449,7 @@ qda_coding_add_media <- function(source_guid, code_guid, region = NULL, time = N
   }
   code <- code_live(con, code_guid, "code_guid")
   if (!isTRUE(as.logical(code$is_codable)))
-    qda_abort("E_VALIDATION", sprintf("El código '%s' no admite codificaciones", code$name), list(code_guid = code_guid))
+    qda_abort("E_VALIDATION", sprintf("El c\u00f3digo '%s' no admite codificaciones", code$name), list(code_guid = code_guid))
   if (!is.null(guid)) {
     check_guid(guid, "guid")
     old <- get_row(con, "coding", guid)
@@ -457,7 +457,7 @@ qda_coding_add_media <- function(source_guid, code_guid, region = NULL, time = N
       sel <- get_row(con, "selection", old$selection_guid)
       if (is.null(old$deleted_at) && old$code_guid == code_guid && sel$source_guid == source_guid && same(sel))
         return(list(selection = selection_obj(con, old$selection_guid), coding = coding_obj(old)))
-      qda_abort("E_CONFLICT", sprintf("El GUID %s ya está en uso", guid), list(guid = guid))
+      qda_abort("E_CONFLICT", sprintf("El GUID %s ya est\u00e1 en uso", guid), list(guid = guid))
     }
   }
   sel_guid <- DBI::dbGetQuery(con, find[[1]], params = find[[2]])$guid
@@ -465,7 +465,7 @@ qda_coding_add_media <- function(source_guid, code_guid, region = NULL, time = N
     dup <- DBI::dbGetQuery(con, "SELECT guid FROM coding WHERE selection_guid = ? AND code_guid = ? AND created_by = ?
                                  AND deleted_at IS NULL", params = list(sel_guid, code_guid, p$user$guid))
     if (nrow(dup))
-      qda_abort("E_CONFLICT", "Ese código ya está aplicado a esa selección", list(coding_guid = dup$guid[1]))
+      qda_abort("E_CONFLICT", "Ese c\u00f3digo ya est\u00e1 aplicado a esa selecci\u00f3n", list(coding_guid = dup$guid[1]))
   }
   g <- guid %||% new_guid()
   sel_guid <- write_tx(function(ctx) {
@@ -530,7 +530,7 @@ prepare_media <- function(con, path, kind, transcript = NA_character_, in_batch 
   file <- path; stored_ext <- ext
   if (kind == "image") {
     wh <- tryCatch(image_size(path), error = function(e) NULL)
-    if (is.null(wh) || any(!is.finite(wh)) || any(wh <= 0)) return("no se pudo leer la imagen (¿está dañada?)")
+    if (is.null(wh) || any(!is.finite(wh)) || any(wh <= 0)) return("no se pudo leer la imagen (\u00bfest\u00e1 da\u00f1ada?)")
     info <- list(width = as.integer(wh[1]), height = as.integer(wh[2]))
   } else {
     to <- media_convert_to[ext]
@@ -538,16 +538,16 @@ prepare_media <- function(con, path, kind, transcript = NA_character_, in_batch 
       conv <- convert_media(path, to)
       if (!is.null(conv)) {
         file <- conv; stored_ext <- unname(to)
-        warnings <- c(warnings, sprintf("Se convirtió a %s para que Positron pueda reproducirlo; el original queda en la carpeta de medios.",
+        warnings <- c(warnings, sprintf("Se convirti\u00f3 a %s para que Positron pueda reproducirlo; el original queda en la carpeta de medios.",
                                         if (to == "webm") "WebM" else "Ogg"))
       } else {
-        warnings <- c(warnings, paste0("Positron podría no reproducir este archivo (", toupper(ext),
-          "). Para convertirlo al importar, instale el paquete av con install.packages(\"av\") y vuelva a importarlo, o guárdelo como WebM, MP3 u Ogg."))
+        warnings <- c(warnings, paste0("Positron podr\u00eda no reproducir este archivo (", toupper(ext),
+          "). Para convertirlo al importar, instale el paquete av con install.packages(\"av\") y vuelva a importarlo, o gu\u00e1rdelo como WebM, MP3 u Ogg."))
       }
     }
     info <- av_info(file)
     if (is.null(info$duration_ms))
-      warnings <- c(warnings, "No se pudo leer la duración; los intervalos no se comprobarán contra el final del medio. Instale el paquete av para leerla.")
+      warnings <- c(warnings, "No se pudo leer la duraci\u00f3n; los intervalos no se comprobar\u00e1n contra el final del medio. Instale el paquete av para leerla.")
     if (kind == "audio") info$width <- info$height <- NULL
   }
   text <- ""; points <- data.frame(position = integer(), ms = integer()); tfmt <- NA_character_
@@ -557,12 +557,12 @@ prepare_media <- function(con, path, kind, transcript = NA_character_, in_batch 
       if (tfmt %in% c("srt", "vtt")) timed_transcript(transcript, tfmt) else c(convert_file(transcript, tfmt), list(points = NULL)),
       error = function(e) if (inherits(e, "qda_error")) stop(e) else conditionMessage(e))
     if (is.character(res)) {
-      warnings <- c(warnings, sprintf("No se pudo leer la transcripción '%s': %s", basename(transcript), res))
+      warnings <- c(warnings, sprintf("No se pudo leer la transcripci\u00f3n '%s': %s", basename(transcript), res))
     } else {
       text <- res$text
       if (!is.null(res$points)) points <- res$points
-      msg <- sprintf("Se usó '%s' como transcripción", basename(transcript))
-      msg <- if (nrow(points)) paste0(msg, sprintf(", con %d puntos de sincronización.", nrow(points)))
+      msg <- sprintf("Se us\u00f3 '%s' como transcripci\u00f3n", basename(transcript))
+      msg <- if (nrow(points)) paste0(msg, sprintf(", con %d puntos de sincronizaci\u00f3n.", nrow(points)))
              else paste0(msg, "; no trae marcas de tiempo, puede agregarlas en el visor.")
       if (!in_batch) msg <- paste(msg, "(estaba en la misma carpeta y con el mismo nombre)")
       warnings <- c(warnings, msg)
@@ -616,9 +616,9 @@ insert_media_source <- function(ctx, name, t, media_dir, copied) {
 # segmentos: el trozo de transcripción que cubre un intervalo sincronizado, o
 # una descripción entre corchetes.
 media_selection_text <- function(kind, x, y, w, h, start_ms, end_ms, plain_text, points) {
-  if (kind == "region") return(sprintf("[región %d × %d en (%d, %d)]", as.integer(w), as.integer(h), as.integer(x), as.integer(y)))
+  if (kind == "region") return(sprintf("[regi\u00f3n %d \u00d7 %d en (%d, %d)]", as.integer(w), as.integer(h), as.integer(x), as.integer(y)))
   rng <- time_to_text(points, nchar(plain_text, type = "chars"), start_ms, end_ms)
-  label <- sprintf("[%s – %s]", format_ms(start_ms), format_ms(end_ms))
+  label <- sprintf("[%s \u2013 %s]", format_ms(start_ms), format_ms(end_ms))
   if (rng[2] > rng[1]) paste(label, trimws(substr(plain_text, rng[1] + 1L, rng[2]))) else label
 }
 

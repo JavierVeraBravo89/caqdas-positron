@@ -31,7 +31,8 @@ Suggests:
     pdftools,
     xml2,
     writexl,
-    openxlsx
+    openxlsx,
+    av
 SystemRequirements: Pandoc (opcional, para Word, ODT, RTF y HTML; Positron
     lo trae con Quarto)
 Config/testthat/edition: 3
