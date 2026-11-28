@@ -52,7 +52,7 @@ as_records <- function(x, arg) {
 
 check_number <- function(x, arg) {
   if (!is.numeric(x) || length(x) != 1 || is.na(x) || !is.finite(x))
-    qda_abort("E_VALIDATION", sprintf("'%s' debe ser un número", arg), list(param = arg))
+    qda_abort("E_VALIDATION", sprintf("'%s' debe ser un n\u00famero", arg), list(param = arg))
   as.numeric(x)
 }
 
@@ -88,7 +88,7 @@ prepare_vertices <- function(con, vertices) {
     tg <- v$target_guid
     if (length(tg) == 1 && is.na(tg)) tg <- NULL
     if (type == "free") {
-      if (!is.null(tg)) qda_abort("E_VALIDATION", sprintf("'%s': un vértice libre no lleva target_guid", arg),
+      if (!is.null(tg)) qda_abort("E_VALIDATION", sprintf("'%s': un v\u00e9rtice libre no lleva target_guid", arg),
                                   list(param = paste0(arg, ".target_guid")))
     } else {
       check_guid(tg, paste0(arg, ".target_guid"))
@@ -110,7 +110,7 @@ prepare_vertices <- function(con, vertices) {
   }
   ids <- vapply(out, `[[`, "", "guid")
   if (anyDuplicated(ids))
-    qda_abort("E_VALIDATION", sprintf("Vértice repetido: %s", ids[anyDuplicated(ids)]), list(param = "vertices"))
+    qda_abort("E_VALIDATION", sprintf("V\u00e9rtice repetido: %s", ids[anyDuplicated(ids)]), list(param = "vertices"))
   out
 }
 
@@ -126,7 +126,7 @@ prepare_edges <- function(con, edges, vertex_ids) {
     for (end in c("from", "to")) {
       check_guid(e[[end]], paste0(arg, ".", end))
       if (!e[[end]] %in% vertex_ids)
-        qda_abort("E_VALIDATION", sprintf("'%s.%s' no es un vértice de este mapa", arg, end),
+        qda_abort("E_VALIDATION", sprintf("'%s.%s' no es un v\u00e9rtice de este mapa", arg, end),
                   list(param = paste0(arg, ".", end), guid = e[[end]]))
     }
     label <- e$label
@@ -135,7 +135,7 @@ prepare_edges <- function(con, edges, vertex_ids) {
     if (!is.null(label) && !nzchar(trimws(label))) label <- NULL
     rel <- e$relation_guid
     if (length(rel) == 1 && is.na(rel)) rel <- NULL
-    if (!is.null(rel)) live_row(con, "code_relation", rel, "la relación", paste0(arg, ".relation_guid"))
+    if (!is.null(rel)) live_row(con, "code_relation", rel, "la relaci\u00f3n", paste0(arg, ".relation_guid"))
     out[[i]] <- list(guid = g, from = e$from, to = e$to, label = if (is.null(label)) NULL else enc2utf8(label),
                      directed = check_flag(e$directed, paste0(arg, ".directed"), TRUE), relation_guid = rel)
   }
@@ -290,7 +290,7 @@ relation_obj <- function(df, i) {
 relation_by_guid <- function(con, guid) {
   df <- relations_df(con)
   i <- match(guid, df$guid)
-  if (is.na(i)) qda_abort("E_NOT_FOUND", sprintf("No existe la relación %s", guid), list(guid = guid))
+  if (is.na(i)) qda_abort("E_NOT_FOUND", sprintf("No existe la relaci\u00f3n %s", guid), list(guid = guid))
   relation_obj(df, i)
 }
 
@@ -305,7 +305,7 @@ relation_by_guid <- function(con, guid) {
 #' @export
 qda_relations <- function(code_guid = NULL, p = NULL) {
   with_con(p, function(con) {
-    if (!is.null(code_guid)) live_row(con, "code", code_guid, "el código", "code_guid")
+    if (!is.null(code_guid)) live_row(con, "code", code_guid, "el c\u00f3digo", "code_guid")
     relations_df(con, code_guid)
   })
 }
@@ -328,23 +328,23 @@ qda_relations <- function(code_guid = NULL, p = NULL) {
 qda_relation_save <- function(from_code, to_code, type, directed = NULL, description = NULL, guid = NULL) {
   p <- current_project()
   con <- p$con
-  live_row(con, "code", from_code, "el código", "from_code")
-  live_row(con, "code", to_code, "el código", "to_code")
+  live_row(con, "code", from_code, "el c\u00f3digo", "from_code")
+  live_row(con, "code", to_code, "el c\u00f3digo", "to_code")
   if (identical(from_code, to_code))
-    qda_abort("E_VALIDATION", "Una relación une dos códigos distintos", list(param = "to_code"))
+    qda_abort("E_VALIDATION", "Una relaci\u00f3n une dos c\u00f3digos distintos", list(param = "to_code"))
   check_string(type, "type")
   type <- enc2utf8(trimws(type))
   check_string(description, "description", allow_null = TRUE, allow_empty = TRUE)
   if (!is.null(guid)) check_guid(guid, "guid")
   old <- if (is.null(guid)) NULL else get_row(con, "code_relation", guid)
   if (!is.null(old) && !is.null(old$deleted_at))
-    qda_abort("E_CONFLICT", sprintf("La relación %s fue borrada", guid), list(guid = guid))
+    qda_abort("E_CONFLICT", sprintf("La relaci\u00f3n %s fue borrada", guid), list(guid = guid))
   dir <- check_flag(directed, "directed", if (is.null(old)) TRUE else old$directed == 1)
   desc <- if (missing(description) && !is.null(old)) old$description else description
   dup <- DBI::dbGetQuery(con, "SELECT guid FROM code_relation WHERE from_code = ? AND to_code = ? AND type = ?
                                AND deleted_at IS NULL", params = list(from_code, to_code, type))
   dup <- dup[!dup$guid %in% guid, , drop = FALSE]
-  if (nrow(dup)) qda_abort("E_CONFLICT", "Ya existe esa relación entre esos códigos",
+  if (nrow(dup)) qda_abort("E_CONFLICT", "Ya existe esa relaci\u00f3n entre esos c\u00f3digos",
                            list(existing_guid = dup$guid[1]))
   g <- guid %||% new_guid()
   if (!is.null(old) && identical(old$from_code, from_code) && identical(old$to_code, to_code) &&
@@ -382,7 +382,7 @@ qda_relation_save <- function(from_code, to_code, type, directed = NULL, descrip
 #' @export
 qda_relation_delete <- function(guid) {
   p <- current_project()
-  old <- live_row(p$con, "code_relation", guid, "la relación")
+  old <- live_row(p$con, "code_relation", guid, "la relaci\u00f3n")
   write_tx(function(ctx) {
     DBI::dbExecute(ctx$con, "UPDATE code_relation SET deleted_at = ?, modified_by = ?, modified_at = ? WHERE guid = ?",
                    params = list(ctx$now, ctx$user, ctx$now, guid))

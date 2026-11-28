@@ -403,7 +403,7 @@
     const vertices = cy.nodes().map((n) => {
       ids[n.id()] = uuid();
       const p = n.position();
-      return { guid: ids[n.id()], target_type: 'code', target_guid: n.data('guid'), label: n.data('label'), x: Math.round(p.x), y: Math.round(p.y), color: /^#[0-9a-f]{6}$/i.test(n.data('color')) ? n.data('color') : null, shape: 'rectangle' };
+      return { guid: ids[n.id()], target_type: 'code', target_guid: n.data('guid'), label: n.data('label'), x: Math.round(p.x * 2.2), y: Math.round(p.y * 1.8), color: /^#[0-9a-f]{6}$/i.test(n.data('color')) ? n.data('color') : null, shape: 'rectangle' };
     });
     const rels = await rpc('relation.list', {}).then((r) => r.relations).catch(() => []);
     const edges = [];

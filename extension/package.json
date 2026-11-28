@@ -2,7 +2,7 @@
   "name": "caqdas-positron",
   "displayName": "CAQDAS abierto",
   "description": "Análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "caqdas-abierto",
   "license": "MIT",
   "private": true,

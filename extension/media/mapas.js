@@ -176,7 +176,7 @@
         button('+ Idea libre', () => addFree(), 'chico secundario', { title: 'Un recuadro de texto que no está ligado a ningún código' }),
         button('Mostrar relaciones de los códigos', () => addRelations(), 'chico secundario', { title: 'Agrega las relaciones guardadas entre los códigos que ya están en el mapa' }),
         button('Ordenar automáticamente', () => autoLayout(), 'chico secundario'),
-        button('Ajustar a la vista', () => cy && cy.fit(undefined, 40), 'chico secundario'),
+        button('Ajustar a la vista', () => fitView(), 'chico secundario'),
         button('↶ Deshacer', () => doUndo(), 'chico secundario', { title: 'Ctrl+Z' }),
         button('↷ Rehacer', () => doRedo(), 'chico secundario', { title: 'Ctrl+Y' }),
         h('span.derecha',
@@ -279,30 +279,42 @@
       }) : h('div.vacio', st.palTab === 'note' ? 'No hay memos.' : st.palTab === 'case' ? 'No hay casos.' : 'Nada que mostrar.'));
   }
 
-  function freeSpot() {
+  function selectOnly(id) { cy.$(':selected').unselect(); cy.$id(id).select(); }
+
+  /** Un lugar libre cerca del centro de la vista, para no tapar otros elementos. */
+  function freeSpot(w, hh) {
     if (!cy) return { x: 0, y: 0 };
+    w = w || 220; hh = hh || 60;
     const ext = cy.extent();
-    const base = { x: ext.x1 + ext.w / 2, y: ext.y1 + ext.h / 2 };
-    let k = 0; let p = { ...base };
-    while (g.vertices.some((v) => Math.abs(v.x - p.x) < 60 && Math.abs(v.y - p.y) < 40) && k < 40) { k++; p = { x: base.x + 30 * k, y: base.y + 24 * k }; }
-    return p;
+    const c = { x: ext.x1 + ext.w / 2, y: ext.y1 + ext.h / 2 };
+    const boxes = g.vertices.map((v) => { const d = nodeData(v); return { x: v.x, y: v.y, w: d.w + 20, h: d.h + 20 }; });
+    const free = (p) => boxes.every((b) => Math.abs(b.x - p.x) * 2 >= b.w + w + 80 || Math.abs(b.y - p.y) * 2 >= b.h + hh + 80);
+    for (let r = 0; r < 12; r++) {
+      const n = Math.max(1, 8 * r);
+      for (let k = 0; k < n; k++) {
+        const a = (2 * Math.PI * k) / n;
+        const p = { x: c.x + r * 240 * Math.cos(a), y: c.y + r * 140 * Math.sin(a) };
+        if (free(p)) return p;
+      }
+    }
+    return { x: c.x + 40 * g.vertices.length, y: c.y };
   }
 
   function addTarget(type, guid, name, pos) {
     const there = onMap(type, guid);
-    if (there) { toast(`«${name}» ya está en el mapa.`); cy.$id(there.guid).select(); return; }
+    if (there) { toast(`«${name}» ya está en el mapa.`); selectOnly(there.guid); return; }
     const p = pos || freeSpot();
     const v = { guid: uuid(), target_type: type, target_guid: guid, label: name, x: p.x, y: p.y, color: null, shape: type === 'note' ? 'note' : type === 'source' || type === 'case' ? 'ellipse' : 'rectangle' };
     change(() => g.vertices.push(v));
     drawPalette();
-    cy.$id(v.guid).select();
+    selectOnly(v.guid);
   }
 
   function addFree(pos) {
     const p = pos || freeSpot();
     const v = { guid: uuid(), target_type: 'free', target_guid: null, label: 'Nueva idea', x: p.x, y: p.y, color: '#edc948', shape: 'note' };
     change(() => g.vertices.push(v));
-    cy.$id(v.guid).select();
+    selectOnly(v.guid);
     setTimeout(() => { const t = document.querySelector('#inspector textarea'); if (t) { t.focus(); t.select(); } }, 30);
   }
 
@@ -326,9 +338,11 @@
     const text = (ICONO[v.target_type] || '') + (v.label || (v.target_type === 'free' ? '(sin texto)' : '')) + (v._missing ? ' (ya no existe)' : '');
     const lines = text.split('\n');
     const w = Math.min(220, Math.max(70, ...lines.map((l) => measure(l, 13))) + 24);
+    const rows = lines.reduce((n, l) => n + Math.max(1, Math.ceil(measure(l, 13) / 196)), 0);
+    const hgt = 17 * rows + 6;
     const color = v.color || (v.target_type === 'code' ? codeColor(v.target_guid) : null);
     const fill = v.shape === 'note' ? (v.color || '#fff3b0') : (cssVar('--vscode-editorWidget-background') || '#ffffff');
-    return { id: v.guid, label: text, w, color: color || '#888888', fill, missing: v._missing ? 1 : 0, kind: v.target_type };
+    return { id: v.guid, label: text, w, h: hgt, color: color || '#888888', fill, missing: v._missing ? 1 : 0, kind: v.target_type };
   }
 
   function elements() {
@@ -343,9 +357,9 @@
     const fg = cssVar('--vscode-foreground') || '#333';
     const bg = cssVar('--vscode-editor-background') || '#fff';
     cy = cytoscape({
-      container, elements: elements(), wheelSensitivity: 0.3, boxSelectionEnabled: true, minZoom: 0.15, maxZoom: 3,
+      container, elements: elements(), boxSelectionEnabled: true, minZoom: 0.15, maxZoom: 3,
       style: [
-        { selector: 'node', style: { shape: 'round-rectangle', width: 'data(w)', height: 'label', padding: 10, 'background-color': 'data(fill)', 'border-width': 2, 'border-color': 'data(color)', label: 'data(label)', color: fg, 'font-size': 13, 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': 196 } },
+        { selector: 'node', style: { shape: 'round-rectangle', width: 'data(w)', height: 'data(h)', padding: 10, 'background-color': 'data(fill)', 'border-width': 2, 'border-color': 'data(color)', label: 'data(label)', color: fg, 'font-size': 13, 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': 196 } },
         { selector: 'node.ellipse', style: { shape: 'ellipse', padding: 16 } },
         { selector: 'node.note', style: { shape: 'rectangle', 'border-width': 1, color: '#222', 'text-halign': 'center' } },
         { selector: 'node.ausente', style: { 'border-style': 'dashed', opacity: 0.6 } },
@@ -356,7 +370,7 @@
       ],
       layout: { name: 'preset' },
     });
-    if (g.vertices.length) cy.fit(undefined, 40); else cy.zoom(1);
+    if (g.vertices.length) fitView(); else cy.zoom(1);
     cy.on('dragfree', 'node', (e) => {
       const moved = e.target.selected() ? cy.$('node:selected') : e.target;
       const prev = snapshot();
@@ -367,8 +381,8 @@
     cy.on('tap', 'node', (e) => { if (linkMode) linkTap(e.target.id()); });
     cy.on('tap', (e) => { if (e.target === cy && linkMode && linkFrom) { linkFrom = null; cy.nodes().removeClass('origen'); toast('Elige el primer elemento.'); } });
     cy.on('select unselect', () => drawInspector());
-    cy.on('dbltap', 'node', (e) => openTarget(g.vertices.find((x) => x.guid === e.target.id())));
-    cy.on('dbltap', (e) => { if (e.target === cy) addFree(e.position); });
+    cy.on('dbltap', 'node', (e) => !linkMode && openTarget(g.vertices.find((x) => x.guid === e.target.id())));
+    cy.on('dbltap', (e) => { if (e.target === cy && !linkMode) addFree(e.position); });
     // Soltar elementos de la paleta en el lienzo.
     container.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; container.classList.add('encima'); });
     container.addEventListener('dragleave', () => container.classList.remove('encima'));
@@ -379,6 +393,13 @@
       const rect = container.getBoundingClientRect(); const pan = cy.pan(); const z = cy.zoom();
       addTarget(it.type, it.guid, it.name, { x: (e.clientX - rect.left - pan.x) / z, y: (e.clientY - rect.top - pan.y) / z });
     });
+  }
+
+  /** Encuadra todo el mapa sin agrandarlo de más. */
+  function fitView() {
+    if (!cy || !cy.nodes().length) return;
+    cy.fit(undefined, 40);
+    if (cy.zoom() > 1.25) { cy.zoom(1.25); cy.center(); }
   }
 
   /** Vuelve a dibujar el lienzo conservando la vista. */
@@ -409,14 +430,14 @@
 
   // -------------------------------------------------------------- unir
 
-  function toggleLink(on) {
+  function toggleLink(on, fromSelected) {
     linkMode = on === undefined ? !linkMode : on;
     linkFrom = null;
     if (cy) cy.nodes().removeClass('origen');
     const el = document.getElementById('mapa'); if (el) el.classList.toggle('unir', linkMode);
     const b = document.getElementById('btn-unir'); if (b) b.textContent = linkMode ? 'Terminar de unir' : 'Unir dos elementos';
     if (linkMode) {
-      const sel = cy && cy.$('node:selected');
+      const sel = fromSelected && cy && cy.$('node:selected');
       if (sel && sel.length === 1) { linkFrom = sel.id(); sel.addClass('origen'); toast('Ahora haz clic en el segundo elemento.'); } else toast('Haz clic en el primer elemento y luego en el segundo.');
     }
   }
@@ -541,7 +562,7 @@
         h('label', 'Forma ', select(FORMAS, v.shape, (s) => change(() => { v.shape = s; })))
         , h('p.nota', `${conn} flecha(s).`),
         h('div.fila',
-          button('Unir con otro elemento', () => toggleLink(true), 'chico'),
+          button('Unir con otro elemento', () => toggleLink(true, true), 'chico'),
           !isFree && !v._missing ? button({ code: 'Leer pasajes del código', source: 'Abrir la fuente', note: 'Abrir el memo', case: 'Ver casos', selection: 'Abrir' }[v.target_type], () => openTarget(v), 'chico secundario') : null,
           v.target_type === 'code' && !v._missing ? button('Agregar códigos relacionados', () => addNeighbours(v), 'chico secundario', { title: 'Agrega los códigos con los que tiene relaciones guardadas' }) : null,
           button('Quitar del mapa', () => removeSelected(), 'chico secundario')));
