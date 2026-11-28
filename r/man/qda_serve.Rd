@@ -34,7 +34,7 @@ Si \code{block = FALSE}, el objeto de \code{httpuv}; si no, no vuelve.
 Atiende JSON-RPC 2.0 en \code{POST /rpc}, solo en la interfaz local, con la
 clave de \code{QDA_TOKEN} en la cabecera \code{Authorization: Bearer}. Al quedar
 listo escribe una sola línea JSON en la salida estándar:
-\verb{\{"event":"qda-ready","port":...,"protocol":"0.1.0","pid":...,"package_version":...\}}.
+\verb{\{"event":"qda-ready","port":...,"protocol":"0.2.0","pid":...,"package_version":...\}}.
 }
 \details{
 La extensión lo lanza con

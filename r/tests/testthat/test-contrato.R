@@ -24,15 +24,18 @@ test_that("el validador detecta incumplimientos", {
   expect_match(v(bad, s), "ISO")
 })
 
-test_that("los 20 m\u00e9todos responden conforme al contrato", {
+test_that("los m\u00e9todos implementados responden conforme al contrato", {
   d <- withr::local_tempdir()
   files <- qda_record_responses(d)
-  methods <- vapply(qda_contract()$methods, `[[`, "", "name")
-  expect_length(methods, 20)
+  methods <- caqdas:::implemented_methods()
+  all <- vapply(qda_contract()$methods, `[[`, "", "name")
+  expect_true(all(c(vapply(qda_contract()$methods[vapply(qda_contract()$methods, function(m) identical(m$`x-stage`, "0.1"), NA)],
+                           `[[`, "", "name")) %in% methods))
   checked <- character()
   for (m in methods) {
     f <- file.path(d, paste0(m, ".json"))
     expect_true(file.exists(f), info = m)
+    if (!file.exists(f)) next
     rec <- jsonlite::fromJSON(f, simplifyVector = FALSE)
     expect_null(rec$response$error, info = m)
     expect_identical(rec$response$id, rec$request$id)
@@ -40,7 +43,7 @@ test_that("los 20 m\u00e9todos responden conforme al contrato", {
     expect_identical(errs, character(), info = m)
     if (!length(errs) && is.null(rec$response$error)) checked <- c(checked, m)
   }
-  expect_length(checked, 20)
+  expect_identical(sort(checked), sort(methods))
   # Los errores llevan el número del contrato y ErrorData.
   for (f in list.files(file.path(d, "errores"), full.names = TRUE)) {
     rec <- jsonlite::fromJSON(f, simplifyVector = FALSE)
@@ -54,6 +57,18 @@ test_that("los 20 m\u00e9todos responden conforme al contrato", {
   qda_record_responses(d2)
   for (f in list.files(d, recursive = TRUE))
     expect_identical(unname(tools::md5sum(file.path(d2, f))), unname(tools::md5sum(file.path(d, f))), info = f)
+})
+
+test_that("los m\u00e9todos del contrato a\u00fan sin implementar responden -32601", {
+  local_ref_project()
+  all <- vapply(qda_contract()$methods, `[[`, "", "name")
+  pending <- setdiff(all, caqdas:::implemented_methods())
+  for (m in pending) {
+    r <- rpc(m)
+    expect_equal(r$error$code, -32601L, info = m)
+    expect_equal(r$error$data$method, m, info = m)
+  }
+  expect_null(qda_dispatch(list(jsonrpc = "2.0", method = pending[1])))
 })
 
 test_that("las respuestas grabadas del repositorio est\u00e1n al d\u00eda", {
@@ -74,7 +89,7 @@ test_that("errores de protocolo JSON-RPC", {
   expect_equal(bad$error$code, -32600L)
   expect_null(qda_dispatch(list(jsonrpc = "2.0", method = "source.list")))
   disc <- rpc("rpc.discover")
-  expect_equal(disc$result$info$version, "0.1.0")
+  expect_equal(disc$result$info$version, "0.2.0")
   local_ref_project()
   r <- rpc("source.get", list(guid = "X"))
   expect_equal(r$error$data$code, "E_VALIDATION")
@@ -110,7 +125,7 @@ test_that("el servidor HTTP atiende con clave, solo en local, y escribe la l\u00
   }
   expect_false(is.null(ready))
   expect_equal(ready$event, "qda-ready")
-  expect_equal(ready$protocol, "0.1.0")
+  expect_equal(ready$protocol, "0.2.0")
   withr::defer(tools::pskill(ready$pid))
   url <- sprintf("http://127.0.0.1:%d/rpc", ready$port)
   post <- function(body, auth = paste("Bearer", token), u = url) {

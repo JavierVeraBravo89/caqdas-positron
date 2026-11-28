@@ -20,7 +20,10 @@ qda_error_codes <- c(
   E_SCHEMA_NEWER = -32006L,
   E_NO_PROJECT = -32007L,
   E_BUSY = -32008L,
-  E_INTERNAL = -32009L
+  E_INTERNAL = -32009L,
+  E_UNSUPPORTED_FORMAT = -32010L,
+  E_EMPTY_IMPORT = -32011L,
+  E_MISSING_DEPENDENCY = -32012L
 )
 
 qda_abort <- function(code, message, details = NULL) {

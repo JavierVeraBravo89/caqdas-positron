@@ -1,0 +1,37 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 31,
+    "method": "variable.list",
+    "params": {
+
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 31,
+    "result": {
+      "revision": 63,
+      "variables": [
+        {
+          "guid": "00000000-0000-4000-8000-000000000075",
+          "name": "Edad",
+          "type": "Integer",
+          "description": null,
+          "n_values": 4
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000076",
+          "name": "Sexo",
+          "type": "Text",
+          "description": null,
+          "n_values": 4,
+          "levels": [
+            "F",
+            "M"
+          ]
+        }
+      ]
+    }
+  }
+}

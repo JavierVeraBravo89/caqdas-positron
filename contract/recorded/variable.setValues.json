@@ -1,0 +1,31 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 29,
+    "method": "variable.setValues",
+    "params": {
+      "values": [
+        {
+          "variable_guid": "00000000-0000-4000-8000-000000000075",
+          "target_type": "case",
+          "target_guid": "00000000-0000-4000-8000-000000000077",
+          "value": 64
+        },
+        {
+          "variable_guid": "00000000-0000-4000-8000-000000000076",
+          "target_type": "case",
+          "target_guid": "00000000-0000-4000-8000-000000000077",
+          "value": "F"
+        }
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 29,
+    "result": {
+      "revision": 54,
+      "updated": 2
+    }
+  }
+}

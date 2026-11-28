@@ -1,0 +1,71 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 36,
+    "method": "analysis.words",
+    "params": {
+      "top": 10
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 36,
+    "result": {
+      "revision": 63,
+      "words": [
+        {
+          "word": "presión",
+          "n": 6,
+          "n_sources": 4
+        },
+        {
+          "word": "remedios",
+          "n": 5,
+          "n_sources": 4
+        },
+        {
+          "word": "tomar",
+          "n": 5,
+          "n_sources": 4
+        },
+        {
+          "word": "años",
+          "n": 4,
+          "n_sources": 4
+        },
+        {
+          "word": "entrevista",
+          "n": 4,
+          "n_sources": 4
+        },
+        {
+          "word": "participante",
+          "n": 4,
+          "n_sources": 4
+        },
+        {
+          "word": "sintética",
+          "n": 4,
+          "n_sources": 4
+        },
+        {
+          "word": "tomo",
+          "n": 4,
+          "n_sources": 2
+        },
+        {
+          "word": "zona",
+          "n": 4,
+          "n_sources": 4
+        },
+        {
+          "word": "bien",
+          "n": 3,
+          "n_sources": 3
+        }
+      ],
+      "n_tokens": 285,
+      "r_call": "caqdas::qda_words(p, top = 10)"
+    }
+  }
+}

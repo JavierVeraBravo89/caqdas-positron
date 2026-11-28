@@ -144,6 +144,21 @@ rpc_handlers <- list(
   "search.text" = function(a) list(hits = df_rows(qda_search(a$query, as_chr(a$source_guids), isTRUE(a$ignore_case))))
 )
 
+find_handler <- function(method) {
+  ns <- environment(qda_dispatch)
+  for (nm in sort(ls(ns, pattern = "^rpc_handlers"))) {
+    h <- get(nm, envir = ns)[[method]]
+    if (!is.null(h)) return(h)
+  }
+  NULL
+}
+
+# Métodos del contrato que este núcleo ya atiende; el resto responde -32601.
+implemented_methods <- function() {
+  ms <- vapply(qda_contract()$methods, `[[`, "", "name")
+  ms[vapply(ms, function(m) !is.null(find_handler(m)), logical(1))]
+}
+
 rpc_error <- function(id, code, message, data = NULL) {
   err <- list(code = code, message = message)
   if (!is.null(data)) err$data <- data
@@ -186,7 +201,8 @@ qda_dispatch <- function(req) {
   method <- req$method
   if (method == "rpc.discover") return(list(jsonrpc = "2.0", id = id, result = qda_contract()))
   m <- contract_method(method)
-  if (is.null(m) || is.null(rpc_handlers[[method]])) {
+  handler <- find_handler(method)
+  if (is.null(m) || is.null(handler)) {
     if (is_notification) return(NULL)
     return(rpc_error(id, -32601L, "Method not found", list(method = method)))
   }
@@ -198,7 +214,7 @@ qda_dispatch <- function(req) {
   }
   params <- req$params %||% list()
   res <- tryCatch({
-    out <- rpc_handlers[[method]](params)
+    out <- handler(params)
     out <- c(list(revision = get_revision(current_project()$con)), out)
     list(jsonrpc = "2.0", id = id, result = out)
   }, error = function(e) list(jsonrpc = "2.0", id = id, error = qda_condition_to_error(e)))

@@ -46,7 +46,7 @@ make_app <- function(token, port) {
 #' Atiende JSON-RPC 2.0 en `POST /rpc`, solo en la interfaz local, con la
 #' clave de `QDA_TOKEN` en la cabecera `Authorization: Bearer`. Al quedar
 #' listo escribe una sola línea JSON en la salida estándar:
-#' `{"event":"qda-ready","port":...,"protocol":"0.1.0","pid":...,"package_version":...}`.
+#' `{"event":"qda-ready","port":...,"protocol":"0.2.0","pid":...,"package_version":...}`.
 #'
 #' La extensión lo lanza con
 #' `Rscript -e "caqdas::qda_serve()"` y la variable `QDA_TOKEN` definida.

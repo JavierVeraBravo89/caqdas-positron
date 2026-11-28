@@ -1,0 +1,25 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 26,
+    "method": "variable.save",
+    "params": {
+      "name": "Edad",
+      "type": "Integer"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 26,
+    "result": {
+      "revision": 50,
+      "variable": {
+        "guid": "00000000-0000-4000-8000-000000000075",
+        "name": "Edad",
+        "type": "Integer",
+        "description": null,
+        "n_values": 0
+      }
+    }
+  }
+}

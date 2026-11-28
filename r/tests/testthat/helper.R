@@ -39,3 +39,22 @@ rpc <- function(method, params = NULL, id = 1L) {
 }
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
+
+# Proyecto de referencia con cuatro casos (P01-P04 = E01-E04), Edad y Sexo.
+local_cases <- function(env = parent.frame()) {
+  local_ref_project(env)
+  s <- qda_sources()
+  ed <- qda_variable_save("Edad", "Integer")$guid
+  sx <- qda_variable_save("Sexo", "Text")$guid
+  g <- character()
+  for (i in 1:4) {
+    nm <- sprintf("P%02d", i)
+    g[nm] <- qda_case_save(nm)$guid
+    qda_case_assign(g[[nm]], s$guid[s$name == sprintf("E%02d.txt", i)])
+    qda_variable_set_values(list(
+      list(variable_guid = ed, target_type = "case", target_guid = g[[nm]], value = c(64, 52, 71, 45)[i]),
+      list(variable_guid = sx, target_type = "case", target_guid = g[[nm]], value = c("F", "M", "F", "M")[i])))
+  }
+  list(cases = g, edad = ed, sexo = sx)
+}
+

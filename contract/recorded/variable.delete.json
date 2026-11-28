@@ -1,0 +1,18 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 39,
+    "method": "variable.delete",
+    "params": {
+      "guid": "00000000-0000-4000-8000-000000000082"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 39,
+    "result": {
+      "revision": 67,
+      "removed": "00000000-0000-4000-8000-000000000082"
+    }
+  }
+}

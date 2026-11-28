@@ -1,0 +1,52 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 35,
+    "method": "analysis.network",
+    "params": {
+      "filter": {
+        "code_guids": [
+          "00000000-0000-4000-8000-000000000014",
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      },
+      "mode": "same_source"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 35,
+    "result": {
+      "revision": 63,
+      "nodes": [
+        {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "code_guid": "00000000-0000-4000-8000-000000000008",
+          "label": "Barreras",
+          "color": "#C0392B",
+          "n_codings": 8,
+          "parent_id": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000014",
+          "code_guid": "00000000-0000-4000-8000-000000000014",
+          "label": "Facilitadores",
+          "color": "#1E8449",
+          "n_codings": 6,
+          "parent_id": null
+        }
+      ],
+      "edges": [
+        {
+          "source": "00000000-0000-4000-8000-000000000008",
+          "target": "00000000-0000-4000-8000-000000000014",
+          "kind": "cooccurrence",
+          "weight": 3,
+          "label": null,
+          "directed": false
+        }
+      ],
+      "r_call": "caqdas::qda_network(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000014\", \"00000000-0000-4000-8000-000000000008\")), mode = \"same_source\")"
+    }
+  }
+}

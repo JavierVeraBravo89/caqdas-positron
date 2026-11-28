@@ -1,0 +1,65 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 33,
+    "method": "analysis.cooccurrence",
+    "params": {
+      "mode": "same_case",
+      "filter": {
+        "code_guids": [
+          "00000000-0000-4000-8000-000000000009",
+          "00000000-0000-4000-8000-000000000015",
+          "00000000-0000-4000-8000-000000000020"
+        ]
+      }
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 33,
+    "result": {
+      "revision": 63,
+      "codes": [
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000009",
+          "code_name": "Olvido",
+          "code_path": "Barreras > Olvido",
+          "color": "#E74C3C"
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000015",
+          "code_name": "Rutinas y recordatorios",
+          "code_path": "Facilitadores > Rutinas y recordatorios",
+          "color": "#27AE60"
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "color": "#8E44AD"
+        }
+      ],
+      "cells": [
+        {
+          "code_a": "00000000-0000-4000-8000-000000000009",
+          "code_b": "00000000-0000-4000-8000-000000000015",
+          "n": 2,
+          "jaccard": 0.5
+        },
+        {
+          "code_a": "00000000-0000-4000-8000-000000000009",
+          "code_b": "00000000-0000-4000-8000-000000000020",
+          "n": 3,
+          "jaccard": 1
+        },
+        {
+          "code_a": "00000000-0000-4000-8000-000000000015",
+          "code_b": "00000000-0000-4000-8000-000000000020",
+          "n": 2,
+          "jaccard": 0.5
+        }
+      ],
+      "r_call": "caqdas::qda_cooccurrence(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000009\", \"00000000-0000-4000-8000-000000000015\", \"00000000-0000-4000-8000-000000000020\")), mode = \"same_case\")"
+    }
+  }
+}

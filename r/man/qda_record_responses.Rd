@@ -13,7 +13,7 @@ qda_record_responses(dir)
 Vector con las rutas escritas (invisible).
 }
 \description{
-Ejecuta los 20 métodos del contrato sobre el proyecto de referencia, con
+Ejecuta los métodos implementados del contrato sobre el proyecto de referencia, con
 GUID y fechas deterministas, y escribe en \code{dir} un archivo
 \verb{<método>.json} con la petición y la respuesta JSON-RPC completas. Escribe
 además ejemplos de error en \verb{dir/errores/}. Sirve para que la extensión

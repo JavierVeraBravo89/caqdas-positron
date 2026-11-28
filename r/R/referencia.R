@@ -42,7 +42,7 @@ qda_example <- function(path, user = "Referencia") {
 
 #' Grabar una respuesta por método del contrato
 #'
-#' Ejecuta los 20 métodos del contrato sobre el proyecto de referencia, con
+#' Ejecuta los métodos implementados del contrato sobre el proyecto de referencia, con
 #' GUID y fechas deterministas, y escribe en `dir` un archivo
 #' `<método>.json` con la petición y la respuesta JSON-RPC completas. Escribe
 #' además ejemplos de error en `dir/errores/`. Sirve para que la extensión
@@ -127,5 +127,43 @@ qda_record_responses <- function(dir) {
   call("source.get", list(guid = "ffffffff-ffff-4fff-8fff-ffffffffffff"), file = "errores/E_NOT_FOUND")
   call("coding.add", list(source_guid = "no-es-guid", start = 0L, end = 1L, code_guid = codes[["Olvido"]]),
        file = "errores/E_VALIDATION")
+  record_analysis(call, src, codes)
   invisible(written)
+}
+
+# Casos, variables y análisis (contrato 0.2, etapa A). Va al final para no
+# mover los GUID ni las revisiones de las grabaciones de 0.1.
+record_analysis <- function(call, src, codes) {
+  quiet <- function(method, params) qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = method, params = params))$result
+  edad <- call("variable.save", list(name = "Edad", type = "Integer"))$variable$guid
+  sexo <- quiet("variable.save", list(name = "Sexo", type = "Text"))$variable$guid
+  people <- list(c("P01", "E01.txt", 64, "F"), c("P02", "E02.txt", 52, "M"), c("P03", "E03.txt", 71, "F"),
+                 c("P04", "E04.txt", 45, "M"))
+  cases <- character()
+  for (i in seq_along(people)) {
+    x <- people[[i]]
+    r <- if (i == 1) call("case.save", list(name = x[1])) else quiet("case.save", list(name = x[1]))
+    cases[x[1]] <- r$case$guid
+    params <- list(case_guid = r$case$guid, add = list(list(type = "source", guid = src[[x[2]]])))
+    if (i == 1) call("case.assign", params) else quiet("case.assign", params)
+    vals <- list(list(variable_guid = edad, target_type = "case", target_guid = r$case$guid, value = as.integer(x[3])),
+                 list(variable_guid = sexo, target_type = "case", target_guid = r$case$guid, value = x[4]))
+    if (i == 1) call("variable.setValues", list(values = vals)) else quiet("variable.setValues", list(values = vals))
+  }
+  call("case.list")
+  call("variable.list")
+  call("analysis.frequencies", list(group_by = "variable", variable_guid = sexo))
+  call("analysis.cooccurrence", list(mode = "same_case", filter = list(code_guids = list(codes[["Olvido"]],
+                                     codes[["Rutinas y recordatorios"]], codes[["Emociones"]]))))
+  call("analysis.matrix", list(columns = "case", filter = list(code_guids = list(codes[["Barreras"]]))))
+  call("analysis.network", list(filter = list(code_guids = list(codes[["Facilitadores"]], codes[["Barreras"]])),
+                                mode = "same_source"))
+  call("analysis.words", list(top = 10L))
+  call("analysis.export", list(method = "analysis.frequencies", params = structure(list(), names = character()),
+                               path = "frecuencias.csv", format = "csv"))
+  tmp <- quiet("case.save", list(name = "Caso de prueba"))$case$guid
+  call("case.delete", list(guid = tmp))
+  tmp <- quiet("variable.save", list(name = "Variable de prueba", type = "Boolean"))$variable$guid
+  call("variable.delete", list(guid = tmp))
+  invisible()
 }
