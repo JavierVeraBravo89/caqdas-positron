@@ -44,9 +44,26 @@ Para probar sin datos propios, `qda_example("referencia.qda")` crea el proyecto 
 - Word, ODT, RTF y HTML pasan por Pandoc. El núcleo lo busca en `options(caqdas.pandoc)`, `QDA_PANDOC`, `RSTUDIO_PANDOC`, el `PATH` y el Quarto que trae Positron (`<Positron>/resources/app/quarto/bin/tools/`), o el de `QUARTO_PATH`. PDF usa `pdftools`; Excel, `readxl`; `.qdc`, `xml2` (los tres en Suggests).
 - Si falta una dependencia, la respuesta es `E_MISSING_DEPENDENCY` (-32012) con `details.dependency`, `details.needed_for` y `details.install`, y no se importa ningún archivo del lote.
 - Un archivo de formato desconocido o ilegible queda en `skipped` con su motivo en `source.import`, y da `E_UNSUPPORTED_FORMAT` (-32010) en `source.importPreview`. Un PDF sin capa de texto (escaneo) da `E_EMPTY_IMPORT` (-32011) en la vista previa y queda omitido en la importación.
-- Subtítulos: una intervención por párrafo, `<v Nombre>` de VTT queda como «Nombre: texto», y las marcas de tiempo se descartan hasta la etapa B (`sync_point`).
+- Subtítulos: una intervención por párrafo y `<v Nombre>` de VTT queda como «Nombre: texto». Importados solos son texto; junto a un audio o video, son su transcripción sincronizada (ver «Multimedia»).
 - Planillas: CSV con coma, punto y coma o tabulador, en UTF-8 o Windows-1252. Las filas sin identificador o con identificador repetido quedan en `skipped_rows`. Un valor que no cabe en el tipo elegido detiene la importación con `E_VALIDATION` y la lista de celdas en `details.cells`. Reimportar la misma planilla actualiza los casos y no duplica fuentes. Los valores se guardan como texto: `TRUE`/`FALSE`, fechas ISO 8601 y punto decimal.
 - `.qdc`: un código con el mismo GUID se actualiza; sin GUID conocido pero con el mismo nombre en el mismo nivel, se reutiliza. Los `Sets` se ignoran con aviso. La exportación omite los códigos candidatos.
+
+## Multimedia (contrato 0.2, etapa B)
+
+| Función | Qué hace | Método |
+| --- | --- | --- |
+| `qda_import_text(paths)` | Con formato `auto` acepta imágenes (PNG, JPEG, GIF, BMP, WebP), audio (MP3, WAV, OGG, Opus, FLAC, M4A, AAC) y video (MP4, M4V, MOV, WebM, OGV) | `source.import` |
+| `qda_source_media(guid)` | Tipo, ruta, tamaño, ancho y alto, duración y huella SHA-256 del archivo | `source.media` |
+| `qda_coding_add_media(source_guid, code_guid, region = , time = )` | Codifica una región `list(x, y, w, h)` en píxeles de la imagen, o un intervalo `list(start_ms, end_ms)` | `coding.addRegion` |
+| `qda_sync_points(source_guid)`, `qda_sync_points_save(source_guid, points)` | Lee o reemplaza las marcas que unen la transcripción con el tiempo | `sync.list`, `sync.save` |
+| `qda_media_dir(path)` | Carpeta de medios del proyecto | (solo R) |
+
+- Los archivos se copian a la carpeta `<proyecto>.qda-media/` junto al `.qda` (por ejemplo `estudio.qda-media/`), con el nombre `<guid>.<ext>`. Para mover el proyecto hay que llevar las dos cosas. Un archivo con la misma huella que otro ya importado se omite.
+- MP4, M4V y MOV se convierten a WebM (VP9 y Opus) y M4A y AAC a Ogg, porque Positron no trae los códecs H.264 ni AAC. La conversión usa el paquete `av` (Suggests) o `ffmpeg` del `PATH`; sin ninguno, el archivo se importa tal cual con un aviso. El original queda como `<guid>.original.<ext>`. `options(caqdas.media_convert = FALSE)` la desactiva.
+- Transcripción: un archivo de texto del mismo lote con el mismo nombre (entrevista.mp4 y entrevista.vtt), o un `.vtt`/`.srt` con el mismo nombre en la misma carpeta, pasa a ser el texto de la fuente de audio o video, y se codifica como cualquier texto. El inicio de cada subtítulo queda como marca de tiempo, más una al final. Una transcripción sin tiempos (.docx, .txt) entra sin marcas, que se pueden poner a mano en el visor.
+- TIFF, HEIC, SVG, AVI, WMV, MKV y WMA quedan en `skipped` con el motivo y el formato al que convertirlos.
+- Segmentos y análisis: una región se lee como «[región W × H en (x, y)]» y un intervalo como «[m:ss – m:ss]» seguido del trozo de transcripción que cubre. En coocurrencias, dos intervalos se cruzan por tiempo y dos regiones por área; un intervalo se cruza con texto codificado por medio de las marcas de tiempo.
+- La transcripción automática es de la etapa C y no está incluida.
 
 ## Reglas que fija el núcleo
 

@@ -19,6 +19,18 @@ Las páginas están en `media/` (JavaScript sin compilar, una por panel, más `c
 
 Para ver las páginas en un navegador, sin Positron: `npm run build && node scripts/vista-previa.js` y abrir http://127.0.0.1:7300/. Usa el simulador con el proyecto de referencia.
 
+### Imágenes, audio y video (etapa B)
+
+Se importan igual que los documentos (botón o arrastrar). Al abrir una imagen, un audio o un video desde «Fuentes» se abre el visor (`media/medios.js`):
+
+- Imagen: arrastrar sobre ella marca una región; se elige el código arriba y se pulsa «Codificar con…». Un clic en una región muestra sus códigos, para quitarlos o escribir un memo.
+- Audio y video: el reproductor, «Marcar inicio (I)» y «Marcar final (O)», o arrastrar sobre la línea de tiempo, que muestra una fila por código. Debajo, la transcripción con su hora en cada intervención; sigue la reproducción, un clic salta a ese momento y seleccionar texto permite codificarlo.
+- «Sincronizar a mano…»: para una transcripción sin tiempos, o para corregir las marcas. Se pausa donde empieza una frase y se hace clic en ella.
+- Si un formato no se reproduce, el visor ofrece instalar el paquete `av` de R, que convierte el archivo al reimportarlo.
+- Recuperar segmentos y la red abren el visor en la región o el intervalo.
+
+El visor carga los archivos desde la carpeta de medios del proyecto (`localResourceRoots`, con `media-src` en la política de seguridad). `src/mock/stageB-medios.ts` imita los cuatro métodos multimedia y la lectura de VTT y SRT, y usa los archivos en su lugar sin copiarlos. Para la vista previa en el navegador, `QDA_VISTA_MEDIOS=<carpeta> node scripts/vista-previa.js` importa además los medios de esa carpeta.
+
 ### Simulador de la etapa A
 
 `src/mock/stageA.ts` implementa los 19 métodos de la etapa A; `src/mock/formats.ts` convierte Word, ODT, RTF, HTML, SRT y VTT y lee CSV y Excel sin dependencias (el núcleo R usa Pandoc, pdftools y readxl); `src/mock/xlsx.ts` escribe Excel. El PDF responde `E_MISSING_DEPENDENCY` con la instalación sugerida, para probar ese aviso. El proyecto de referencia trae en el simulador cuatro casos (P01 a P04, uno por entrevista) con Edad y Sexo, solo para demostrar la interfaz.
