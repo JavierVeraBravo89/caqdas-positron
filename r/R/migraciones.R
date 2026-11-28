@@ -75,9 +75,15 @@ split_sql <- function(sql) {
 }
 
 read_migration <- function(file) {
-  sql <- paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  stmts <- split_sql(sql)
-  stmts[!grepl("^(BEGIN( TRANSACTION)?|COMMIT|END( TRANSACTION)?)$", stmts, ignore.case = TRUE)]
+  lines <- readLines(file, encoding = "UTF-8", warn = FALSE)
+  stmts <- split_sql(paste(lines, collapse = "\n"))
+  stmts <- stmts[!grepl("^(BEGIN( TRANSACTION)?|COMMIT|END( TRANSACTION)?)$", stmts, ignore.case = TRUE)]
+  # Las migraciones que reconstruyen tablas (procedimiento de 12 pasos de
+  # SQLite) declaran "-- qda-migracion: foreign_keys=off". Los PRAGMA del
+  # archivo se descartan: el motor los gestiona fuera de la transacci\u00f3n.
+  fk_off <- any(grepl("^--\\s*qda-migracion:\\s*foreign_keys\\s*=\\s*off\\s*$", lines, ignore.case = TRUE))
+  stmts <- stmts[!grepl("^PRAGMA\\s+(foreign_keys|user_version)\\b", stmts, ignore.case = TRUE)]
+  structure(stmts, foreign_keys_off = fk_off)
 }
 
 backup_project <- function(con, path, from_version) {
@@ -109,19 +115,37 @@ migrate <- function(con, path = NULL, dir = migrations_dir()) {
   backup <- NULL
   if (nrow(pending) == 0) return(list(from = from, to = from, backup = NULL))
   if (!is.null(path)) backup <- backup_project(con, path, from)
-  for (k in seq_len(nrow(pending))) {
-    stmts <- read_migration(pending$file[k])
-    DBI::dbExecute(con, "BEGIN IMMEDIATE")
-    ok <- FALSE
-    tryCatch({
-      for (s in stmts) DBI::dbExecute(con, s)
-      DBI::dbExecute(con, sprintf("PRAGMA user_version = %d", pending$version[k]))
-      if (DBI::dbExistsTable(con, "meta"))
-        DBI::dbExecute(con, "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
-                       params = list(as.character(pending$version[k])))
-      DBI::dbExecute(con, "COMMIT")
-      ok <- TRUE
-    }, finally = if (!ok) try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE))
-  }
+  for (k in seq_len(nrow(pending))) apply_migration(con, pending$file[k], pending$version[k])
   list(from = from, to = target, backup = backup)
+}
+
+# Aplica una migraci\u00f3n en su propia transacci\u00f3n. Con la marca
+# foreign_keys=off: PRAGMA foreign_keys = OFF antes de BEGIN (dentro de una
+# transacci\u00f3n no tiene efecto), PRAGMA foreign_key_check antes de COMMIT
+# (ROLLBACK si devuelve filas) y PRAGMA foreign_keys = ON pase lo que pase.
+apply_migration <- function(con, file, version) {
+  stmts <- read_migration(file)
+  fk_off <- isTRUE(attr(stmts, "foreign_keys_off"))
+  if (fk_off) {
+    DBI::dbExecute(con, "PRAGMA foreign_keys = OFF")
+    on.exit(DBI::dbExecute(con, "PRAGMA foreign_keys = ON"), add = TRUE)
+  }
+  DBI::dbExecute(con, "BEGIN IMMEDIATE")
+  ok <- FALSE
+  tryCatch({
+    for (s in stmts) DBI::dbExecute(con, s)
+    if (fk_off) {
+      bad <- DBI::dbGetQuery(con, "PRAGMA foreign_key_check")
+      if (nrow(bad) > 0)
+        stop(sprintf("La migraci\u00f3n %03d deja %d referencias rotas (tabla %s)",
+                     version, nrow(bad), paste(unique(bad$table), collapse = ", ")))
+    }
+    DBI::dbExecute(con, sprintf("PRAGMA user_version = %d", version))
+    if (DBI::dbExistsTable(con, "meta"))
+      DBI::dbExecute(con, "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
+                     params = list(as.character(version)))
+    DBI::dbExecute(con, "COMMIT")
+    ok <- TRUE
+  }, finally = if (!ok) try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE))
+  invisible(TRUE)
 }
