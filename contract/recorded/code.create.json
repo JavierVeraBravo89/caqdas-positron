@@ -1,0 +1,38 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "code.create",
+    "params": {
+      "name": "Barreras",
+      "parent_guid": null,
+      "color": "#C0392B",
+      "description": "Lo que dificulta seguir el tratamiento"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "revision": 2,
+      "code": {
+        "guid": "00000000-0000-4000-8000-000000000008",
+        "name": "Barreras",
+        "description": "Lo que dificulta seguir el tratamiento",
+        "color": "#C0392B",
+        "is_codable": true,
+        "parent_guid": null,
+        "position": 0,
+        "status": "active",
+        "n_codings": 0,
+        "children": [
+
+        ],
+        "created_by": "00000000-0000-4000-8000-000000000002",
+        "created_at": "2026-11-28T12:00:00Z",
+        "modified_by": "00000000-0000-4000-8000-000000000002",
+        "modified_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  }
+}

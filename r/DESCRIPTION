@@ -1,0 +1,31 @@
+Package: caqdas
+Title: Núcleo de Análisis Cualitativo Asistido para R y Positron
+Version: 0.0.0.9000
+Authors@R: person("Javier", "Vera Bravo", role = c("aut", "cre"),
+    email = "98362690+javierverabravo@users.noreply.github.com")
+Description: Núcleo de un programa abierto de análisis cualitativo de datos.
+    Guarda proyectos en un archivo 'SQLite' con esquema versionado, importa
+    textos, administra un libro de códigos jerárquico, codifica tramos con
+    posiciones en puntos de código Unicode, produce la tabla de segmentos para
+    el análisis en R y atiende a la extensión de 'Positron' mediante un
+    servidor 'JSON-RPC' local.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: es
+Depends: R (>= 4.1)
+Imports:
+    DBI,
+    RSQLite,
+    jsonlite,
+    httpuv,
+    openssl,
+    blob,
+    uuid,
+    utils,
+    tools
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

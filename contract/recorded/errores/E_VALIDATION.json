@@ -1,0 +1,30 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 25,
+    "method": "coding.add",
+    "params": {
+      "source_guid": "no-es-guid",
+      "start": 0,
+      "end": 1,
+      "code_guid": "00000000-0000-4000-8000-000000000009"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 25,
+    "error": {
+      "code": -32003,
+      "message": "E_VALIDATION",
+      "data": {
+        "code": "E_VALIDATION",
+        "message": "source_guid: no cumple el patrón ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "details": {
+          "errors": [
+            "source_guid: no cumple el patrón ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          ]
+        }
+      }
+    }
+  }
+}

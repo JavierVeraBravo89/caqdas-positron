@@ -1,0 +1,25 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 16,
+    "method": "project.changes",
+    "params": {
+      "since": 40
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 16,
+    "result": {
+      "revision": 44,
+      "changes": {
+        "sources": [
+          "00000000-0000-4000-8000-000000000003"
+        ],
+        "codes": true,
+        "notes": true,
+        "full_reload": false
+      }
+    }
+  }
+}

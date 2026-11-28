@@ -1,0 +1,30 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 22,
+    "method": "coding.add",
+    "params": {
+      "source_guid": "00000000-0000-4000-8000-000000000003",
+      "start": 0,
+      "end": 100000,
+      "code_guid": "00000000-0000-4000-8000-000000000009"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 22,
+    "error": {
+      "code": -32002,
+      "message": "E_INVALID_RANGE",
+      "data": {
+        "code": "E_INVALID_RANGE",
+        "message": "Tramo [0, 100000) inválido para una fuente de 879 puntos de código",
+        "details": {
+          "start": 0,
+          "end": 100000,
+          "n_codepoints": 879
+        }
+      }
+    }
+  }
+}

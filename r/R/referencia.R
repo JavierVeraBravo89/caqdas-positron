@@ -1,0 +1,131 @@
+# Proyecto sintético de referencia y respuestas grabadas (N14).
+
+reference_dir <- function() system.file("referencia", package = "caqdas", mustWork = TRUE)
+
+read_csv_utf8 <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, encoding = "UTF-8",
+                                              na.strings = "")
+
+#' Crear el proyecto sintético de referencia
+#'
+#' Crea un proyecto con las cinco fuentes de `referencia/`, el libro de
+#' códigos de `libro_de_codigos.csv` y las 26 codificaciones de
+#' `codificacion_de_referencia.csv`. Todo el material es sintético. Deja el
+#' proyecto abierto.
+#'
+#' @param path Ruta del archivo nuevo.
+#' @param user Nombre del codificador.
+#' @return Lista con los datos del proyecto (invisible).
+#' @examples
+#' f <- tempfile(fileext = ".qda")
+#' qda_example(f)
+#' nrow(qda_segments())
+#' qda_close()
+#' @export
+qda_example <- function(path, user = "Referencia") {
+  dir <- reference_dir()
+  qda_create(path, "Adherencia al tratamiento antihipertensivo (sint\u00e9tico)", user)
+  files <- read_csv_utf8(file.path(dir, "fuentes.csv"))$fuente
+  qda_import_text(file.path(dir, "fuentes", files))
+  book <- read_csv_utf8(file.path(dir, "libro_de_codigos.csv"))
+  guids <- character()
+  for (i in seq_len(nrow(book))) {
+    parent <- if (is.na(book$padre[i])) NULL else guids[[book$padre[i]]]
+    code <- qda_code_add(book$codigo[i], parent_guid = parent, color = book$color[i], description = book$descripcion[i])
+    guids[book$codigo[i]] <- code$guid
+  }
+  src <- qda_sources()
+  ref <- read_csv_utf8(file.path(dir, "codificacion_de_referencia.csv"))
+  for (i in seq_len(nrow(ref)))
+    qda_coding_add(src$guid[match(ref$fuente[i], src$name)], ref$inicio[i], ref$fin[i], guids[[ref$codigo[i]]])
+  invisible(project_info())
+}
+
+#' Grabar una respuesta por método del contrato
+#'
+#' Ejecuta los 20 métodos del contrato sobre el proyecto de referencia, con
+#' GUID y fechas deterministas, y escribe en `dir` un archivo
+#' `<método>.json` con la petición y la respuesta JSON-RPC completas. Escribe
+#' además ejemplos de error en `dir/errores/`. Sirve para que la extensión
+#' avance sin el servidor.
+#'
+#' @param dir Carpeta de destino.
+#' @return Vector con las rutas escritas (invisible).
+#' @export
+qda_record_responses <- function(dir) {
+  dir.create(file.path(dir, "errores"), recursive = TRUE, showWarnings = FALSE)
+  dir <- normalizePath(dir, winslash = "/")
+  counter <- 0L
+  old <- options(
+    caqdas.guid_fn = function() { counter <<- counter + 1L; sprintf("00000000-0000-4000-8000-%012d", counter) },
+    caqdas.now_fn = function() "2026-11-28T12:00:00Z"
+  )
+  work <- tempfile("grabacion")
+  dir.create(work)
+  owd <- setwd(work)
+  on.exit({ setwd(owd); options(old); qda_close(); unlink(work, recursive = TRUE) })
+  file.copy(file.path(reference_dir(), "fuentes"), work, recursive = TRUE)
+  written <- character()
+  id <- 0L
+  call <- function(method, params = NULL, file = method) {
+    id <<- id + 1L
+    req <- list(jsonrpc = "2.0", id = id, method = method)
+    req$params <- params %||% structure(list(), names = character())
+    # Ida y vuelta por JSON, como en el servidor.
+    req <- jsonlite::fromJSON(to_json(req), simplifyVector = FALSE)
+    res <- qda_dispatch(req)
+    txt <- jsonlite::prettify(to_json(list(request = req, response = res)), indent = 2)
+    txt <- gsub(normalizePath(work, winslash = "/"), ".", txt, fixed = TRUE)
+    f <- file.path(dir, paste0(file, ".json"))
+    writeBin(charToRaw(enc2utf8(paste0(txt))), f)
+    written <<- c(written, f)
+    res$result
+  }
+  call("source.list", file = "errores/E_NO_PROJECT")
+  call("project.create", list(path = "referencia.qda", name = "Adherencia al tratamiento antihipertensivo (sint\u00e9tico)",
+                              user = "Referencia"))
+  imp <- call("source.import", list(paths = as.list(file.path("fuentes", read_csv_utf8(file.path(reference_dir(), "fuentes.csv"))$fuente))))
+  src <- stats::setNames(vapply(imp$report$imported, function(s) s$guid, ""), vapply(imp$report$imported, function(s) s$name, ""))
+  book <- read_csv_utf8(file.path(reference_dir(), "libro_de_codigos.csv"))
+  codes <- character()
+  for (i in seq_len(nrow(book))) {
+    params <- list(name = book$codigo[i], parent_guid = if (is.na(book$padre[i])) NULL else codes[[book$padre[i]]],
+                   color = book$color[i], description = book$descripcion[i])
+    if (i == 1) r <- call("code.create", params) else r <- qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = "code.create", params = params))$result
+    codes[book$codigo[i]] <- r$code$guid
+  }
+  ref <- read_csv_utf8(file.path(reference_dir(), "codificacion_de_referencia.csv"))
+  first_coding <- NULL
+  for (i in seq_len(nrow(ref))) {
+    params <- list(source_guid = src[[ref$fuente[i]]], start = ref$inicio[i], end = ref$fin[i], code_guid = codes[[ref$codigo[i]]])
+    if (i == 1) r <- call("coding.add", params) else r <- qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = "coding.add", params = params))$result
+    if (i == 1) first_coding <- r
+  }
+  rev_after_coding <- get_revision(current_project()$con)
+  call("source.list")
+  call("source.get", list(guid = src[["X01-caracteres.txt"]]))
+  call("code.list")
+  call("segments.query", list(code_guids = list(codes[["Emociones"]])))
+  call("search.text", list(query = "pastilla", ignore_case = TRUE))
+  call("code.update", list(guid = codes[["Costo"]], fields = list(name = "Costo de bolsillo")))
+  call("code.move", list(guid = codes[["Costo"]], parent_guid = codes[["Acceso"]], position = 0L))
+  call("note.save", list(title = "Trato que aleja", text = "Aparece en E02 y E04 ligado a consultas breves.",
+                         targets = list(list(type = "code", guid = codes[["Trato que aleja"]]))))
+  call("note.list", list(target_guid = codes[["Trato que aleja"]]))
+  call("selection.update", list(guid = first_coding$selection$guid, start = 168L, end = 241L))
+  call("project.changes", list(since = rev_after_coding))
+  extra <- qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = "coding.add",
+                             params = list(source_guid = src[["E03.txt"]], start = 0L, end = 10L, code_guid = codes[["Olvido"]])))$result
+  call("coding.remove", list(guid = extra$coding$guid))
+  call("code.merge", list(from_guid = codes[["Ausencia de s\u00edntomas"]], into_guid = codes[["Olvido"]]))
+  call("code.delete", list(guid = codes[["Efectos adversos"]]))
+  notes <- qda_notes()
+  call("note.delete", list(guid = notes[[1]]$guid))
+  call("project.open", list(path = "referencia.qda", user = "Referencia"))
+  call("coding.add", list(source_guid = src[["E01.txt"]], start = 0L, end = 100000L, code_guid = codes[["Olvido"]]),
+       file = "errores/E_INVALID_RANGE")
+  call("code.create", list(name = "Olvido", parent_guid = codes[["Barreras"]]), file = "errores/E_CONFLICT")
+  call("source.get", list(guid = "ffffffff-ffff-4fff-8fff-ffffffffffff"), file = "errores/E_NOT_FOUND")
+  call("coding.add", list(source_guid = "no-es-guid", start = 0L, end = 1L, code_guid = codes[["Olvido"]]),
+       file = "errores/E_VALIDATION")
+  invisible(written)
+}

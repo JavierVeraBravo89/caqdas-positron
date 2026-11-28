@@ -1,0 +1,251 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 12,
+    "method": "code.move",
+    "params": {
+      "guid": "00000000-0000-4000-8000-000000000010",
+      "parent_guid": "00000000-0000-4000-8000-000000000011",
+      "position": 0
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 12,
+    "result": {
+      "revision": 42,
+      "codes": [
+        {
+          "guid": "00000000-0000-4000-8000-000000000008",
+          "name": "Barreras",
+          "description": "Lo que dificulta seguir el tratamiento",
+          "color": "#C0392B",
+          "is_codable": true,
+          "parent_guid": null,
+          "position": 0,
+          "status": "active",
+          "n_codings": 0,
+          "children": [
+            {
+              "guid": "00000000-0000-4000-8000-000000000009",
+              "name": "Olvido",
+              "description": "Olvidar la toma por rutina o cansancio",
+              "color": "#E74C3C",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000008",
+              "position": 0,
+              "status": "active",
+              "n_codings": 3,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            },
+            {
+              "guid": "00000000-0000-4000-8000-000000000011",
+              "name": "Acceso",
+              "description": "Distancia, transporte, esperas o falta de stock",
+              "color": "#D35400",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000008",
+              "position": 1,
+              "status": "active",
+              "n_codings": 3,
+              "children": [
+                {
+                  "guid": "00000000-0000-4000-8000-000000000010",
+                  "name": "Costo de bolsillo",
+                  "description": "Gasto de bolsillo en medicamentos",
+                  "color": "#E67E22",
+                  "is_codable": true,
+                  "parent_guid": "00000000-0000-4000-8000-000000000011",
+                  "position": 0,
+                  "status": "active",
+                  "n_codings": 1,
+                  "children": [
+
+                  ],
+                  "created_by": "00000000-0000-4000-8000-000000000002",
+                  "created_at": "2026-11-28T12:00:00Z",
+                  "modified_by": "00000000-0000-4000-8000-000000000002",
+                  "modified_at": "2026-11-28T12:00:00Z"
+                }
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            },
+            {
+              "guid": "00000000-0000-4000-8000-000000000012",
+              "name": "Efectos adversos",
+              "description": "Molestias atribuidas al medicamento",
+              "color": "#A93226",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000008",
+              "position": 2,
+              "status": "active",
+              "n_codings": 1,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            },
+            {
+              "guid": "00000000-0000-4000-8000-000000000013",
+              "name": "Ausencia de síntomas",
+              "description": "No tomar porque se siente bien",
+              "color": "#CD6155",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000008",
+              "position": 3,
+              "status": "active",
+              "n_codings": 1,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            }
+          ],
+          "created_by": "00000000-0000-4000-8000-000000000002",
+          "created_at": "2026-11-28T12:00:00Z",
+          "modified_by": "00000000-0000-4000-8000-000000000002",
+          "modified_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000014",
+          "name": "Facilitadores",
+          "description": "Lo que ayuda a seguir el tratamiento",
+          "color": "#1E8449",
+          "is_codable": true,
+          "parent_guid": null,
+          "position": 1,
+          "status": "active",
+          "n_codings": 0,
+          "children": [
+            {
+              "guid": "00000000-0000-4000-8000-000000000015",
+              "name": "Rutinas y recordatorios",
+              "description": "Estrategias propias para no olvidar",
+              "color": "#27AE60",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000014",
+              "position": 0,
+              "status": "active",
+              "n_codings": 3,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            },
+            {
+              "guid": "00000000-0000-4000-8000-000000000016",
+              "name": "Apoyo familiar",
+              "description": "Personas cercanas que acompañan o recuerdan",
+              "color": "#2ECC71",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000014",
+              "position": 1,
+              "status": "active",
+              "n_codings": 3,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            }
+          ],
+          "created_by": "00000000-0000-4000-8000-000000000002",
+          "created_at": "2026-11-28T12:00:00Z",
+          "modified_by": "00000000-0000-4000-8000-000000000002",
+          "modified_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000017",
+          "name": "Relación con el equipo de salud",
+          "description": "Trato y comunicación con profesionales",
+          "color": "#2471A3",
+          "is_codable": true,
+          "parent_guid": null,
+          "position": 2,
+          "status": "active",
+          "n_codings": 0,
+          "children": [
+            {
+              "guid": "00000000-0000-4000-8000-000000000018",
+              "name": "Trato que motiva",
+              "description": "Explicación clara o reconocimiento",
+              "color": "#3498DB",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000017",
+              "position": 0,
+              "status": "active",
+              "n_codings": 2,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            },
+            {
+              "guid": "00000000-0000-4000-8000-000000000019",
+              "name": "Trato que aleja",
+              "description": "Reto, apuro o falta de escucha",
+              "color": "#5DADE2",
+              "is_codable": true,
+              "parent_guid": "00000000-0000-4000-8000-000000000017",
+              "position": 1,
+              "status": "active",
+              "n_codings": 2,
+              "children": [
+
+              ],
+              "created_by": "00000000-0000-4000-8000-000000000002",
+              "created_at": "2026-11-28T12:00:00Z",
+              "modified_by": "00000000-0000-4000-8000-000000000002",
+              "modified_at": "2026-11-28T12:00:00Z"
+            }
+          ],
+          "created_by": "00000000-0000-4000-8000-000000000002",
+          "created_at": "2026-11-28T12:00:00Z",
+          "modified_by": "00000000-0000-4000-8000-000000000002",
+          "modified_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "guid": "00000000-0000-4000-8000-000000000020",
+          "name": "Emociones",
+          "description": "Miedo, vergüenza, rabia o confianza frente a la enfermedad",
+          "color": "#8E44AD",
+          "is_codable": true,
+          "parent_guid": null,
+          "position": 3,
+          "status": "active",
+          "n_codings": 7,
+          "children": [
+
+          ],
+          "created_by": "00000000-0000-4000-8000-000000000002",
+          "created_at": "2026-11-28T12:00:00Z",
+          "modified_by": "00000000-0000-4000-8000-000000000002",
+          "modified_at": "2026-11-28T12:00:00Z"
+        }
+      ]
+    }
+  }
+}

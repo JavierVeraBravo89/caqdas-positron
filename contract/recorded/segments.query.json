@@ -1,0 +1,126 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "method": "segments.query",
+    "params": {
+      "code_guids": [
+        "00000000-0000-4000-8000-000000000020"
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": {
+      "revision": 40,
+      "segments": [
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000027",
+          "selection_guid": "00000000-0000-4000-8000-000000000028",
+          "source_guid": "00000000-0000-4000-8000-000000000003",
+          "source_name": "E01.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 452,
+          "end": 472,
+          "text": "Eso me dio confianza",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000039",
+          "selection_guid": "00000000-0000-4000-8000-000000000040",
+          "source_guid": "00000000-0000-4000-8000-000000000004",
+          "source_name": "E02.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 429,
+          "end": 455,
+          "text": "Uno sale de ahí con rabia.",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000060",
+          "selection_guid": "00000000-0000-4000-8000-000000000061",
+          "source_guid": "00000000-0000-4000-8000-000000000006",
+          "source_name": "E04.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 535,
+          "end": 582,
+          "text": "Me da miedo depender de pastillas toda la vida.",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000062",
+          "selection_guid": "00000000-0000-4000-8000-000000000063",
+          "source_guid": "00000000-0000-4000-8000-000000000006",
+          "source_name": "E04.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 751,
+          "end": 776,
+          "text": "me da vergüenza contarles",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000064",
+          "selection_guid": "00000000-0000-4000-8000-000000000065",
+          "source_guid": "00000000-0000-4000-8000-000000000007",
+          "source_name": "X01-caracteres.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 52,
+          "end": 64,
+          "text": "corazón 😀 en",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000066",
+          "selection_guid": "00000000-0000-4000-8000-000000000067",
+          "source_guid": "00000000-0000-4000-8000-000000000007",
+          "source_name": "X01-caracteres.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 91,
+          "end": 99,
+          "text": "café no",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000068",
+          "selection_guid": "00000000-0000-4000-8000-000000000069",
+          "source_guid": "00000000-0000-4000-8000-000000000007",
+          "source_name": "X01-caracteres.txt",
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "start": 124,
+          "end": 137,
+          "text": "مرحبا بالعالم",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        }
+      ]
+    }
+  }
+}
