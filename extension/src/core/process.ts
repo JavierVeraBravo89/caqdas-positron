@@ -24,9 +24,13 @@ export class CoreStartError extends Error {
   constructor(message: string, readonly stderr = '') { super(message); }
 }
 
-/** Escapa una cadena como literal de R entre comillas dobles. */
+/**
+ * Escapa una cadena como literal de R entre comillas simples. Se evitan las
+ * dobles porque en Windows `Rscript -e` las reinterpreta al pasar por la línea
+ * de comandos.
+ */
 export function rString(s: string): string {
-  return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  return `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
 /**
