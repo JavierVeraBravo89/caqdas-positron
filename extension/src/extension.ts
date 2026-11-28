@@ -154,6 +154,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     memo: (args) => ['memos', { title: 'Memos', script: 'memos.js', args }],
     retrieve: (args) => ['retrieve', { title: 'Recuperar y buscar', script: 'recuperar.js', args }],
     analysis: (args) => ['analysis', { title: 'Análisis', script: 'analisis.js', vendor: ['vega', 'cytoscape'], args }],
+    maps: (args) => ['maps', { title: 'Mapas conceptuales', script: 'mapas.js', vendor: ['cytoscape'], args }],
     import: (args) => ['import', { title: 'Importar documentos', script: 'importar.js', args }],
     table: (args) => [`table:${args.path}`, { title: `Planilla: ${path.basename(args.path)}`, script: 'planilla.js', args }],
   };
@@ -364,6 +365,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('qda.panel.retrieve', guard(async () => openPanel('retrieve', { tab: 'segmentos' }))),
     vscode.commands.registerCommand('qda.panel.search', guard(async () => openPanel('retrieve', { tab: 'buscar' }))),
     vscode.commands.registerCommand('qda.panel.analysis', guard(async () => openPanel('analysis'))),
+    vscode.commands.registerCommand('qda.panel.maps', guard(async () => openPanel('maps'))),
 
     // Libro de códigos (U2)
     vscode.commands.registerCommand('qda.code.add', guard(async (parent?: Code) => {

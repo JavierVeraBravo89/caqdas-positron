@@ -25,8 +25,9 @@ const PAGES = {
   analisis: { script: 'analisis.js', title: 'Análisis', vendor: true },
   importar: { script: 'importar.js', title: 'Importar documentos' },
   planilla: { script: 'planilla.js', title: 'Planilla' },
+  mapas: { script: 'mapas.js', title: 'Mapas conceptuales', vendor: true },
 };
-const KIND_TO_PAGE = { cases: 'casos', memo: 'memos', retrieve: 'recuperar', analysis: 'analisis', import: 'importar', table: 'planilla' };
+const KIND_TO_PAGE = { cases: 'casos', memo: 'memos', retrieve: 'recuperar', analysis: 'analisis', import: 'importar', table: 'planilla', maps: 'mapas' };
 
 async function main() {
   const ref = findReferenceDir(root);

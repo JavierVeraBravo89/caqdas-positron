@@ -130,6 +130,12 @@
         "icon": "$(graph)"
       },
       {
+        "command": "qda.panel.maps",
+        "title": "Mapas conceptuales",
+        "category": "QDA",
+        "icon": "$(type-hierarchy)"
+      },
+      {
         "command": "qda.code.add",
         "title": "Código nuevo",
         "category": "QDA",
@@ -301,6 +307,11 @@
           "command": "qda.panel.analysis",
           "when": "view == qda.codes && qda.connected",
           "group": "navigation@3"
+        },
+        {
+          "command": "qda.panel.maps",
+          "when": "view == qda.codes && qda.connected",
+          "group": "navigation@4"
         },
         {
           "command": "qda.importQdc",

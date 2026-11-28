@@ -19,15 +19,17 @@
   window.QDA.onArgs((a) => { takeArgs(a); load(); });
 
   async function load() {
-    const r = await Promise.all([rpc('note.list'), rpc('source.list'), rpc('code.list'), rpc('case.list').catch(() => ({ cases: [] })), host('context')]).catch((e) => e);
+    const r = await Promise.all([rpc('note.list'), rpc('source.list'), rpc('code.list'), rpc('case.list').catch(() => ({ cases: [] })), host('context'),
+      rpc('graph.list').catch(() => ({ graphs: [] }))]).catch((e) => e);
     if (r instanceof Error) { put(app, h('h1', 'Memos'), errorBox(r)); return; }
-    const [n, s, c, k, ctx] = r;
+    const [n, s, c, k, ctx, gr] = r;
     notes = n.notes.sort((a, b) => b.modified_at.localeCompare(a.modified_at));
     names = new Map([
       ...s.sources.map((x) => [x.guid, x.name]),
       ...flattenCodes(c.codes).map((x) => [x.guid, x.path]),
       ...k.cases.map((x) => [x.guid, x.name]),
       [ctx.project.project_guid, ctx.project.name],
+      ...gr.graphs.map((x) => [x.guid, x.name]),
     ]);
     if (current && current.guid && !current.text && current.text !== '') {
       const found = notes.find((x) => x.guid === current.guid);

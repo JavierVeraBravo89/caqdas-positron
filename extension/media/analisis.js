@@ -12,7 +12,7 @@
     tab: 'frecuencias', filter: {}, groupBy: 'none', groupVar: '', measure: 'n_codings',
     coMode: 'overlap', coDistance: 100, coMetric: 'n',
     mxColumns: 'source', mxVar: '', mxValue: 'n_codings',
-    netHier: true, netCo: true, netMin: 1, netMode: 'overlap', netLayout: 'cose',
+    netHier: true, netCo: true, netRel: true, netMin: 1, netMode: 'overlap', netLayout: 'cose',
     wScope: 'sources', wStop: 'es', wExtra: '', wMin: 3, wTop: 100,
   });
   let flat = []; let sources = []; let cases = []; let vars = [];
@@ -335,6 +335,8 @@
     add(body, h('div.fila',
       h('label', h('input', { type: 'checkbox', checked: st.netHier, onchange: (e) => { st.netHier = e.target.checked; draw(); } }), 'Jerarquía'),
       h('label', h('input', { type: 'checkbox', checked: st.netCo, onchange: (e) => { st.netCo = e.target.checked; draw(); } }), 'Coocurrencias'),
+      h('label', { title: 'Relaciones con nombre entre códigos («causa», «es parte de»…), creadas en los mapas conceptuales' },
+        h('input', { type: 'checkbox', checked: st.netRel, onchange: (e) => { st.netRel = e.target.checked; draw(); } }), 'Relaciones'),
       h('label', 'peso mínimo ', slider, lbl),
       h('label', 'Disposición ', select(LAYOUTS, st.netLayout, (v) => { st.netLayout = v; layout(); }))), out);
     const refetch = Q.debounce(() => fetchNet(out, slider), 200);
@@ -342,19 +344,21 @@
   }
 
   async function fetchNet(out, slider) {
-    const include = [st.netHier && 'hierarchy', st.netCo && 'cooccurrence'].filter(Boolean);
+    const include = [st.netHier && 'hierarchy', st.netCo && 'cooccurrence', st.netRel && 'relation'].filter(Boolean);
     const r = await run('analysis.network', { filter: filterParam(), include, min_weight: st.netMin, mode: st.netMode }, out);
     if (!r) return;
     const maxW = Math.max(1, ...r.edges.filter((e) => e.kind === 'cooccurrence').map((e) => e.weight));
     if (slider && Number(slider.max) < maxW) slider.max = String(maxW);
     if (!cy) {
-      put(out, actions({ table: false }), h('p.nota', 'Arrastra los nodos para ordenarlos. El tamaño es el número de codificaciones; el grosor de la línea, las coocurrencias. Clic en un código o en una línea para leer los pasajes.'), h('div#red'), h('div#pasajes'));
+      put(out, actions({ table: false }),
+        h('div.fila', button('Llevar esta red a un mapa conceptual', () => networkToMap(), 'chico', { title: 'Crea un mapa editable con estos códigos en las posiciones actuales' })),
+        h('p.nota', 'Arrastra los nodos para ordenarlos. El tamaño es el número de codificaciones; el grosor de la línea, las coocurrencias; las flechas verdes son relaciones con nombre. Clic en un código o en una línea para leer los pasajes.'), h('div#red'), h('div#pasajes'));
     }
     const nmax = Math.max(1, ...r.nodes.map((n) => n.n_codings));
     const fg = cssVar('--vscode-foreground') || '#333';
     const elements = [
       ...r.nodes.map((n) => ({ data: { id: n.id, label: n.label, color: n.color || '#888888', n: n.n_codings, guid: n.code_guid } })),
-      ...r.edges.map((e, i) => ({ data: { id: 'e' + i, source: e.source, target: e.target, weight: e.weight, kind: e.kind, label: e.kind === 'cooccurrence' ? String(e.weight) : (e.label || '') }, classes: e.kind })),
+      ...r.edges.map((e, i) => ({ data: { id: 'e' + i, source: e.source, target: e.target, weight: e.weight, kind: e.kind, arrow: e.directed ? 'triangle' : 'none', label: e.kind === 'cooccurrence' ? String(e.weight) : (e.label || '') }, classes: e.kind })),
     ];
     const positions = cy ? Object.fromEntries(cy.nodes().map((n) => [n.id(), n.position()])) : null;
     if (cy) cy.destroy();
@@ -367,6 +371,7 @@
         { selector: 'edge', style: { width: 1, 'line-color': '#999', 'curve-style': 'bezier', opacity: 0.8 } },
         { selector: 'edge.hierarchy', style: { 'line-style': 'dashed', 'target-arrow-shape': 'triangle', 'target-arrow-color': '#999', width: 1.2 } },
         { selector: 'edge.cooccurrence', style: { width: `mapData(weight, 1, ${maxW}, 1.5, 9)`, 'line-color': '#4a90d9', label: 'data(label)', 'font-size': 10, color: fg, 'text-background-color': cssVar('--vscode-editor-background') || '#fff', 'text-background-opacity': 0.8 } },
+        { selector: 'edge.relation', style: { width: 2, 'line-color': '#2e9e5b', 'target-arrow-color': '#2e9e5b', 'target-arrow-shape': 'data(arrow)', label: 'data(label)', 'font-size': 10, color: fg, 'text-rotation': 'autorotate', 'text-background-color': cssVar('--vscode-editor-background') || '#fff', 'text-background-opacity': 0.8 } },
         { selector: ':selected', style: { 'border-width': 3, 'border-color': '#e8a400', 'line-color': '#e8a400' } },
       ],
     });
@@ -389,6 +394,28 @@
     cy.layout(opts).run();
   }
 
+  /** Crea un mapa conceptual con los códigos visibles, sus posiciones y las relaciones con nombre. */
+  async function networkToMap() {
+    if (!cy || !cy.nodes().length) { toast('La red está vacía.'); return; }
+    const name = 'Mapa desde la red ' + new Date().toLocaleDateString('es');
+    const ids = {};
+    const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+    const vertices = cy.nodes().map((n) => {
+      ids[n.id()] = uuid();
+      const p = n.position();
+      return { guid: ids[n.id()], target_type: 'code', target_guid: n.data('guid'), label: n.data('label'), x: Math.round(p.x), y: Math.round(p.y), color: /^#[0-9a-f]{6}$/i.test(n.data('color')) ? n.data('color') : null, shape: 'rectangle' };
+    });
+    const rels = await rpc('relation.list', {}).then((r) => r.relations).catch(() => []);
+    const edges = [];
+    cy.edges('.relation, .hierarchy').forEach((e) => {
+      const s = e.data('source'); const t = e.data('target');
+      const r = e.hasClass('relation') ? rels.find((x) => x.from_code === s && x.to_code === t && x.type === e.data('label')) : null;
+      edges.push({ guid: uuid(), from: ids[s], to: ids[t], label: r ? r.type : (e.hasClass('hierarchy') ? 'incluye' : null), directed: r ? r.directed : true, relation_guid: r ? r.guid : null });
+    });
+    const g = await guard(() => rpc('graph.save', { name, vertices, edges }));
+    if (g) { toast('Mapa creado: ' + name); host('openPanel', { kind: 'maps', args: { guid: g.graph.guid } }); }
+  }
+
   /** SVG de la red, dibujado a partir de las posiciones de Cytoscape. */
   function networkSvg() {
     const bb = cy.elements().boundingBox({ includeLabels: true });
@@ -399,8 +426,9 @@
       '<defs><marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>', '<rect width="100%" height="100%" fill="white"/>'];
     cy.edges().forEach((e) => {
       const s = e.sourceEndpoint(); const t = e.targetEndpoint();
-      const hier = e.hasClass('hierarchy');
-      parts.push(`<line x1="${tx(s.x)}" y1="${ty(s.y)}" x2="${tx(t.x)}" y2="${ty(t.y)}" stroke="${hier ? '#999' : '#4a90d9'}" stroke-width="${parseFloat(e.style('width')) || 1}"${hier ? ' stroke-dasharray="5,4" marker-end="url(#f)"' : ''} opacity="0.85"/>`);
+      const hier = e.hasClass('hierarchy'); const rel = e.hasClass('relation');
+      const arrow = hier || (rel && e.data('arrow') === 'triangle');
+      parts.push(`<line x1="${tx(s.x)}" y1="${ty(s.y)}" x2="${tx(t.x)}" y2="${ty(t.y)}" stroke="${hier ? '#999' : rel ? '#2e9e5b' : '#4a90d9'}" stroke-width="${parseFloat(e.style('width')) || 1}"${hier ? ' stroke-dasharray="5,4"' : ''}${arrow ? ' marker-end="url(#f)"' : ''} opacity="0.85"/>`);
       if (!hier) { const m = e.midpoint(); parts.push(`<text x="${tx(m.x)}" y="${ty(m.y)}" font-size="10" text-anchor="middle" fill="#333">${esc(e.data('label'))}</text>`); }
     });
     cy.nodes().forEach((n) => {
