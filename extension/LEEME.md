@@ -36,16 +36,18 @@ Las pruebas buscan `contract/` y `referencia/` en la raíz del repositorio. Si e
 - Las 26 codificaciones de referencia recortan exactamente su texto, incluida la fuente de caracteres difíciles.
 - Ida y vuelta puntos de código ↔ UTF-16 en cada posición de `X01-caracteres.txt`, y redondeo cuando una posición cae dentro de un emoji.
 
-## Supuestos del simulador
+## Reglas acordadas con el núcleo
 
-El contrato no fija estas reglas. El simulador eligió una; el núcleo R debería confirmarla o corregirla:
+El contrato no fija estas reglas; el simulador sigue lo acordado con el hilo del núcleo R el 2026-11-28:
 
-1. `code.list` devuelve solo las raíces, cada una con sus hijos en `children`.
+1. `code.list` y `code.move` devuelven el árbol completo: las raíces, cada una con sus hijos en `children`.
 2. `code.delete` rechaza con `E_CONFLICT` un código que tiene subcódigos vigentes.
-3. `code.merge` pasa los subcódigos del código fusionado al destino; si un tramo ya tenía ambos códigos, la codificación duplicada se borra y cuenta en `moved`.
-4. `search.text` con `ignore_case` compara en minúsculas; no avanza dentro de una coincidencia.
-5. `project.changes` con una revisión anterior al inicio del registro responde `full_reload: true`.
-6. `coding.add` con el mismo tramo y el mismo código devuelve `E_CONFLICT` con `details.coding_guid`.
+3. `code.merge` pasa los subcódigos al destino. Si un tramo ya tenía ambos códigos, borra la codificación duplicada; `moved` cuenta solo las reapuntadas.
+4. `search.text` con `ignore_case` compara en minúsculas, sin coincidencias solapadas.
+5. `project.changes` da `full_reload: true` solo si `since` es mayor que la revisión actual; el registro no se compacta.
+6. `coding.add` con el mismo tramo y el mismo código da `E_CONFLICT` con `details.coding_guid`; sobre un código con `is_codable: false` da `E_VALIDATION`.
+
+Arranque del servidor real (para X2): `Rscript -e "caqdas::qda_serve()"` con `QDA_TOKEN` (16 caracteres o más) en el entorno; escucha en 127.0.0.1 con puerto aleatorio y escribe en stdout una línea `{"event":"qda-ready","port":N,"protocol":"0.1.0","pid":N,"package_version":"..."}`. `rpc.discover` devuelve el documento OpenRPC para verificar la versión.
 
 ## Prueba de concepto de `executeCode` (ítem B3)
 

@@ -82,8 +82,5 @@ export function loadReference(proj: MockProject, dir: string): ReferenceLoad {
     if (!s || !code) throw new Error(`Codificación con fuente o código desconocido: ${c.fuente} / ${c.codigo}`);
     proj.handle('coding.add', { source_guid: s.guid, start: Number(c.inicio), end: Number(c.fin), code_guid: code.guid });
   }
-  // La carga no cuenta como cambios: la revisión queda donde quedó y el
-  // registro de cambios empieza vacío.
-  proj.seed('source.list', {});
   return { sources: fuentes.length, codes: libro.length, codings: cods.length };
 }

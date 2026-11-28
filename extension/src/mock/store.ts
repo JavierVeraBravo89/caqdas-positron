@@ -2,8 +2,8 @@
  * Núcleo simulado en memoria. Implementa los 20 métodos del contrato 0.1 para
  * que la extensión avance sin el paquete R. No persiste nada.
  *
- * Donde el contrato no dice qué hacer, el simulador elige una regla y la marca
- * con «SUPUESTO»; esas reglas están listadas en extension/LEEME.md.
+ * Donde el contrato no dice qué hacer, el simulador sigue las reglas acordadas
+ * con el hilo del núcleo, listadas en extension/LEEME.md.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
@@ -67,8 +67,6 @@ export class MockProject {
   private codings = new Map<Guid, CodingRow>();
   private notes = new Map<Guid, NoteRow>();
   private log: ChangeEntry[] = [];
-  /** Revisiones más antiguas que esta piden recarga completa. */
-  private logFloor = 0;
   /** Ruta a la que responde project.open, además de cualquier proyecto creado. */
   private readonly openable = new Map<string, () => void>();
 
@@ -111,7 +109,9 @@ export class MockProject {
     'project.changes': (p) => {
       int(p, 'since');
       const changes: Changes = { sources: [], codes: false, notes: false, full_reload: false };
-      if (p.since < this.logFloor) changes.full_reload = true;
+      // El registro no se compacta: solo un cliente adelantado (archivo
+      // reemplazado) necesita recargar todo.
+      if (p.since > this.revision) changes.full_reload = true;
       const srcs = new Set<Guid>();
       for (const e of this.log) {
         if (e.revision <= p.since) continue;
@@ -207,7 +207,7 @@ export class MockProject {
       const from = this.liveCode(p.from_guid);
       const into = this.liveCode(p.into_guid);
       if (from.guid === into.guid) fail('E_VALIDATION', 'No se puede fusionar un código consigo mismo.');
-      // SUPUESTO: los hijos del código fusionado pasan a colgar del destino.
+      // Los hijos del código fusionado pasan a colgar del destino.
       for (const ch of this.children(from.guid)) { ch.parent_guid = into.guid; }
       this.children(into.guid).forEach((s, i) => { s.position = i; });
       let moved = 0;
@@ -215,8 +215,8 @@ export class MockProject {
       for (const cd of this.liveCodings()) {
         if (cd.code_guid !== from.guid) continue;
         const dup = this.liveCodings().some((o) => o.selection_guid === cd.selection_guid && o.code_guid === into.guid);
-        if (dup) cd.deleted = true; else cd.code_guid = into.guid;
-        moved++;
+        // moved cuenta solo las codificaciones reapuntadas, no las duplicadas borradas.
+        if (dup) cd.deleted = true; else { cd.code_guid = into.guid; moved++; }
         affected.add(this.selections.get(cd.selection_guid)!.source_guid);
       }
       from.deleted = true;
@@ -227,7 +227,7 @@ export class MockProject {
     'code.delete': (p) => {
       this.writable();
       const c = this.liveCode(p.guid);
-      // SUPUESTO: no se borra un código con hijos vigentes; hay que moverlos o fusionarlos antes.
+      // No se borra un código con hijos vigentes; hay que moverlos o fusionarlos antes.
       if (this.children(c.guid).length) fail('E_CONFLICT', 'El código tiene subcódigos.');
       let n = 0;
       const affected = new Set<Guid>();
@@ -359,7 +359,7 @@ export class MockProject {
       const hits: SearchHit[] = [];
       for (const s of this.sources.values()) {
         if (srcF && !srcF.has(s.guid)) continue;
-        // SUPUESTO: con ignore_case se compara en minúsculas; vale mientras
+        // Con ignore_case se compara en minúsculas; vale mientras
         // pasar a minúsculas no cambie el largo (cierto para el español).
         const hay = ic ? s.text.toLocaleLowerCase() : s.text;
         for (let i = hay.indexOf(q); i !== -1; i = hay.indexOf(q, i + Math.max(q.length, 1))) {
@@ -378,7 +378,7 @@ export class MockProject {
   /** Vacía el proyecto y lo deja abierto. */
   reset(name: string, p: string): void {
     this.codes.clear(); this.sources.clear(); this.selections.clear(); this.codings.clear(); this.notes.clear();
-    this.log = []; this.logFloor = 0; this.revision = 0;
+    this.log = []; this.revision = 0;
     this.info = { project_guid: randomUUID(), name, path: p, schema_version: 1, read_only: false, user: { guid: '', name: '' }, revision: 0 };
   }
 
@@ -410,13 +410,6 @@ export class MockProject {
     return row;
   }
 
-  /** Para cargas iniciales: llama a un método sin registrar cambios ni subir la revisión. */
-  seed<M extends MethodName>(method: M, params: Methods[M]['params']): Methods[M]['result'] {
-    const r = this.handle(method, params);
-    this.log = []; this.logFloor = this.revision;
-    return r;
-  }
-
   codeByName(name: string): CodeRow | undefined {
     return [...this.codes.values()].find((c) => !c.deleted && c.name === name);
   }
@@ -431,7 +424,6 @@ export class MockProject {
   private bump(ch: Partial<ChangeEntry>): void {
     this.revision++;
     this.log.push({ revision: this.revision, sources: ch.sources ?? [], codes: !!ch.codes, notes: !!ch.notes });
-    if (this.log.length > 1000) { this.logFloor = this.log.shift()!.revision; }
     if (this.info) this.info.revision = this.revision;
   }
 
@@ -508,7 +500,7 @@ export class MockProject {
     return out;
   }
 
-  /** SUPUESTO: «árbol» = lista de raíces, cada una con sus hijos en children. */
+  /** «Árbol» = lista de raíces, cada una con sus hijos en children. */
   private codeTree(): Code[] {
     return this.children(null).map((c) => this.codeOut(c, true));
   }

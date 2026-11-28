@@ -139,14 +139,21 @@ describe('servidor simulado', () => {
     await call('coding.remove', { guid: add.coding.guid });
     const otro = (await call('code.create', { name: 'Otro' })).code;
     await call('coding.add', { source_guid: x01.guid, start: 0, end: 3, code_guid: otro.guid });
+    // Un tramo con ambos códigos: la duplicada se borra y no cuenta en moved.
+    await call('coding.add', { source_guid: x01.guid, start: 10, end: 12, code_guid: otro.guid });
+    await call('coding.add', { source_guid: x01.guid, start: 10, end: 12, code_guid: nuevo.guid });
     assert.equal((await call('code.merge', { from_guid: otro.guid, into_guid: nuevo.guid })).moved, 1);
-    assert.equal((await call('code.delete', { guid: nuevo.guid })).affected_codings, 1);
+    assert.equal((await call('segments.query', { code_guids: [nuevo.guid] })).segments.length, 2);
+    assert.equal((await call('code.delete', { guid: nuevo.guid })).affected_codings, 2);
 
     const ch = (await call('project.changes', { since: rev0 })).changes;
     assert.deepEqual(ch.sources, [x01.guid]);
     assert.equal(ch.codes, true);
     assert.equal(ch.notes, true);
-    assert.equal((await call('project.changes', { since: 0 })).changes.full_reload, true);
+    const desde0 = (await call('project.changes', { since: 0 })).changes;
+    assert.equal(desde0.full_reload, false);
+    assert.equal(desde0.sources.length, 5);
+    assert.equal((await call('project.changes', { since: c.revision + 10 })).changes.full_reload, true);
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qda-'));
     fs.writeFileSync(path.join(dir, 'E99.txt'), '﻿uno\r\ndos\r\n');
