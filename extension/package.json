@@ -2,7 +2,7 @@
   "name": "caqdas-positron",
   "displayName": "CAQDAS abierto",
   "description": "Codificación cualitativa de textos dentro de Positron, con núcleo en un paquete R.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "caqdas-abierto",
   "license": "MIT",
   "private": true,
@@ -23,18 +23,28 @@
   "contributes": {
     "commands": [
       {
+        "command": "qda.createExample",
+        "title": "Crear proyecto de ejemplo",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.openProject",
+        "title": "Abrir proyecto (.qda)",
+        "category": "QDA"
+      },
+      {
         "command": "qda.mock.start",
-        "title": "Abrir proyecto de referencia (servidor simulado)",
+        "title": "Abrir proyecto de referencia (servidor simulado, sin R)",
         "category": "QDA"
       },
       {
         "command": "qda.connect",
-        "title": "Conectar a un servidor del núcleo",
+        "title": "Conectar a un servidor del núcleo ya iniciado",
         "category": "QDA"
       },
       {
         "command": "qda.disconnect",
-        "title": "Desconectar",
+        "title": "Cerrar proyecto",
         "category": "QDA"
       },
       {
@@ -44,8 +54,28 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "qda.codeSelection",
+        "title": "Codificar selección…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.applyLastCode",
+        "title": "Aplicar el último código a la selección",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.removeCoding",
+        "title": "Quitar codificación bajo el cursor",
+        "category": "QDA"
+      },
+      {
         "command": "qda.syncSession",
         "title": "Actualizar objeto segmentos en la consola de R",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.openSource",
+        "title": "Abrir fuente",
         "category": "QDA"
       }
     ],
@@ -73,7 +103,7 @@
     "viewsWelcome": [
       {
         "view": "qda.sources",
-        "contents": "No hay un proyecto abierto.\n[Abrir proyecto de referencia](command:qda.mock.start)\n[Conectar a un servidor](command:qda.connect)"
+        "contents": "No hay un proyecto abierto.\n[Crear proyecto de ejemplo](command:qda.createExample)\n[Abrir proyecto .qda](command:qda.openProject)\nSin R instalado: [usar el simulador](command:qda.mock.start)"
       }
     ],
     "menus": {
@@ -82,6 +112,33 @@
           "command": "qda.refresh",
           "when": "view == qda.sources || view == qda.codes",
           "group": "navigation"
+        },
+        {
+          "command": "qda.disconnect",
+          "when": "view == qda.sources && qda.connected"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "qda.codeSelection",
+          "when": "resourceScheme == qda && editorHasSelection",
+          "group": "qda@1"
+        },
+        {
+          "command": "qda.applyLastCode",
+          "when": "resourceScheme == qda && editorHasSelection",
+          "group": "qda@2"
+        },
+        {
+          "command": "qda.removeCoding",
+          "when": "resourceScheme == qda",
+          "group": "qda@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "qda.openSource",
+          "when": "false"
         }
       ]
     },
@@ -102,9 +159,28 @@
           ],
           "default": "executeCode-silent",
           "description": "Cómo se refresca el objeto segmentos en la consola de R tras cada escritura. 'manual' muestra un botón en la barra de estado."
+        },
+        "qda.rscriptPath": {
+          "type": "string",
+          "default": "",
+          "description": "Ruta de Rscript (Rscript.exe en Windows). Vacío la busca junto al R de Positron, en el PATH y en Program Files."
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "qda.codeSelection",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "resourceScheme == qda && editorHasSelection"
+      },
+      {
+        "command": "qda.applyLastCode",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l",
+        "when": "resourceScheme == qda && editorHasSelection"
+      }
+    ]
   },
   "scripts": {
     "build": "tsc -p .",

@@ -9,6 +9,8 @@ Panel de codificación cualitativa. Habla con el núcleo R por el contrato de `.
 | `src/extension.ts` | Activación, comandos y paneles |
 | `src/rpc/` | Tipos del contrato y cliente JSON-RPC |
 | `src/positions.ts` | Conversión entre puntos de código (contrato) y UTF-16 (editor), ítem X3 |
+| `src/core/process.ts` | Lanza `Rscript -e "caqdas::qda_serve()"`, espera la línea `qda-ready` y verifica el protocolo (X2, primera versión) |
+| `src/views/document.ts` | Visor de fuentes con tramos resaltados por código, y conversión de la selección a posiciones del contrato (X4 y X5, primera versión) |
 | `src/positron/sessionSync.ts` | Único punto que usa la API de Positron: refresca `segmentos` en la consola de R. Si la API no está, muestra un botón |
 | `src/mock/` | Núcleo simulado: `store.ts` (los 20 métodos en memoria), `server.ts` (transporte HTTP), `reference.ts` (carga `../referencia/`), `cli.ts` |
 | `src/views/` | Paneles «Fuentes» y «Libro de códigos» |
@@ -24,7 +26,9 @@ npm run mock             # servidor simulado en la terminal, con el proyecto de 
 npm run package          # genera caqdas-positron-<versión>.vsix con referencia/ incluida
 ```
 
-En Positron: instalar el `.vsix` (Extensiones → … → Instalar desde VSIX), abrir la barra lateral «CAQDAS» y elegir «Abrir proyecto de referencia».
+En Positron: instalar el `.vsix` (Extensiones → … → Instalar desde VSIX), abrir la barra lateral «CAQDAS» y elegir «Crear proyecto de ejemplo» (necesita el paquete `caqdas` instalado en R) o «usar el simulador» (sin R). Una fuente se abre con un clic; se codifica seleccionando texto y usando «QDA: Codificar selección…» (Ctrl+Alt+C).
+
+`test/core.test.ts` prueba de punta a punta con el núcleo R real si encuentra `Rscript` con `caqdas` instalado (o `QDA_RSCRIPT`); si no, se omite.
 
 Las pruebas buscan `contract/` y `referencia/` en la raíz del repositorio. Si están en otra parte, `QDA_REPO_ROOT=/ruta npm test`.
 

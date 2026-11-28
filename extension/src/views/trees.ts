@@ -22,6 +22,7 @@ export class SourcesTree implements vscode.TreeDataProvider<SourceSummary> {
     it.tooltip = `${s.n_codepoints} caracteres · modificada ${s.modified_at}`;
     it.iconPath = new vscode.ThemeIcon('file-text');
     it.id = s.guid;
+    it.command = { command: 'qda.openSource', title: 'Abrir fuente', arguments: [s.guid, s.name] };
     return it;
   }
 }

@@ -32,8 +32,8 @@ function acquire(): PositronApi | undefined {
 export class SessionSync implements vscode.Disposable {
   private readonly api = acquire();
   private readonly button: vscode.StatusBarItem;
-  /** Código R que refresca la sesión. Lo fija quien conoce el proyecto abierto. */
-  code = 'if (requireNamespace("qda", quietly = TRUE)) qda::qda_sync()';
+  /** Código R que refresca la sesión. Lo fija quien conoce el proyecto abierto; sin código no se sincroniza. */
+  code: string | undefined;
 
   constructor() {
     this.button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
@@ -50,6 +50,7 @@ export class SessionSync implements vscode.Disposable {
 
   /** Llamar después de cada escritura. No lanza nunca. */
   async afterWrite(): Promise<SyncOutcome> {
+    if (!this.code) return { kind: 'unavailable', reason: 'proyecto sin archivo (simulador)' };
     if (this.mode() === 'manual' || !this.api) {
       this.button.show();
       return { kind: 'unavailable', reason: this.api ? 'modo manual' : 'API de Positron ausente' };
@@ -61,6 +62,10 @@ export class SessionSync implements vscode.Disposable {
 
   /** El botón de la barra de estado: ejecuta a la vista del usuario. */
   async manual(): Promise<SyncOutcome> {
+    if (!this.code) {
+      vscode.window.showInformationMessage('Este proyecto no tiene archivo .qda (es el simulador): no hay segmentos que llevar a R.');
+      return { kind: 'unavailable', reason: 'sin proyecto' };
+    }
     if (!this.api) {
       await vscode.env.clipboard.writeText(this.code);
       vscode.window.showInformationMessage('Copié el código de actualización al portapapeles; pégalo en tu consola de R.');
@@ -68,7 +73,7 @@ export class SessionSync implements vscode.Disposable {
     }
     const t0 = Date.now();
     try {
-      await this.api.runtime.executeCode('r', this.code, false);
+      await this.api.runtime.executeCode('r', this.code, true);
       this.button.hide();
       return { kind: 'ok', ms: Date.now() - t0 };
     } catch (e) {
@@ -86,11 +91,11 @@ export class SessionSync implements vscode.Disposable {
         return { kind: 'unavailable', reason: 'sin sesión de R' };
       }
       if (mode === 'evaluateCode') {
-        await api.runtime.evaluateCode('r', this.code);
+        await api.runtime.evaluateCode('r', this.code!);
       } else {
         await new Promise<void>((resolve, reject) => {
           api.runtime.executeCode(
-            'r', this.code, false, true,
+            'r', this.code!, false, true,
             'silent' as positron.RuntimeCodeExecutionMode,
             'continue' as positron.RuntimeErrorBehavior,
             { onFailed: (e) => reject(e), onFinished: () => resolve() },
@@ -101,6 +106,19 @@ export class SessionSync implements vscode.Disposable {
     } catch (e) {
       return { kind: 'failed', reason: (e as Error)?.message ?? String(e) };
     }
+  }
+
+  hide(): void { this.button.hide(); }
+
+  /** Ruta del ejecutable de R que usa Positron, para encontrar Rscript a su lado. */
+  async rBinaryPath(): Promise<string | undefined> {
+    if (!this.api) return undefined;
+    try {
+      const fg = await this.api.runtime.getForegroundSession();
+      if (fg?.runtimeMetadata.languageId === 'r') return fg.runtimeMetadata.runtimePath;
+      const rt = (await this.api.runtime.getRegisteredRuntimes()).find((r) => r.languageId === 'r');
+      return rt?.runtimePath;
+    } catch { return undefined; }
   }
 
   dispose(): void { this.button.dispose(); }
