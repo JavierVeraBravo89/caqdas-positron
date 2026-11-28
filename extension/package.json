@@ -1,0 +1,124 @@
+{
+  "name": "caqdas-positron",
+  "displayName": "CAQDAS abierto",
+  "description": "Codificación cualitativa de textos dentro de Positron, con núcleo en un paquete R.",
+  "version": "0.0.1",
+  "publisher": "caqdas-abierto",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/javierverabravo89/caqdas-positron",
+    "directory": "extension"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Data Science",
+    "Other"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "qda.mock.start",
+        "title": "Abrir proyecto de referencia (servidor simulado)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.connect",
+        "title": "Conectar a un servidor del núcleo",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.disconnect",
+        "title": "Desconectar",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.refresh",
+        "title": "Refrescar",
+        "category": "QDA",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "qda.syncSession",
+        "title": "Actualizar objeto segmentos en la consola de R",
+        "category": "QDA"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "qda",
+          "title": "CAQDAS",
+          "icon": "$(tag)"
+        }
+      ]
+    },
+    "views": {
+      "qda": [
+        {
+          "id": "qda.sources",
+          "name": "Fuentes"
+        },
+        {
+          "id": "qda.codes",
+          "name": "Libro de códigos"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "qda.sources",
+        "contents": "No hay un proyecto abierto.\n[Abrir proyecto de referencia](command:qda.mock.start)\n[Conectar a un servidor](command:qda.connect)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "qda.refresh",
+          "when": "view == qda.sources || view == qda.codes",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CAQDAS abierto",
+      "properties": {
+        "qda.user": {
+          "type": "string",
+          "default": "",
+          "description": "Nombre con que se registran tus codificaciones. Vacío usa el usuario del sistema."
+        },
+        "qda.sessionSync.mode": {
+          "type": "string",
+          "enum": [
+            "executeCode-silent",
+            "evaluateCode",
+            "manual"
+          ],
+          "default": "executeCode-silent",
+          "description": "Cómo se refresca el objeto segmentos en la consola de R tras cada escritura. 'manual' muestra un botón en la barra de estado."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . --watch",
+    "test": "npm run build && node --test \"out/test/**/*.test.js\"",
+    "mock": "node out/src/mock/cli.js",
+    "package": "npm run build && node scripts/copiar-referencia.js && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@posit-dev/positron": "0.2.15",
+    "@types/node": "^20.14.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "ajv": "^8.17.1",
+    "typescript": "^5.6.0"
+  }
+}
