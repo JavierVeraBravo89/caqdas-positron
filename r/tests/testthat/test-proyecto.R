@@ -1,14 +1,15 @@
-test_that("qda_create aplica la migraci\u00f3n 001 y deja el proyecto abierto", {
+test_that("qda_create aplica todas las migraciones y deja el proyecto abierto", {
   f <- local_empty_project()
   info <- qda_project()
-  expect_equal(info$schema_version, 1L)
+  expect_equal(info$schema_version, caqdas:::latest_schema_version())
   expect_false(info$read_only)
   expect_equal(info$revision, 0L)
   expect_match(info$project_guid, "^[0-9a-f-]{36}$")
   con <- DBI::dbConnect(RSQLite::SQLite(), f)
   withr::defer(DBI::dbDisconnect(con))
   tabs <- setdiff(DBI::dbListTables(con), "sqlite_sequence")
-  expect_length(tabs, 14)
+  # 14 tablas de 001, source_media y sync_point de 002, cinco de 003.
+  expect_length(tabs, 21)
   keys <- DBI::dbGetQuery(con, "SELECT key FROM meta")$key
   expect_setequal(keys, c("project_guid", "name", "schema_version", "app_version_created",
                           "app_version_modified", "created_at", "revision"))
