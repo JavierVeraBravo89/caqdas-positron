@@ -2,32 +2,45 @@
 
 segment_columns <- c("coding_guid", "selection_guid", "source_guid", "source_name", "code_guid", "code_name",
                      "code_path", "start", "end", "text", "coder", "origin", "created_at")
+# Desde el esquema 2: tipo de selección y su forma si no es de texto.
+segment_media_columns <- c("kind", "start_ms", "end_ms", "x", "y", "w", "h")
 
 segments_query <- function(con, code_guids = NULL, source_guids = NULL, users = NULL, text = NULL) {
   df <- DBI::dbGetQuery(con,
     "SELECT k.guid AS coding_guid, s.guid AS selection_guid, src.guid AS source_guid, src.name AS source_name,
             c.guid AS code_guid, c.name AS code_name, s.start_pos AS start, s.end_pos AS \"end\",
             src.plain_text AS plain_text, u.guid AS user_guid, u.name AS coder, k.origin AS origin,
-            k.created_at AS created_at
+            k.created_at AS created_at, s.kind AS kind, s.start_ms AS start_ms, s.end_ms AS end_ms,
+            s.x AS x, s.y AS y, s.w AS w, s.h AS h
      FROM coding k
      JOIN selection s ON s.guid = k.selection_guid AND s.deleted_at IS NULL
      JOIN source src ON src.guid = s.source_guid AND src.deleted_at IS NULL
      JOIN code c ON c.guid = k.code_guid AND c.deleted_at IS NULL
      JOIN \"user\" u ON u.guid = k.created_by
      WHERE k.deleted_at IS NULL
-     ORDER BY src.name, s.start_pos, s.end_pos, c.name, k.created_at")
+     ORDER BY src.name, s.kind DESC, s.start_pos, s.end_pos, s.start_ms, s.end_ms, s.y, s.x, c.name, k.created_at")
   if (length(code_guids)) df <- df[df$code_guid %in% unlist(code_guids), , drop = FALSE]
   if (length(source_guids)) df <- df[df$source_guid %in% unlist(source_guids), , drop = FALSE]
   if (length(users)) df <- df[df$user_guid %in% unlist(users) | df$coder %in% unlist(users), , drop = FALSE]
   Encoding(df$plain_text) <- "UTF-8"
   df$start <- as.integer(df$start)
   df$end <- as.integer(df$end)
+  media <- df$kind != "text"
+  df$start[media] <- 0L
+  df$end[media] <- 0L
   df$text <- substr(df$plain_text, df$start + 1L, df$end)
+  for (cn in segment_media_columns[-1]) df[[cn]] <- as.integer(df[[cn]])
+  if (any(media)) {
+    pts <- lapply(stats::setNames(nm = unique(df$source_guid[media])), function(g) sync_df(con, g))
+    df$text[media] <- vapply(which(media), function(i)
+      media_selection_text(df$kind[i], df$x[i], df$y[i], df$w[i], df$h[i], df$start_ms[i], df$end_ms[i],
+                           df$plain_text[i], pts[[df$source_guid[i]]]), "")
+  }
   if (!is.null(text) && nzchar(text))
     df <- df[grepl(tolower(text), tolower(df$text), fixed = TRUE), , drop = FALSE]
   codes <- codes_df(con)
   df$code_path <- codes$path[match(df$code_guid, codes$guid)]
-  df <- df[, segment_columns, drop = FALSE]
+  df <- df[, c(segment_columns, segment_media_columns), drop = FALSE]
   rownames(df) <- NULL
   df
 }
@@ -95,7 +108,7 @@ changes_since <- function(con, since) {
   if (since > rev) return(list(sources = list(), codes = TRUE, notes = TRUE, full_reload = TRUE))
   log <- DBI::dbGetQuery(con, "SELECT entity, entity_guid FROM change_log WHERE revision > ?", params = list(since))
   src <- unique(c(
-    log$entity_guid[log$entity == "source"],
+    log$entity_guid[log$entity %in% c("source", "sync_point")],
     DBI::dbGetQuery(con, "SELECT DISTINCT s.source_guid FROM change_log l JOIN selection s ON s.guid = l.entity_guid
                           WHERE l.entity = 'selection' AND l.revision > ?", params = list(since))$source_guid,
     DBI::dbGetQuery(con, "SELECT DISTINCT s.source_guid FROM change_log l JOIN coding k ON k.guid = l.entity_guid

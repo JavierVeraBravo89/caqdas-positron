@@ -144,6 +144,7 @@ qda_record_responses <- function(dir) {
   call("source.importPreview", list(path = "audio.xyz"), file = "errores/E_UNSUPPORTED_FORMAT")
   file.create("vacio.txt")
   call("source.importPreview", list(path = "vacio.txt"), file = "errores/E_EMPTY_IMPORT")
+  record_media(call, codes)
   invisible(written)
 }
 
@@ -181,5 +182,28 @@ record_analysis <- function(call, src, codes) {
   call("case.delete", list(guid = tmp))
   tmp <- quiet("variable.save", list(name = "Variable de prueba", type = "Boolean"))$variable$guid
   call("variable.delete", list(guid = tmp))
+  invisible()
+}
+
+# Multimedia (etapa B). Va al final para no mover las grabaciones anteriores.
+record_media <- function(call, codes) {
+  quiet <- function(method, params) qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = method, params = params))$result
+  file.copy(file.path(reference_dir(), "medios"), ".", recursive = TRUE)
+  imp <- call("source.import", list(paths = list("medios/M01-sala-de-espera.png", "medios/M02-entrevista.wav",
+                                                 "medios/M02-entrevista.vtt")), file = "source.import.medios")
+  img <- imp$report$imported[[1]]$guid
+  aud <- imp$report$imported[[2]]$guid
+  call("source.media", list(guid = img))
+  call("source.media", list(guid = aud), file = "source.media.audio")
+  call("coding.addRegion", list(source_guid = img, code_guid = codes[["Rutinas y recordatorios"]],
+                                region = list(x = 130L, y = 30L, w = 100L, h = 120L)))
+  call("coding.addRegion", list(source_guid = aud, code_guid = codes[["Rutinas y recordatorios"]],
+                                time = list(start_ms = 3500L, end_ms = 8000L)), file = "coding.addRegion.tiempo")
+  quiet("coding.add", list(source_guid = aud, start = 56L, end = 130L, code_guid = codes[["Olvido"]]))
+  call("source.get", list(guid = aud), file = "source.get.audio")
+  call("sync.list", list(source_guid = aud))
+  call("sync.save", list(source_guid = aud, points = list(list(position = 0L, ms = 0L), list(position = 56L, ms = 3400L),
+                                                          list(position = 132L, ms = 8000L), list(position = 190L, ms = 12000L))))
+  call("segments.query", list(source_guids = list(img, aud)), file = "segments.query.medios")
   invisible()
 }

@@ -5,13 +5,12 @@ mig_dir <- function(extra = list()) {
   d
 }
 
-# Proyecto de referencia con el esquema 1, aunque el paquete traiga m\u00e1s migraciones.
+# Proyecto de referencia con el esquema 1 (fixtures/referencia-v1.qda, escrito
+# con el paquete antes de la migración 002), aunque el paquete traiga más
+# migraciones.
 v1_project <- function(env = parent.frame()) {
   f <- withr::local_tempfile(fileext = ".qda", .local_envir = env)
-  d <- withr::local_tempdir()
-  file.copy(system.file("migraciones", "001-esquema-inicial.sql", package = "caqdas"), d)
-  testthat::with_mocked_bindings(qda_example(f), migrations_dir = function() d, .package = "caqdas")
-  qda_close()
+  file.copy(test_path("fixtures", "referencia-v1.qda"), f)
   f
 }
 
@@ -79,11 +78,14 @@ test_that("qda_open informa la falla de migraci\u00f3n como E_INTERNAL sin tocar
 
 test_that("qda_open migra un archivo de versi\u00f3n anterior", {
   f <- v1_project()
-  d <- mig_dir(list("002-prueba.sql" = "CREATE TABLE prueba (id INTEGER PRIMARY KEY);"))
+  d <- withr::local_tempdir()
+  file.copy(caqdas:::list_migrations()$file, d)
+  n <- caqdas:::latest_schema_version() + 1L
+  writeLines("CREATE TABLE prueba (id INTEGER PRIMARY KEY);", file.path(d, sprintf("%03d-prueba.sql", n)))
   local_mocked_bindings(migrations_dir = function() d, .package = "caqdas")
   info <- qda_open(f, "Ana")
   withr::defer(qda_close())
-  expect_equal(info$schema_version, 2L)
+  expect_equal(info$schema_version, n)
   expect_false(info$read_only)
   expect_equal(nrow(qda_segments()), 26L)
 })

@@ -34,6 +34,15 @@ text_sha256 <- function(txt) {
 #' Si falta Pandoc o 'pdftools' para algún archivo, no se importa ninguno y
 #' el error es `E_MISSING_DEPENDENCY`, con instrucciones en `details`.
 #'
+#' Con `format = "auto"` también importa imágenes (PNG, JPEG, GIF, WebP, BMP),
+#' audio (MP3, WAV, Ogg, Opus, FLAC, M4A) y video (MP4, WebM, Ogg, MOV). El
+#' archivo se copia a la carpeta de medios del proyecto ([qda_media_dir()]).
+#' Un audio o video se empareja con su transcripción: un archivo del mismo
+#' lote con el mismo nombre (`entrevista.mp4` y `entrevista.vtt`) o, si no lo
+#' hay, un `.vtt` o `.srt` con ese nombre en la misma carpeta. La
+#' transcripción queda como texto de la fuente, y las marcas de tiempo de un
+#' SRT o VTT, como puntos de sincronización ([qda_sync_points()]).
+#'
 #' @param paths Rutas de los archivos.
 #' @param names Nombres de las fuentes; por omisión, el nombre del archivo.
 #' @param format `"auto"` (por la extensión de cada archivo) o uno de
@@ -55,9 +64,15 @@ qda_import_text <- function(paths, names = NULL, format = "auto", case_guid = NU
   skipped <- data.frame(path = character(), reason = character(), stringsAsFactors = FALSE)
   warns <- data.frame(path = character(), message = character(), stringsAsFactors = FALSE)
   fmts <- vapply(paths, function(f) resolve_format(f, format) %||% NA_character_, "", USE.NAMES = FALSE)
-  # Las dependencias se revisan antes de leer nada: o se puede todo, o se avisa.
   present <- file.exists(paths) & !dir.exists(paths)
-  need <- unique(fmts[present & !is.na(fmts)])
+  # Imagen, audio y video (etapa B): solo con format = "auto". Un medio se
+  # empareja con su transcripción (mismo nombre), que no entra como fuente aparte.
+  kinds <- if (identical(format %||% "auto", "auto")) vapply(paths, media_kind_of, "", USE.NAMES = FALSE)
+           else rep(NA_character_, length(paths))
+  kinds[!present] <- NA_character_
+  pairs <- pair_transcripts(paths, kinds, fmts)
+  # Las dependencias se revisan antes de leer nada: o se puede todo, o se avisa.
+  need <- unique(fmts[present & !is.na(fmts) & is.na(kinds)])
   if (any(need %in% c("docx", "odt", "rtf", "html"))) require_pandoc(need[need %in% c("docx", "odt", "rtf", "html")][1])
   if ("pdf" %in% need && !has_pkg("pdftools"))
     missing_dependency("el paquete pdftools", "PDF", "Inst\u00e1lelo con install.packages(\"pdftools\").")
@@ -66,6 +81,18 @@ qda_import_text <- function(paths, names = NULL, format = "auto", case_guid = NU
     f <- paths[k]
     fmt <- fmts[k]
     reason <- NULL
+    if (pairs$used[k]) next
+    if (!is.na(kinds[k])) {
+      res <- tryCatch(prepare_media(p$con, f, kinds[k], pairs$partner[k], in_batch = pairs$partner[k] %in% paths),
+                      error = function(e) if (inherits(e, "qda_error")) stop(e) else conditionMessage(e))
+      if (is.character(res)) reason <- res
+      else if (any(vapply(todo, function(t) identical(t$media$original_sha256, res$original_sha256), logical(1))))
+        reason <- "repetida en esta importaci\u00f3n"
+      if (!is.null(reason)) { skipped[nrow(skipped) + 1, ] <- list(f, reason); next }
+      for (w in res$warnings) warns[nrow(warns) + 1, ] <- list(f, w)
+      todo[[length(todo) + 1]] <- list(name = names[k], media = res)
+      next
+    }
     if (!present[k]) reason <- "no existe el archivo"
     else if (is.na(fmt)) reason <- unsupported_reason(f)
     if (is.null(reason)) {
@@ -77,10 +104,10 @@ qda_import_text <- function(paths, names = NULL, format = "auto", case_guid = NU
     if (is.null(reason)) {
       txt <- res$text
       sha <- text_sha256(txt)
-      dup <- DBI::dbGetQuery(p$con, "SELECT name FROM source WHERE sha256 = ? AND deleted_at IS NULL",
+      dup <- DBI::dbGetQuery(p$con, "SELECT name FROM source WHERE sha256 = ? AND deleted_at IS NULL AND kind = 'text'",
                              params = list(sha))
       if (nrow(dup) > 0) reason <- sprintf("ya importada como '%s'", dup$name[1])
-      else if (any(vapply(todo, function(t) t$sha == sha, logical(1)))) reason <- "repetida en esta importaci\u00f3n"
+      else if (any(vapply(todo, function(t) identical(t$sha, sha), logical(1)))) reason <- "repetida en esta importaci\u00f3n"
     }
     if (!is.null(reason)) {
       skipped[nrow(skipped) + 1, ] <- list(f, reason)
@@ -91,9 +118,15 @@ qda_import_text <- function(paths, names = NULL, format = "auto", case_guid = NU
   }
   guids <- character()
   if (length(todo) > 0) {
+    copied <- new.env()
+    copied$files <- character()
+    ok <- FALSE
+    # Si la escritura falla, los archivos ya copiados a la carpeta de medios se borran.
+    on.exit(if (!ok) unlink(copied$files), add = TRUE)
     guids <- write_tx(function(ctx) {
       vapply(todo, function(t) {
-        g <- imp_insert_source(ctx, t$name, t$txt, t$fmt, t$bytes)
+        g <- if (!is.null(t$media)) insert_media_source(ctx, t$name, t$media, qda_media_dir(p$path), copied)
+             else imp_insert_source(ctx, t$name, t$txt, t$fmt, t$bytes)
         if (!is.null(case_guid)) {
           imp_case_add_source(ctx, case_guid, g)
           imp_touch_case(ctx, case_guid)
@@ -101,6 +134,7 @@ qda_import_text <- function(paths, names = NULL, format = "auto", case_guid = NU
         g
       }, character(1))
     }, p)
+    ok <- TRUE
   }
   src <- qda_sources()
   invisible(list(imported = src[match(guids, src$guid), , drop = FALSE], skipped = skipped, warnings = warns))
@@ -125,7 +159,7 @@ qda_sources <- function() {
 
 source_row <- function(con, guid) {
   df <- DBI::dbGetQuery(con, "SELECT guid, name, description, plain_text, sha256, n_codepoints, created_by,
-                                     created_at, modified_by, modified_at
+                                     created_at, modified_by, modified_at, kind, original_format
                               FROM source WHERE guid = ? AND deleted_at IS NULL", params = list(guid))
   if (nrow(df) == 0) qda_abort("E_NOT_FOUND", sprintf("No existe la fuente %s", guid), list(guid = guid))
   Encoding(df$plain_text) <- "UTF-8"
@@ -141,14 +175,21 @@ qda_source <- function(guid) {
   check_guid(guid, "guid")
   s <- source_row(p$con, guid)
   sels <- DBI::dbGetQuery(p$con, "SELECT guid FROM selection WHERE source_guid = ? AND deleted_at IS NULL
-                                  ORDER BY start_pos, end_pos, created_at", params = list(guid))$guid
-  list(
+                                  ORDER BY kind DESC, start_pos, end_pos, start_ms, end_ms, y, x, created_at",
+                          params = list(guid))$guid
+  out <- list(
     guid = s$guid, name = s$name, description = nz(s$description), text = s$plain_text,
     sha256 = s$sha256, n_codepoints = as.integer(s$n_codepoints),
     selections = lapply(sels, function(g) selection_obj(p$con, g)),
     created_by = s$created_by, created_at = s$created_at,
     modified_by = s$modified_by, modified_at = s$modified_at
   )
+  # Desde el esquema 2. Las fuentes de texto no cambian su respuesta de 0.1.
+  if (!identical(s$kind, "text")) {
+    out$kind <- s$kind
+    out$original_format <- s$original_format
+  }
+  out
 }
 
 #' Texto de un tramo

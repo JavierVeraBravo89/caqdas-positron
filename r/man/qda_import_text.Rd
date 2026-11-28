@@ -34,4 +34,13 @@ su \code{sha256}; el archivo original se guarda tal cual.
 \details{
 Si falta Pandoc o 'pdftools' para algún archivo, no se importa ninguno y
 el error es \code{E_MISSING_DEPENDENCY}, con instrucciones en \code{details}.
+
+Con \code{format = "auto"} también importa imágenes (PNG, JPEG, GIF, WebP, BMP),
+audio (MP3, WAV, Ogg, Opus, FLAC, M4A) y video (MP4, WebM, Ogg, MOV). El
+archivo se copia a la carpeta de medios del proyecto (\code{\link[=qda_media_dir]{qda_media_dir()}}).
+Un audio o video se empareja con su transcripción: un archivo del mismo
+lote con el mismo nombre (\code{entrevista.mp4} y \code{entrevista.vtt}) o, si no lo
+hay, un \code{.vtt} o \code{.srt} con ese nombre en la misma carpeta. La
+transcripción queda como texto de la fuente, y las marcas de tiempo de un
+SRT o VTT, como puntos de sincronización (\code{\link[=qda_sync_points]{qda_sync_points()}}).
 }

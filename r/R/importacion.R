@@ -29,6 +29,8 @@ resolve_format <- function(path, format = "auto") {
 
 unsupported_reason <- function(path) {
   ext <- tolower(tools::file_ext(path))
+  why <- media_unsupported[ext]
+  if (!is.na(why)) return(sprintf("formato no admitido: .%s (%s)", ext, why))
   sprintf("formato no admitido: .%s", ext)
 }
 
@@ -667,7 +669,7 @@ qda_import_table <- function(spec) {
 source_summaries <- function(con, guids) {
   if (!length(guids)) return(list())
   all <- qda_sources()
-  extra <- DBI::dbGetQuery(con, sprintf("SELECT guid, original_format FROM source WHERE guid IN (%s)", qmarks(length(guids))),
+  extra <- DBI::dbGetQuery(con, sprintf("SELECT guid, original_format, kind FROM source WHERE guid IN (%s)", qmarks(length(guids))),
                            params = as.list(guids))
   mem <- DBI::dbGetQuery(con, sprintf("SELECT m.target_guid, m.case_guid FROM case_member m JOIN \"case\" c ON c.guid = m.case_guid
                                        WHERE m.target_type = 'source' AND c.deleted_at IS NULL AND m.target_guid IN (%s)
@@ -675,7 +677,7 @@ source_summaries <- function(con, guids) {
   lapply(guids, function(g) {
     i <- match(g, all$guid)
     out <- list(guid = g, name = all$name[i], n_codepoints = all$n_codepoints[i], n_codings = all$n_codings[i],
-                modified_at = all$modified_at[i], kind = "text",
+                modified_at = all$modified_at[i], kind = extra$kind[match(g, extra$guid)],
                 original_format = extra$original_format[match(g, extra$guid)])
     cs <- mem$case_guid[mem$target_guid == g]
     if (length(cs)) out$case_guids <- as.list(cs)

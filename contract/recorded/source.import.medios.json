@@ -1,0 +1,52 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 47,
+    "method": "source.import",
+    "params": {
+      "paths": [
+        "medios/M01-sala-de-espera.png",
+        "medios/M02-entrevista.wav",
+        "medios/M02-entrevista.vtt"
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 47,
+    "result": {
+      "revision": 70,
+      "report": {
+        "imported": [
+          {
+            "guid": "00000000-0000-4000-8000-000000000087",
+            "name": "M01-sala-de-espera.png",
+            "n_codepoints": 0,
+            "n_codings": 0,
+            "modified_at": "2026-11-28T12:00:00Z",
+            "kind": "image",
+            "original_format": "png"
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000088",
+            "name": "M02-entrevista.wav",
+            "n_codepoints": 190,
+            "n_codings": 0,
+            "modified_at": "2026-11-28T12:00:00Z",
+            "kind": "audio",
+            "original_format": "wav"
+          }
+        ],
+        "skipped": [
+
+        ],
+        "warnings": [
+          {
+            "path": "medios/M02-entrevista.wav",
+            "message": "Se usó 'M02-entrevista.vtt' como transcripción, con 4 puntos de sincronización."
+          }
+        ]
+      }
+    }
+  }
+}

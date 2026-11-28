@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 26,
+    "id": 40,
     "method": "source.importPreview",
     "params": {
       "path": "fuentes/E01.txt"
@@ -9,9 +9,9 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 26,
+    "id": 40,
     "result": {
-      "revision": 49,
+      "revision": 67,
       "preview": {
         "path": "fuentes/E01.txt",
         "format": "txt",

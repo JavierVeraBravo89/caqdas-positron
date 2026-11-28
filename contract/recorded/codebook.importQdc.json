@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 30,
+    "id": 44,
     "method": "codebook.importQdc",
     "params": {
       "path": "libro.qdc"
@@ -9,9 +9,9 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 30,
+    "id": 44,
     "result": {
-      "revision": 51,
+      "revision": 69,
       "codes": [
         {
           "guid": "00000000-0000-4000-8000-000000000008",

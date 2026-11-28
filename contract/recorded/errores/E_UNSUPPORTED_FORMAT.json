@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 31,
+    "id": 45,
     "method": "source.importPreview",
     "params": {
       "path": "audio.xyz"
@@ -9,7 +9,7 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 31,
+    "id": 45,
     "error": {
       "code": -32010,
       "message": "E_UNSUPPORTED_FORMAT",

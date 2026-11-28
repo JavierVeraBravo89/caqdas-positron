@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 27,
+    "id": 41,
     "method": "table.preview",
     "params": {
       "path": "encuesta.csv"
@@ -9,9 +9,9 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 27,
+    "id": 41,
     "result": {
-      "revision": 49,
+      "revision": 67,
       "preview": {
         "path": "encuesta.csv",
         "sheets": [

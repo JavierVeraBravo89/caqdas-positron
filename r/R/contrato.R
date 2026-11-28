@@ -117,6 +117,18 @@ df_rows <- function(df) {
 
 as_chr <- function(x) if (is.null(x)) NULL else as.character(unlist(x))
 
+# Filas SegmentRow: las de texto como en 0.1; las de región o intervalo llevan
+# kind y su forma.
+segment_rows <- function(df) {
+  rows <- df_rows(df[, segment_columns, drop = FALSE])
+  for (i in which(df$kind != "text")) {
+    rows[[i]]$kind <- df$kind[i]
+    if (df$kind[i] == "region") rows[[i]]$region <- list(x = df$x[i], y = df$y[i], w = df$w[i], h = df$h[i])
+    if (df$kind[i] == "time") rows[[i]]$time <- list(start_ms = df$start_ms[i], end_ms = df$end_ms[i])
+  }
+  rows
+}
+
 rpc_handlers <- list(
   "project.create" = function(a) { qda_create(a$path, a$name, a$user); list(project = project_info()) },
   "project.open" = function(a) { qda_open(a$path, a$user); list(project = project_info()) },
@@ -138,8 +150,8 @@ rpc_handlers <- list(
   "coding.add" = function(a) qda_coding_add(a$source_guid, a$start, a$end, a$code_guid, a$guid),
   "coding.remove" = function(a) list(removed = qda_coding_remove(a$guid)),
   "selection.update" = function(a) list(selection = qda_selection_update(a$guid, a$start, a$end)),
-  "segments.query" = function(a) list(segments = df_rows(qda_segments(as_chr(a$code_guids), as_chr(a$source_guids),
-                                                                     as_chr(a$users), a$text))),
+  "segments.query" = function(a) list(segments = segment_rows(qda_segments(as_chr(a$code_guids), as_chr(a$source_guids),
+                                                                          as_chr(a$users), a$text))),
   "note.list" = function(a) list(notes = qda_notes(a$target_guid)),
   "note.save" = function(a) list(note = qda_note_save(a$text, a$title, a$targets, a$guid)),
   "note.delete" = function(a) list(removed = qda_note_delete(a$guid)),

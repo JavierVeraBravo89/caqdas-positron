@@ -6,7 +6,10 @@ test_that("criterio de \u00e9xito: tres l\u00edneas devuelven 26 filas con las c
   seg <- qda_segments()
   expect_equal(nrow(seg), 26L)
   schema <- qda_contract()$components$schemas$SegmentRow
-  expect_true(all(names(seg) %in% names(schema$properties)))
+  # Las columnas de región e intervalo (start_ms, end_ms, x, y, w, h) son la
+  # forma plana de region y time del contrato.
+  expect_true(all(setdiff(names(seg), caqdas:::segment_media_columns) %in% names(schema$properties)))
+  expect_true(all(seg$kind == "text"))
   expect_true(all(unlist(schema$required) %in% names(seg)))
   expect_type(seg$start, "integer")
   expect_true(all(seg$origin == "human"))

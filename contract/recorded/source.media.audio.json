@@ -1,0 +1,26 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 49,
+    "method": "source.media",
+    "params": {
+      "guid": "00000000-0000-4000-8000-000000000088"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 49,
+    "result": {
+      "revision": 70,
+      "media": {
+        "source_guid": "00000000-0000-4000-8000-000000000088",
+        "kind": "audio",
+        "mime": "audio/wav",
+        "path": "./referencia.qda-media/00000000-0000-4000-8000-000000000088.wav",
+        "sha256": "101c97475dabca8051a640e1e2b2d38341d75a7a64df2ebe093113d2e12ddb3d",
+        "bytes": 48044,
+        "duration_ms": 12000
+      }
+    }
+  }
+}
