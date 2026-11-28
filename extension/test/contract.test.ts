@@ -69,7 +69,7 @@ describe('servidor simulado', () => {
   before(async () => {
     const project = new MockProject();
     project.registerOpenable(ref, (p) => loadReference(p, ref));
-    srv = await startMockServer({ project });
+    srv = await startMockServer({ project, contract });
     c = new QdaClient({ baseUrl: srv.url, token: srv.token });
   });
   after(() => srv.close());
@@ -77,6 +77,15 @@ describe('servidor simulado', () => {
   test('rechaza una clave equivocada', async () => {
     const bad = new QdaClient({ baseUrl: srv.url, token: 'otra' });
     await assert.rejects(bad.call('source.list', {}), (e: QdaError) => e.code === 'E_TRANSPORT');
+  });
+
+  test('rpc.discover devuelve el contrato y las notificaciones responden 202', async () => {
+    const post = (body: object) => fetch(`${srv.url}/rpc`, { method: 'POST', headers: { Authorization: `Bearer ${srv.token}` }, body: JSON.stringify(body) });
+    const d = await (await post({ jsonrpc: '2.0', id: 1, method: 'rpc.discover' })).json() as any;
+    assert.equal(d.result.info.version, '0.1.0');
+    const n = await post({ jsonrpc: '2.0', method: 'source.list', params: {} });
+    assert.equal(n.status, 202);
+    assert.equal(await n.text(), '');
   });
 
   test('antes de abrir un proyecto responde E_NO_PROJECT', async () => {

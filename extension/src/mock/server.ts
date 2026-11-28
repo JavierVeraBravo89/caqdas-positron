@@ -18,7 +18,8 @@ export interface MockServer {
   close(): Promise<void>;
 }
 
-export async function startMockServer(opts: { project?: MockProject; port?: number; token?: string; latencyMs?: number } = {}): Promise<MockServer> {
+export async function startMockServer(opts: { project?: MockProject; port?: number; token?: string; latencyMs?: number; contract?: object } = {}): Promise<MockServer> {
+  const contractDoc = opts.contract;
   const project = opts.project ?? new MockProject();
   const token = opts.token ?? randomBytes(24).toString('hex');
   const state = { latencyMs: opts.latencyMs ?? 0 };
@@ -39,7 +40,12 @@ export async function startMockServer(opts: { project?: MockProject; port?: numb
         return reply(200, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
       }
       const id = msg?.id ?? null;
+      // Notificación (sin id): 202 sin cuerpo, como el núcleo R.
+      const isNotification = msg && typeof msg === 'object' && !Array.isArray(msg) && !('id' in msg);
       const respond = () => {
+        if (msg?.method === 'rpc.discover' && contractDoc) {
+          return reply(200, { jsonrpc: '2.0', id, result: contractDoc });
+        }
         if (msg?.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
           return reply(200, { jsonrpc: '2.0', id, error: { code: -32600, message: 'Invalid Request' } });
         }
@@ -48,11 +54,13 @@ export async function startMockServer(opts: { project?: MockProject; port?: numb
         }
         try {
           const result = project.handle(msg.method as MethodName, msg.params);
+          if (isNotification) { res.writeHead(202); res.end(); return; }
           reply(200, { jsonrpc: '2.0', id, result });
         } catch (e) {
           const f = e instanceof RpcFailure ? e : new RpcFailure('E_INTERNAL', (e as Error).message);
           const data: any = { code: f.code, message: f.message };
           if (f.details) data.details = f.details;
+          if (isNotification) { res.writeHead(202); res.end(); return; }
           reply(200, { jsonrpc: '2.0', id, error: { code: ERROR_CODES[f.code], message: f.code, data } });
         }
       };
