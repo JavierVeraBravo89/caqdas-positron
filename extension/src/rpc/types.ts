@@ -61,12 +61,21 @@ export interface Coding {
   created_at: Timestamp;
 }
 
+/** Rectángulo en píxeles de la imagen original, origen arriba a la izquierda. */
+export interface Region { x: number; y: number; w: number; h: number }
+/** Intervalo del medio en milisegundos, final exclusivo. */
+export interface TimeSpan { start_ms: number; end_ms: number }
+
 export interface Selection extends Audit {
   guid: Guid;
   source_guid: Guid;
   start: Position;
   end: Position;
   codings?: Coding[];
+  /** Desde la etapa B. Si no es text, start y end valen 0. */
+  kind?: 'text' | 'region' | 'time';
+  region?: Region;
+  time?: TimeSpan;
 }
 
 export interface Source extends Required<Audit> {
@@ -109,8 +118,27 @@ export interface SegmentRow {
   origin: 'human' | 'ai';
   created_at: Timestamp;
   kind?: 'text' | 'region' | 'time';
+  region?: Region;
+  time?: TimeSpan;
   case_guids?: Guid[];
 }
+
+export type MediaKind = 'text' | 'image' | 'audio' | 'video';
+
+export interface MediaInfo {
+  source_guid: Guid;
+  kind: MediaKind;
+  mime: string;
+  /** Ruta absoluta en el disco local, dentro de <proyecto>.qda-media/. */
+  path: string;
+  sha256: string;
+  bytes: number;
+  width?: number;
+  height?: number;
+  duration_ms?: number;
+}
+
+export interface SyncPoint { position: Position; ms: number }
 
 export type NoteTargetType = 'project' | 'source' | 'selection' | 'code' | 'coding' | 'case' | 'graph';
 export interface NoteTarget { type: NoteTargetType; guid: Guid }
@@ -344,6 +372,14 @@ export interface Methods {
     params: { method: AnalysisMethod; params: Record<string, unknown>; path: string; format: 'csv' | 'xlsx' };
     result: R<{ path: string }>;
   };
+  // etapa B: multimedia
+  'source.media': { params: { guid: Guid }; result: R<{ media: MediaInfo }> };
+  'coding.addRegion': {
+    params: { source_guid: Guid; code_guid: Guid; region?: Region; time?: TimeSpan; guid?: Guid };
+    result: R<{ selection: Selection; coding: Coding }>;
+  };
+  'sync.list': { params: { source_guid: Guid }; result: R<{ points: SyncPoint[] }> };
+  'sync.save': { params: { source_guid: Guid; points: SyncPoint[] }; result: R<{ n: number }> };
 }
 
 export type MethodName = keyof Methods;
@@ -366,8 +402,14 @@ export const STAGE_A_METHODS: readonly MethodName[] = [
   'analysis.frequencies', 'analysis.cooccurrence', 'analysis.matrix', 'analysis.network', 'analysis.words', 'analysis.export',
 ];
 
-/** Todos los métodos que conoce la extensión (0.1 y etapa A). */
-export const ALL_METHODS: readonly MethodName[] = [...METHOD_NAMES, ...STAGE_A_METHODS];
+/** Métodos de la etapa B que usan los mapas (hilo de mapas). */
+export const STAGE_B_MAP_METHODS: readonly MethodName[] = [];
+
+/** Métodos de la etapa B que usan los visores de imagen, audio y video. */
+export const STAGE_B_MEDIA_METHODS: readonly MethodName[] = ['source.media', 'coding.addRegion', 'sync.list', 'sync.save'];
+
+/** Todos los métodos que conoce la extensión (0.1, etapa A y lo que usa de la B). */
+export const ALL_METHODS: readonly MethodName[] = [...METHOD_NAMES, ...STAGE_A_METHODS, ...STAGE_B_MAP_METHODS, ...STAGE_B_MEDIA_METHODS];
 
 /** Métodos con x-writes: true en el contrato. */
 export const WRITE_METHODS: ReadonlySet<MethodName> = new Set<MethodName>([
@@ -378,6 +420,7 @@ export const WRITE_METHODS: ReadonlySet<MethodName> = new Set<MethodName>([
   'table.import', 'codebook.importQdc',
   'case.save', 'case.delete', 'case.assign',
   'variable.save', 'variable.delete', 'variable.setValues',
+  'coding.addRegion', 'sync.save',
 ]);
 
 export const ERROR_CODES = {

@@ -25,6 +25,10 @@ export interface PageOptions {
   vendor?: ('cytoscape' | 'vega')[];
   /** Datos iniciales para la página (window.QDA_ARGS). */
   args?: unknown;
+  /** Hojas de estilo extra de media/. */
+  styles?: string[];
+  /** Carpetas del disco que la página puede mostrar (medios del proyecto). */
+  resourceRoots?: string[];
 }
 
 export class WebviewHub implements vscode.Disposable {
@@ -36,7 +40,8 @@ export class WebviewHub implements vscode.Disposable {
 
   /** Conecta una página: mensajes de ida y vuelta, y avisos de cambios. */
   attach(webview: vscode.Webview, page: PageOptions): vscode.Disposable {
-    webview.options = { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(this.extUri, 'media')] };
+    const roots = [vscode.Uri.joinPath(this.extUri, 'media'), ...(page.resourceRoots ?? []).map((r) => vscode.Uri.file(r))];
+    webview.options = { enableScripts: true, localResourceRoots: roots };
     webview.html = this.html(webview, page);
     this.views.add(webview);
     const sub = webview.onDidReceiveMessage(async (m: any) => {
@@ -98,6 +103,7 @@ export class WebviewHub implements vscode.Disposable {
     const csp = [
       "default-src 'none'",
       `img-src ${webview.cspSource} data: blob:`,
+      `media-src ${webview.cspSource} blob:`,
       `style-src ${webview.cspSource} 'unsafe-inline'`,
       `font-src ${webview.cspSource}`,
       `script-src 'nonce-${nonce}'${evalSrc}`,
@@ -111,6 +117,7 @@ export class WebviewHub implements vscode.Disposable {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${page.title.replace(/</g, '&lt;')}</title>
 <link rel="stylesheet" href="${uri('comun.css')}">
+${(page.styles ?? []).map((s) => `<link rel="stylesheet" href="${uri(s)}">`).join('\n')}
 </head>
 <body>
 <div id="app"></div>

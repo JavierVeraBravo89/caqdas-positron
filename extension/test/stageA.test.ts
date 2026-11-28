@@ -260,7 +260,7 @@ describe('etapa A en el simulador', () => {
 
   test('un método de la etapa B, o uno que el núcleo no tiene, da E_NOT_IMPLEMENTED', async () => {
     await call('project.open', { path: ref, user: 'Prueba' });
-    const post = await fetch(`${srv.url}/rpc`, { method: 'POST', headers: { Authorization: `Bearer ${srv.token}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'graph.list', params: {} }) });
+    const post = await fetch(`${srv.url}/rpc`, { method: 'POST', headers: { Authorization: `Bearer ${srv.token}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'query.run', params: {} }) });
     assert.equal(((await post.json()) as any).error.code, -32601);
     srv.project.disabled.add('analysis.words');
     const e = await expectError(NOT_IMPLEMENTED, () => c.call('analysis.words', {}));

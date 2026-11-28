@@ -46,10 +46,16 @@ export class SourcesTree implements vscode.TreeDataProvider<SourceSummary>, vsco
     const cases = (s.case_guids ?? []).map((g) => this.caseNames.get(g)).filter(Boolean);
     it.description = `${s.n_codings} cod.${cases.length ? ` · ${cases.join(', ')}` : ''}`;
     it.tooltip = `${s.n_codepoints.toLocaleString('es')} caracteres${s.original_format ? ` · importada de ${s.original_format.toUpperCase()}` : ''}\nModificada ${s.modified_at}${cases.length ? `\nCaso: ${cases.join(', ')}` : ''}`;
-    it.iconPath = new vscode.ThemeIcon(s.original_format && /^(srt|vtt)$/.test(s.original_format) ? 'comment-discussion' : 'file-text');
+    const icon = s.kind === 'image' ? 'file-media' : s.kind === 'audio' ? 'unmute' : s.kind === 'video' ? 'device-camera-video'
+      : s.original_format && /^(srt|vtt)$/.test(s.original_format) ? 'comment-discussion' : 'file-text';
+    it.iconPath = new vscode.ThemeIcon(icon);
+    if (s.kind && s.kind !== 'text') {
+      const what = { image: 'Imagen', audio: 'Audio', video: 'Video' }[s.kind];
+      it.tooltip = `${what} · ${(s.original_format ?? '').toUpperCase()}${s.n_codepoints ? ` · transcripción de ${s.n_codepoints.toLocaleString('es')} caracteres` : ''}\nModificada ${s.modified_at}${cases.length ? `\nCaso: ${cases.join(', ')}` : ''}`;
+    }
     it.id = s.guid;
     it.contextValue = 'source';
-    it.command = { command: 'qda.openSource', title: 'Abrir fuente', arguments: [s.guid, s.name] };
+    it.command = { command: 'qda.openSource', title: 'Abrir fuente', arguments: [s.guid, s.name, s.kind] };
     return it;
   }
 

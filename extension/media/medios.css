@@ -1,0 +1,41 @@
+/* Visor de imagen, audio y video (medios.js). */
+.barra-codigo { position: sticky; top: 0; z-index: 5; background: var(--vscode-editor-background); padding: 6px 0; border-bottom: 1px solid var(--sep); }
+.barra-codigo .punto { width: 14px; height: 14px; }
+.medios-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .medios-cuerpo { grid-template-columns: 1fr; } }
+.lado { position: sticky; top: 48px; }
+.lado .cita { font-style: italic; white-space: pre-wrap; }
+.escenario { min-width: 0; }
+
+/* Imagen y regiones */
+.marco-imagen { position: relative; display: inline-block; max-width: 100%; line-height: 0; user-select: none; }
+.medio-imagen { max-width: 100%; max-height: 75vh; display: block; }
+.capa-regiones { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+.region { position: absolute; border: 2px solid; border-radius: 2px; cursor: pointer; }
+.region.nueva { border-style: dashed; cursor: crosshair; pointer-events: none; }
+.region.elegida { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.etiqueta-region { position: absolute; left: -2px; top: -1.6em; line-height: 1.4; font-size: .8em; color: #fff; padding: 0 5px; border-radius: 3px 3px 0 0; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 2px rgba(0,0,0,.6); }
+
+/* Audio y video */
+.medio-video { width: 100%; max-height: 60vh; background: #000; border-radius: var(--radio); }
+.medio-audio { width: 100%; }
+.linea-tiempo { margin: 8px 0 4px; }
+.pista { border: 1px solid var(--sep); border-radius: var(--radio); padding: 4px 6px 6px; }
+.regla { position: relative; height: 16px; margin-left: 120px; font-size: .75em; color: var(--vscode-descriptionForeground); }
+.regla .marca { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.fila-pista { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.nombre-pista { width: 114px; flex: none; font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carril { position: relative; flex: 1; height: 16px; background: var(--vscode-input-background); border-radius: 3px; }
+.carril-seleccion { height: 22px; cursor: text; touch-action: none; }
+.intervalo { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; cursor: pointer; opacity: .85; min-width: 3px; }
+.intervalo:hover, .intervalo.elegida { opacity: 1; outline: 2px solid var(--vscode-focusBorder); }
+.intervalo.nueva { background: var(--vscode-list-dropBackground, rgba(90,140,255,.25)); border: 2px dashed; opacity: 1; pointer-events: none; }
+.cabezal { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--vscode-editorCursor-foreground, #e33); pointer-events: none; }
+
+/* Transcripción */
+.transcripcion { white-space: pre-wrap; line-height: 1.7; border: 1px solid var(--sep); border-radius: var(--radio); padding: 10px 12px; max-height: 55vh; overflow: auto; cursor: pointer; user-select: text; }
+.transcripcion .trozo { border-radius: 2px; }
+.transcripcion .inicio-trozo::before { content: attr(data-t); font-size: .72em; color: var(--vscode-descriptionForeground); border: 1px solid var(--sep); border-radius: 8px; padding: 0 5px; margin-right: 5px; font-variant-numeric: tabular-nums; user-select: none; }
+.transcripcion .sonando { box-shadow: inset 0 -1.1em 0 var(--vscode-editor-findMatchHighlightBackground, rgba(255,200,0,.25)); }
+.transcripcion.modo-sincronizar { cursor: copy; outline: 2px dashed var(--vscode-editorWarning-foreground, #c90); }
+.transcripcion .destello { outline: 2px solid var(--vscode-focusBorder); }

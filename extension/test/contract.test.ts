@@ -55,8 +55,8 @@ async function expectError(code: keyof typeof ERROR_CODES, fn: () => Promise<unk
 }
 
 describe('contrato', () => {
-  test('la lista de métodos y de escrituras coincide con el archivo (0.1 y etapa A)', () => {
-    const mine = contract.methods.filter((m: any) => m['x-stage'] === '0.1' || m['x-stage'] === 'A');
+  test('la lista de métodos y de escrituras coincide con el archivo (0.1, etapa A y lo que la extensión ya usa de la B)', () => {
+    const mine = contract.methods.filter((m: any) => m['x-stage'] === '0.1' || m['x-stage'] === 'A' || (m['x-stage'] === 'B' && ALL_METHODS.includes(m.name)));
     assert.deepEqual(mine.filter((m: any) => m['x-stage'] === '0.1').map((m: any) => m.name).sort(), [...METHOD_NAMES].sort());
     assert.deepEqual(mine.map((m: any) => m.name).sort(), [...ALL_METHODS].sort());
     const writes = mine.filter((m: any) => m['x-writes']).map((m: any) => m.name).sort();

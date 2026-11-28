@@ -236,7 +236,7 @@
   }
 
   /** Abre un pasaje en el visor de fuentes. */
-  const openPassage = (row) => host('openPassage', { source_guid: row.source_guid, name: row.source_name, start: row.start, end: row.end });
+  const openPassage = (row) => host('openPassage', { source_guid: row.source_guid, name: row.source_name, start: row.start, end: row.end, kind: row.kind, region: row.region, time: row.time });
 
   window.QDA = {
     rpc, host, h, $, clear, add, put, select, button, errorBox, toast, guard, modal, rLit, rFn, showR, rButton,
