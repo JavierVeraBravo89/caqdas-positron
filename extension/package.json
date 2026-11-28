@@ -1,0 +1,556 @@
+{
+  "name": "caqdas-positron",
+  "displayName": "CAQDAS abierto",
+  "description": "Análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
+  "version": "0.0.3",
+  "publisher": "caqdas-abierto",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/javierverabravo89/caqdas-positron",
+    "directory": "extension"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Data Science",
+    "Other"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "qda.createExample",
+        "title": "Crear proyecto de ejemplo",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.openProject",
+        "title": "Abrir proyecto (.qda)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.mock.start",
+        "title": "Abrir proyecto de referencia (servidor simulado, sin R)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.connect",
+        "title": "Conectar a un servidor del núcleo ya iniciado",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.disconnect",
+        "title": "Cerrar proyecto",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.refresh",
+        "title": "Refrescar",
+        "category": "QDA",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "qda.codeSelection",
+        "title": "Codificar selección…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.applyLastCode",
+        "title": "Aplicar el último código a la selección",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.removeCoding",
+        "title": "Quitar codificación bajo el cursor",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.syncSession",
+        "title": "Actualizar objeto segmentos en la consola de R",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.openSource",
+        "title": "Abrir fuente",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.newProject",
+        "title": "Nuevo proyecto (.qda)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.import",
+        "title": "Importar archivos…",
+        "category": "QDA",
+        "icon": "$(add)"
+      },
+      {
+        "command": "qda.importQdc",
+        "title": "Importar libro de códigos REFI-QDA (.qdc)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.exportQdc",
+        "title": "Exportar libro de códigos REFI-QDA (.qdc)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.panel.cases",
+        "title": "Casos y variables",
+        "category": "QDA",
+        "icon": "$(person)"
+      },
+      {
+        "command": "qda.panel.memos",
+        "title": "Memos",
+        "category": "QDA",
+        "icon": "$(note)"
+      },
+      {
+        "command": "qda.panel.retrieve",
+        "title": "Recuperar segmentos",
+        "category": "QDA",
+        "icon": "$(list-filter)"
+      },
+      {
+        "command": "qda.panel.search",
+        "title": "Buscar texto",
+        "category": "QDA",
+        "icon": "$(search)"
+      },
+      {
+        "command": "qda.panel.analysis",
+        "title": "Análisis (frecuencias, coocurrencias, matriz, red, palabras)",
+        "category": "QDA",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "qda.code.add",
+        "title": "Código nuevo",
+        "category": "QDA",
+        "icon": "$(add)"
+      },
+      {
+        "command": "qda.code.addChild",
+        "title": "Subcódigo nuevo…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.rename",
+        "title": "Renombrar…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.color",
+        "title": "Cambiar color…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.describe",
+        "title": "Escribir definición…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.toggleCodable",
+        "title": "Usar solo como agrupador (o volver a codificable)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.move",
+        "title": "Mover dentro de…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.merge",
+        "title": "Fusionar con…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.delete",
+        "title": "Borrar código…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.segments",
+        "title": "Ver segmentos",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.code.memo",
+        "title": "Escribir memo…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.source.assignCase",
+        "title": "Asignar a un caso…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.source.removeCase",
+        "title": "Quitar de un caso…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.source.memo",
+        "title": "Escribir memo…",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.memo.new",
+        "title": "Memo nuevo",
+        "category": "QDA",
+        "icon": "$(add)"
+      },
+      {
+        "command": "qda.memo.open",
+        "title": "Abrir memo",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.memo.delete",
+        "title": "Borrar memo",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.memoHere",
+        "title": "Escribir memo sobre esta fuente o tramo…",
+        "category": "QDA"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "qda",
+          "title": "CAQDAS",
+          "icon": "media/icono.svg"
+        }
+      ]
+    },
+    "views": {
+      "qda": [
+        {
+          "type": "webview",
+          "id": "qda.home",
+          "name": "Inicio"
+        },
+        {
+          "id": "qda.sources",
+          "name": "Fuentes"
+        },
+        {
+          "id": "qda.codes",
+          "name": "Libro de códigos"
+        },
+        {
+          "id": "qda.memos",
+          "name": "Memos",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "qda.sources",
+        "contents": "Sin proyecto abierto. Usa el panel «Inicio».",
+        "when": "!qda.connected"
+      },
+      {
+        "view": "qda.sources",
+        "contents": "Aún no hay fuentes.\n[Importar archivos](command:qda.import)\nTambién puedes arrastrar archivos aquí.",
+        "when": "qda.connected"
+      },
+      {
+        "view": "qda.codes",
+        "contents": "Aún no hay códigos.\n[Crear un código](command:qda.code.add)\n[Importar libro de códigos .qdc](command:qda.importQdc)",
+        "when": "qda.connected"
+      },
+      {
+        "view": "qda.memos",
+        "contents": "Aún no hay memos.\n[Escribir un memo](command:qda.memo.new)",
+        "when": "qda.connected"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "qda.import",
+          "when": "view == qda.sources && qda.connected",
+          "group": "navigation@1"
+        },
+        {
+          "command": "qda.refresh",
+          "when": "view == qda.sources || view == qda.codes || view == qda.memos",
+          "group": "navigation@9"
+        },
+        {
+          "command": "qda.code.add",
+          "when": "view == qda.codes && qda.connected",
+          "group": "navigation@1"
+        },
+        {
+          "command": "qda.panel.retrieve",
+          "when": "view == qda.codes && qda.connected",
+          "group": "navigation@2"
+        },
+        {
+          "command": "qda.panel.analysis",
+          "when": "view == qda.codes && qda.connected",
+          "group": "navigation@3"
+        },
+        {
+          "command": "qda.importQdc",
+          "when": "view == qda.codes && qda.connected",
+          "group": "qdc@1"
+        },
+        {
+          "command": "qda.exportQdc",
+          "when": "view == qda.codes && qda.connected",
+          "group": "qdc@2"
+        },
+        {
+          "command": "qda.panel.cases",
+          "when": "view == qda.sources && qda.connected",
+          "group": "navigation@2"
+        },
+        {
+          "command": "qda.panel.search",
+          "when": "view == qda.sources && qda.connected",
+          "group": "navigation@3"
+        },
+        {
+          "command": "qda.memo.new",
+          "when": "view == qda.memos && qda.connected",
+          "group": "navigation@1"
+        },
+        {
+          "command": "qda.disconnect",
+          "when": "view == qda.sources && qda.connected"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "qda.codeSelection",
+          "when": "resourceScheme == qda && editorHasSelection",
+          "group": "qda@1"
+        },
+        {
+          "command": "qda.applyLastCode",
+          "when": "resourceScheme == qda && editorHasSelection",
+          "group": "qda@2"
+        },
+        {
+          "command": "qda.removeCoding",
+          "when": "resourceScheme == qda",
+          "group": "qda@3"
+        },
+        {
+          "command": "qda.memoHere",
+          "when": "resourceScheme == qda",
+          "group": "qda@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "qda.openSource",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.addChild",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.rename",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.color",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.describe",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.toggleCodable",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.move",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.merge",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.delete",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.segments",
+          "when": "false"
+        },
+        {
+          "command": "qda.code.memo",
+          "when": "false"
+        },
+        {
+          "command": "qda.source.assignCase",
+          "when": "false"
+        },
+        {
+          "command": "qda.source.removeCase",
+          "when": "false"
+        },
+        {
+          "command": "qda.source.memo",
+          "when": "false"
+        },
+        {
+          "command": "qda.memo.open",
+          "when": "false"
+        },
+        {
+          "command": "qda.memo.delete",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "qda.code.segments",
+          "when": "view == qda.codes",
+          "group": "1_ver@1"
+        },
+        {
+          "command": "qda.code.memo",
+          "when": "view == qda.codes",
+          "group": "1_ver@2"
+        },
+        {
+          "command": "qda.code.addChild",
+          "when": "view == qda.codes",
+          "group": "2_editar@1"
+        },
+        {
+          "command": "qda.code.rename",
+          "when": "view == qda.codes",
+          "group": "2_editar@2"
+        },
+        {
+          "command": "qda.code.color",
+          "when": "view == qda.codes",
+          "group": "2_editar@3"
+        },
+        {
+          "command": "qda.code.describe",
+          "when": "view == qda.codes",
+          "group": "2_editar@4"
+        },
+        {
+          "command": "qda.code.toggleCodable",
+          "when": "view == qda.codes",
+          "group": "2_editar@5"
+        },
+        {
+          "command": "qda.code.move",
+          "when": "view == qda.codes",
+          "group": "3_ordenar@1"
+        },
+        {
+          "command": "qda.code.merge",
+          "when": "view == qda.codes",
+          "group": "3_ordenar@2"
+        },
+        {
+          "command": "qda.code.delete",
+          "when": "view == qda.codes",
+          "group": "4_borrar@1"
+        },
+        {
+          "command": "qda.source.assignCase",
+          "when": "view == qda.sources",
+          "group": "1_caso@1"
+        },
+        {
+          "command": "qda.source.removeCase",
+          "when": "view == qda.sources",
+          "group": "1_caso@2"
+        },
+        {
+          "command": "qda.source.memo",
+          "when": "view == qda.sources",
+          "group": "2_memo@1"
+        },
+        {
+          "command": "qda.memo.delete",
+          "when": "view == qda.memos",
+          "group": "1@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CAQDAS abierto",
+      "properties": {
+        "qda.user": {
+          "type": "string",
+          "default": "",
+          "description": "Nombre con que se registran tus codificaciones. Vacío usa el usuario del sistema."
+        },
+        "qda.sessionSync.mode": {
+          "type": "string",
+          "enum": [
+            "executeCode-silent",
+            "evaluateCode",
+            "manual"
+          ],
+          "default": "executeCode-silent",
+          "description": "Cómo se refresca el objeto segmentos en la consola de R tras cada escritura. 'manual' muestra un botón en la barra de estado."
+        },
+        "qda.rscriptPath": {
+          "type": "string",
+          "default": "",
+          "description": "Ruta de Rscript (Rscript.exe en Windows). Vacío la busca junto al R de Positron, en el PATH y en Program Files."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "qda.codeSelection",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "resourceScheme == qda && editorHasSelection"
+      },
+      {
+        "command": "qda.applyLastCode",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l",
+        "when": "resourceScheme == qda && editorHasSelection"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p . && node scripts/copiar-vendor.js",
+    "watch": "tsc -p . --watch",
+    "test": "npm run build && node --test \"out/test/**/*.test.js\"",
+    "mock": "node out/src/mock/cli.js",
+    "package": "npm run build && node scripts/copiar-referencia.js && vsce package --no-dependencies",
+    "vendor": "node scripts/copiar-vendor.js"
+  },
+  "devDependencies": {
+    "@posit-dev/positron": "0.2.15",
+    "@types/node": "^20.14.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "ajv": "^8.17.1",
+    "cytoscape": "3.34.4",
+    "typescript": "^5.6.0",
+    "vega": "6.2.0",
+    "vega-embed": "7.3.0",
+    "vega-lite": "6.4.2"
+  }
+}
