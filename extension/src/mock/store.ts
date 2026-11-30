@@ -11,6 +11,7 @@ import * as path from 'node:path';
 import { PositionMap, sliceCodepoints } from '../positions';
 import { Converted, convertFile } from './formats';
 import { stageA } from './stageA';
+import { graphExists, stageBMaps } from './stageB-mapas';
 import { importMedia, MediaRow, mediaSelectionText, stageBMedia } from './stageB-medios';
 import {
   CaseTarget, Cell, Changes, Code, CodeFields, Coding, ErrorCode, Guid, MethodName, Methods, Note, NoteTarget,
@@ -109,6 +110,7 @@ export class MockProject {
 
   methods: { [M in MethodName]: (p: any) => Methods[M]['result'] } = {
     ...stageA(this),
+    ...stageBMaps(this),
     ...stageBMedia(this),
     'project.create': (p) => {
       str(p, 'path'); str(p, 'name'); str(p, 'user');
@@ -515,6 +517,7 @@ export class MockProject {
       code: () => !!this.codes.get(t.guid) && !this.codes.get(t.guid)!.deleted,
       coding: () => !!this.codings.get(t.guid) && !this.codings.get(t.guid)!.deleted,
       case: () => !!this.cases.get(t.guid) && !this.cases.get(t.guid)!.deleted,
+      graph: () => graphExists(this, t.guid),
     };
     if (!exists[t.type]) fail('E_VALIDATION', `Tipo de vínculo inválido: ${t.type}`);
     if (!exists[t.type]()) fail('E_NOT_FOUND', `No existe ${t.type} ${t.guid}.`);

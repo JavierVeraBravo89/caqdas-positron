@@ -26,9 +26,10 @@ const PAGES = {
   analisis: { script: 'analisis.js', title: 'Análisis', vendor: true },
   importar: { script: 'importar.js', title: 'Importar documentos' },
   planilla: { script: 'planilla.js', title: 'Planilla' },
+  mapas: { script: 'mapas.js', title: 'Mapas conceptuales', vendor: true },
   medios: { script: 'medios.js', title: 'Imagen, audio o video', styles: ['medios.css'] },
 };
-const KIND_TO_PAGE = { cases: 'casos', memo: 'memos', retrieve: 'recuperar', analysis: 'analisis', import: 'importar', table: 'planilla', media: 'medios' };
+const KIND_TO_PAGE = { cases: 'casos', memo: 'memos', retrieve: 'recuperar', analysis: 'analisis', import: 'importar', table: 'planilla', media: 'medios', maps: 'mapas' };
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', webm: 'video/webm', mp4: 'video/mp4' };
 
 async function main() {

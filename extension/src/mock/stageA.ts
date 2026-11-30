@@ -24,6 +24,7 @@ import { childrenNamed, coerce, convertFile, escapeXml, FormatError, inferType, 
 import { STOPWORDS } from './stopwords';
 import type { CaseRow, CodeRow, CodingRow, MockProject, SelectionRow, SourceRow } from './store';
 import { arr, fail, guid, GUID_RE, now, RpcFailure, str } from './store';
+import { relationNetworkEdges } from './stageB-mapas';
 import { writeXlsx } from './xlsx';
 
 type A = Pick<Methods,
@@ -584,6 +585,7 @@ export function stageA(P: MockProject): { [M in keyof A]: (p: any) => A[M]['resu
           if (cell.n >= minW) edges.push({ source: cell.code_a, target: cell.code_b, kind: 'cooccurrence', weight: cell.n, label: null, directed: false });
         }
       }
+      if (include.includes('relation')) edges.push(...relationNetworkEdges(P, ids));
       return {
         revision: rev(), nodes, edges,
         r_call: rCall('qda_network', { filter: p.filter, include: p.include, min_weight: p.min_weight, mode: p.mode }, { include: ['hierarchy', 'cooccurrence'], min_weight: 1, mode: 'overlap' }),

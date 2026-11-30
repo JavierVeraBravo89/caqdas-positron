@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 47,
+    "id": 55,
     "method": "source.import",
     "params": {
       "paths": [
@@ -13,13 +13,13 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 47,
+    "id": 55,
     "result": {
-      "revision": 70,
+      "revision": 76,
       "report": {
         "imported": [
           {
-            "guid": "00000000-0000-4000-8000-000000000087",
+            "guid": "00000000-0000-4000-8000-000000000098",
             "name": "M01-sala-de-espera.png",
             "n_codepoints": 0,
             "n_codings": 0,
@@ -28,7 +28,7 @@
             "original_format": "png"
           },
           {
-            "guid": "00000000-0000-4000-8000-000000000088",
+            "guid": "00000000-0000-4000-8000-000000000099",
             "name": "M02-entrevista.wav",
             "n_codepoints": 190,
             "n_codings": 0,

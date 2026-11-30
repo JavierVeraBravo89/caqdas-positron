@@ -144,6 +144,7 @@ qda_record_responses <- function(dir) {
   call("source.importPreview", list(path = "audio.xyz"), file = "errores/E_UNSUPPORTED_FORMAT")
   file.create("vacio.txt")
   call("source.importPreview", list(path = "vacio.txt"), file = "errores/E_EMPTY_IMPORT")
+  record_maps(call, src, codes)
   record_media(call, codes)
   invisible(written)
 }
@@ -183,6 +184,41 @@ record_analysis <- function(call, src, codes) {
   tmp <- quiet("variable.save", list(name = "Variable de prueba", type = "Boolean"))$variable$guid
   call("variable.delete", list(guid = tmp))
   invisible()
+}
+
+# Mapas conceptuales y relaciones entre códigos (contrato 0.2, etapa B).
+record_maps <- function(call, src, codes) {
+  rel <- call("relation.save", list(from_code = codes[["Olvido"]], to_code = codes[["Rutinas y recordatorios"]],
+                                    type = "se contrarresta con", directed = TRUE,
+                                    description = "Las rutinas aparecen como respuesta al olvido."))$relation
+  call("relation.list", list(code_guid = codes[["Olvido"]]))
+  v <- replicate(4, new_guid())
+  vertices <- list(
+    list(guid = v[1], target_type = "code", target_guid = codes[["Olvido"]], label = "Olvido",
+         x = 120, y = 80, color = "#d62728", shape = "rectangle"),
+    list(guid = v[2], target_type = "code", target_guid = codes[["Rutinas y recordatorios"]],
+         label = "Rutinas y recordatorios", x = 420, y = 80, color = NULL, shape = "rectangle"),
+    list(guid = v[3], target_type = "source", target_guid = src[["E01.txt"]], label = "E01.txt",
+         x = 120, y = 260, color = NULL, shape = "ellipse"),
+    list(guid = v[4], target_type = "free", target_guid = NULL, label = "Idea: el apoyo familiar sostiene la rutina",
+         x = 420, y = 260, color = "#ffdd57", shape = "note"))
+  edges <- list(
+    list(guid = new_guid(), from = v[1], to = v[2], label = rel$type, directed = TRUE, relation_guid = rel$guid),
+    list(guid = new_guid(), from = v[3], to = v[1], label = "ejemplo", directed = TRUE, relation_guid = NULL),
+    list(guid = new_guid(), from = v[4], to = v[2], label = NULL, directed = FALSE, relation_guid = NULL))
+  g <- call("graph.save", list(name = "Olvido y rutinas", description = "Mapa de ejemplo",
+                               vertices = vertices, edges = edges))$graph
+  call("graph.list")
+  call("graph.get", list(guid = g$guid))
+  call("analysis.network", list(filter = list(code_guids = list(codes[["Olvido"]], codes[["Rutinas y recordatorios"]])),
+                                include = list("relation")), file = "analysis.network-relation")
+  tmp <- qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = "relation.save",
+                           params = list(from_code = codes[["Emociones"]], to_code = codes[["Olvido"]],
+                                         type = "se asocia con", directed = FALSE)))$result$relation$guid
+  call("relation.delete", list(guid = tmp))
+  tmp <- qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = "graph.save",
+                           params = list(name = "Borrador", vertices = list(), edges = list())))$result$graph$guid
+  call("graph.delete", list(guid = tmp))
 }
 
 # Multimedia (etapa B). Va al final para no mover las grabaciones anteriores.

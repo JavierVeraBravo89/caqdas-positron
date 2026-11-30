@@ -34,6 +34,7 @@
       big('Coocurrencias', 'Qué códigos aparecen juntos', () => host('openPanel', { kind: 'analysis', args: { tab: 'coocurrencias' } })),
       big('Matriz de códigos', 'Códigos por fuente, caso, variable o codificador', () => host('openPanel', { kind: 'analysis', args: { tab: 'matriz' } })),
       big('Red de códigos', 'Mapa de la jerarquía y las coocurrencias', () => host('openPanel', { kind: 'analysis', args: { tab: 'red' } })),
+      big('Mapas conceptuales', 'Dibuja cómo se relacionan códigos, fuentes, casos y memos', () => host('openPanel', { kind: 'maps' })),
       big('Palabras', 'Palabras más frecuentes y nube de palabras', () => host('openPanel', { kind: 'analysis', args: { tab: 'palabras' } })),
       h('h2', 'Proyecto'),
       h('div.fila',

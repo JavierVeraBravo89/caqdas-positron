@@ -1,6 +1,6 @@
 # Memos (N8).
 
-note_target_types <- c("project", "source", "selection", "code", "coding", "case")
+note_target_types <- c("project", "source", "selection", "code", "coding", "case", "graph")
 
 check_target <- function(con, type, guid) {
   if (!isTRUE(type %in% note_target_types))

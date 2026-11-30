@@ -277,6 +277,23 @@ export interface NetworkEdge {
 }
 export interface WordRow { word: string; n: number; n_sources: number }
 
+// etapa B: mapas conceptuales y relaciones entre códigos (M1, M2)
+export type GraphVertexType = 'code' | 'source' | 'note' | 'case' | 'selection' | 'free';
+export type GraphShape = 'rectangle' | 'ellipse' | 'note';
+export interface GraphVertex {
+  guid: Guid; target_type: GraphVertexType; target_guid: Guid | null; label: string;
+  x: number; y: number; color: Color | null; shape: GraphShape;
+}
+export interface GraphEdge { guid: Guid; from: Guid; to: Guid; label: string | null; directed: boolean; relation_guid: Guid | null }
+export interface GraphSummary { guid: Guid; name: string; n_vertices: number; modified_at: string }
+export interface Graph {
+  guid: Guid; name: string; description: string | null; vertices: GraphVertex[]; edges: GraphEdge[];
+  created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
+}
+export interface CodeRelation {
+  guid: Guid; from_code: Guid; to_code: Guid; type: string; directed: boolean; description: string | null; n_graphs: number;
+}
+
 export type CooccurrenceMode = 'overlap' | 'proximity' | 'same_source' | 'same_case';
 export type AnalysisMethod = 'analysis.frequencies' | 'analysis.cooccurrence' | 'analysis.matrix' | 'analysis.words' | 'segments.query' | 'analysis.agreement';
 
@@ -372,6 +389,20 @@ export interface Methods {
     params: { method: AnalysisMethod; params: Record<string, unknown>; path: string; format: 'csv' | 'xlsx' };
     result: R<{ path: string }>;
   };
+  // etapa B: mapas conceptuales y relaciones
+  'graph.list': { params: Record<string, never>; result: R<{ graphs: GraphSummary[] }> };
+  'graph.get': { params: { guid: Guid }; result: R<{ graph: Graph }> };
+  'graph.save': {
+    params: { guid?: Guid; name: string; description?: string | null; vertices: GraphVertex[]; edges: GraphEdge[] };
+    result: R<{ graph: Graph }>;
+  };
+  'graph.delete': { params: { guid: Guid }; result: R<{ removed: Guid }> };
+  'relation.list': { params: { code_guid?: Guid }; result: R<{ relations: CodeRelation[] }> };
+  'relation.save': {
+    params: { guid?: Guid; from_code: Guid; to_code: Guid; type: string; directed?: boolean; description?: string | null };
+    result: R<{ relation: CodeRelation }>;
+  };
+  'relation.delete': { params: { guid: Guid }; result: R<{ removed: Guid }> };
   // etapa B: multimedia
   'source.media': { params: { guid: Guid }; result: R<{ media: MediaInfo }> };
   'coding.addRegion': {
@@ -402,13 +433,15 @@ export const STAGE_A_METHODS: readonly MethodName[] = [
   'analysis.frequencies', 'analysis.cooccurrence', 'analysis.matrix', 'analysis.network', 'analysis.words', 'analysis.export',
 ];
 
-/** Métodos de la etapa B que usan los mapas (hilo de mapas). */
-export const STAGE_B_MAP_METHODS: readonly MethodName[] = [];
+/** Métodos de la etapa B de 0.2 para mapas conceptuales y relaciones (M1, M2). */
+export const STAGE_B_MAP_METHODS: readonly MethodName[] = [
+  'graph.list', 'graph.get', 'graph.save', 'graph.delete', 'relation.list', 'relation.save', 'relation.delete',
+];
 
 /** Métodos de la etapa B que usan los visores de imagen, audio y video. */
 export const STAGE_B_MEDIA_METHODS: readonly MethodName[] = ['source.media', 'coding.addRegion', 'sync.list', 'sync.save'];
 
-/** Todos los métodos que conoce la extensión (0.1, etapa A y lo que usa de la B). */
+/** Todos los métodos que conoce la extensión (0.1, etapa A y etapa B). */
 export const ALL_METHODS: readonly MethodName[] = [...METHOD_NAMES, ...STAGE_A_METHODS, ...STAGE_B_MAP_METHODS, ...STAGE_B_MEDIA_METHODS];
 
 /** Métodos con x-writes: true en el contrato. */
@@ -420,6 +453,7 @@ export const WRITE_METHODS: ReadonlySet<MethodName> = new Set<MethodName>([
   'table.import', 'codebook.importQdc',
   'case.save', 'case.delete', 'case.assign',
   'variable.save', 'variable.delete', 'variable.setValues',
+  'graph.save', 'graph.delete', 'relation.save', 'relation.delete',
   'coding.addRegion', 'sync.save',
 ]);
 

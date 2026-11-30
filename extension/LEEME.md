@@ -37,6 +37,18 @@ El visor carga los archivos desde la carpeta de medios del proyecto (`localResou
 
 Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reciben el proyecto como primer argumento `p` y `r_call` empieza con `codifica::qda_xxx(p` seguido de los argumentos que no son los de por omisión; `qda_cases(p)` y `qda_variables(p)` para casos y variables; matrix trae todas las celdas, incluidos ceros; sin valor de variable la clave es `"NA"` y la etiqueta «(sin valor)»; por omisión mode `overlap`, distance 100, min_weight 1, include jerarquía y coocurrencias; words con scope `sources`, stopwords `es`, min_length 3 y top 100 (0 = todas).
 
+## Mapas conceptuales (etapa B, M1 y M2)
+
+Panel «Mapas conceptuales» (desde Inicio, desde el botón del libro de códigos o con el comando «QDA: Mapas conceptuales»). Lienzo de Cytoscape.js:
+
+- A la izquierda, códigos (en árbol), fuentes, casos y memos con buscador: se arrastran al lienzo o se agregan con +. «Idea libre» (o doble clic en el fondo) crea un recuadro de texto suelto.
+- «Unir dos elementos» (o tecla U): clic en el primero y en el segundo; un diálogo pide el nombre de la relación, con sugerencias («es parte de», «causa», «contradice», «se asocia con»…) y si lleva flecha. Si los dos son códigos, por omisión la flecha se guarda también como relación del proyecto (`relation.save`): aparece en verde en la red de códigos y en `codifica::qda_relations()`.
+- A la derecha, el detalle de lo seleccionado: color, forma (rectángulo, óvalo, nota adhesiva), leer los pasajes del código, abrir la fuente o el memo, agregar los códigos relacionados, quitar del mapa. Las etiquetas de códigos, fuentes, casos y memos siguen su nombre actual; si algo se borró, queda punteado.
+- Guardado automático (`graph.save` con el mapa completo), deshacer y rehacer (Ctrl+Z, Ctrl+Y), Supr para quitar, exportar PNG o SVG, memo del mapa y «Ver código R» (`qda_graph()`).
+- «Nuevo mapa» puede empezar con todo el libro de códigos como árbol. En la red de códigos del panel de análisis hay una casilla «Relaciones» y el botón «Llevar esta red a un mapa conceptual».
+
+El simulador implementa `graph.*` y `relation.*` en `src/mock/stageB-mapas.ts` con las reglas de `r/R/mapas.R`; `test/stageB-mapas.test.ts` los valida contra el contrato 0.2 y contra las respuestas grabadas del núcleo.
+
 ## Estructura
 
 | Ruta | Qué hay |
