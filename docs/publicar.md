@@ -73,6 +73,6 @@ Orden propuesto, de menor a mayor compromiso:
 | Dato | Dónde va | Estado |
 | --- | --- | --- |
 | `publisher` de Open VSX | `extension/package.json` | `codifica` (elegido por Javier el 2026-11-30); falta crear el *namespace* |
-| Correo del mantenedor | `r/DESCRIPTION` | Ver el *pull request* |
+| Correo del mantenedor | `r/DESCRIPTION` | Gmail de Javier (elegido el 2026-11-30) |
 | ORCID (opcional) | `r/DESCRIPTION`, `CITATION.cff`, `r/inst/CITATION` | Sin definir |
 | DOI de Zenodo (opcional) | `CITATION.cff`, `r/inst/CITATION`, `README.md` | Sin definir |

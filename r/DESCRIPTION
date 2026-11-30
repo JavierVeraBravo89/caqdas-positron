@@ -2,7 +2,7 @@ Package: codifica
 Title: Qualitative Data Analysis Core for R and 'Positron'
 Version: 0.1.1
 Authors@R: person("Javier", "Vera Bravo", role = c("aut", "cre"),
-    email = "98362690+javierverabravo@users.noreply.github.com")
+    email = "javerab@gmail.com")
 Description: Core of an open-source computer-assisted qualitative data
     analysis tool. Stores each project in a single 'SQLite' file with a
     versioned schema; imports plain text, 'Word', 'OpenDocument', 'RTF',
