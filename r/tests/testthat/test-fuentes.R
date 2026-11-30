@@ -26,8 +26,10 @@ test_that("la importaci\u00f3n normaliza a LF, quita el BOM y guarda el original
   expect_identical(src$text, "l\u00ednea uno\nl\u00ednea dos\nfin")
   expect_equal(src$n_codepoints, nchar("l\u00ednea uno\nl\u00ednea dos\nfin"))
   expect_equal(src$sha256, as.character(unclass(as.character(openssl::sha256(charToRaw(enc2utf8(src$text)))))))
-  orig <- DBI::dbGetQuery(qda_project_con(), "SELECT original_blob FROM source")$original_blob[[1]]
-  expect_identical(orig, bytes)
+  # Desde el esquema 4 el original se guarda comprimido.
+  g <- DBI::dbGetQuery(qda_project_con(), "SELECT guid, original_compression FROM source")
+  expect_identical(g$original_compression, "gzip")
+  expect_identical(codifica:::source_original(qda_project_con(), g$guid), bytes)
 })
 
 test_that("la importaci\u00f3n omite con motivo lo inv\u00e1lido, lo repetido y lo inexistente", {

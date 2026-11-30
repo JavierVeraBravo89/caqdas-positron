@@ -486,9 +486,10 @@ imp_insert_source <- function(ctx, name, txt, fmt, bytes) {
   n <- nchar(txt, type = "chars")
   DBI::dbExecute(ctx$con,
     "INSERT INTO source (guid, name, description, plain_text, sha256, n_codepoints, original_format,
-       original_blob, created_by, created_at, modified_by, modified_at)
-     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    params = list(g, name, txt, sha, n, fmt, list(bytes), ctx$user, ctx$now, ctx$user, ctx$now))
+       original_blob, original_compression, created_by, created_at, modified_by, modified_at)
+     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    params = list(g, name, txt, sha, n, fmt, list(compress_original(bytes)), if (length(bytes)) "gzip" else NA_character_,
+                  ctx$user, ctx$now, ctx$user, ctx$now))
   log_change(ctx, "source", g, "import", after = list(name = name, sha256 = sha, n_codepoints = n))
   g
 }

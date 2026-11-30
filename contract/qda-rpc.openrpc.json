@@ -2,8 +2,8 @@
   "openrpc": "1.2.6",
   "info": {
     "title": "Protocolo núcleo R – extensión",
-    "version": "0.2.0",
-    "description": "JSON-RPC 2.0 sobre HTTP local (POST /rpc, cabecera Authorization: Bearer <QDA_TOKEN>). Cada método corresponde a una función exportada del paquete R (x-r-function). Posiciones en puntos de código Unicode, inicio 0, final exclusivo. Toda respuesta trae 'revision'. Las escrituras (x-writes: true) aumentan la revisión en uno y registran el cambio en change_log. Agregar métodos o campos opcionales sube la versión menor; quitar o cambiar significado sube la mayor. El prefijo qda_ es provisional. Versión 0.2 (aprobada el 2026-11-28): solo agrega métodos, campos opcionales y errores; los 20 métodos de 0.1 conservan parámetros y significado. Los métodos marcados x-stage B necesitan las migraciones 002 y 003. Todo resultado de análisis trae r_call, la llamada de R que lo reproduce."
+    "version": "0.3.0",
+    "description": "JSON-RPC 2.0 sobre HTTP local (POST /rpc, cabecera Authorization: Bearer <QDA_TOKEN>). Cada método corresponde a una función exportada del paquete R (x-r-function). Posiciones en puntos de código Unicode, inicio 0, final exclusivo. Toda respuesta trae 'revision'. Las escrituras (x-writes: true) aumentan la revisión en uno y registran el cambio en change_log. Agregar métodos o campos opcionales sube la versión menor; quitar o cambiar significado sube la mayor. El prefijo qda_ es provisional. Versión 0.2 (aprobada el 2026-11-28): solo agrega métodos, campos opcionales y errores; los 20 métodos de 0.1 conservan parámetros y significado. Los métodos marcados x-stage B necesitan las migraciones 002 y 003. Todo resultado de análisis trae r_call, la llamada de R que lo reproduce. Versión 0.3 (aprobada el 2026-11-30): agrega project.backup (x-stage 0.3) y requiere el esquema 4 (004-livianos: originales comprimidos y registro de cambios más corto); no cambia ningún método existente."
   },
   "methods": [
     {
@@ -222,6 +222,66 @@
         }
       ],
       "x-stage": "0.1"
+    },
+    {
+      "name": "project.backup",
+      "summary": "Respalda el proyecto abierto en una copia completa y consistente (VACUUM INTO), aunque esté abierto en otra sesión. Sin path, la deja en <proyecto>-respaldos/<proyecto>-AAAAMMDD-HHMMSS.qda junto al proyecto. La copia es un proyecto normal.",
+      "x-r-function": "qda_backup",
+      "x-writes": false,
+      "x-stage": "0.3",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "path",
+          "description": "Archivo de destino; no debe existir. Opcional.",
+          "schema": {
+            "type": "string"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "path": {
+              "type": "string",
+              "description": "Ruta del respaldo; la misma de params.path si se indicó."
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "revision",
+            "path",
+            "bytes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/E_NOT_FOUND"
+        },
+        {
+          "$ref": "#/components/errors/E_VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/E_CONFLICT"
+        },
+        {
+          "$ref": "#/components/errors/E_NO_PROJECT"
+        },
+        {
+          "$ref": "#/components/errors/E_INTERNAL"
+        }
+      ]
     },
     {
       "name": "source.import",

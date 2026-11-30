@@ -116,6 +116,8 @@ migrate <- function(con, path = NULL, dir = migrations_dir()) {
   if (nrow(pending) == 0) return(list(from = from, to = from, backup = NULL))
   if (!is.null(path)) backup <- backup_project(con, path, from)
   for (k in seq_len(nrow(pending))) apply_migration(con, pending$file[k], pending$version[k])
+  # La 004 libera espacio; sin VACUUM el archivo no se achica.
+  if (from >= 1L && from < 4L && target >= 4L) DBI::dbExecute(con, "VACUUM")
   list(from = from, to = target, backup = backup)
 }
 
@@ -140,6 +142,8 @@ apply_migration <- function(con, file, version) {
         stop(sprintf("La migraci\u00f3n %03d deja %d referencias rotas (tabla %s)",
                      version, nrow(bad), paste(unique(bad$table), collapse = ", ")))
     }
+    hook <- migration_hooks[[as.character(version)]]
+    if (!is.null(hook)) hook(con)
     DBI::dbExecute(con, sprintf("PRAGMA user_version = %d", version))
     if (DBI::dbExistsTable(con, "meta"))
       DBI::dbExecute(con, "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
@@ -149,3 +153,17 @@ apply_migration <- function(con, file, version) {
   }, finally = if (!ok) try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE))
   invisible(TRUE)
 }
+
+# Pasos de migraci\u00f3n que no se pueden escribir en SQL. Corren dentro de la
+# transacci\u00f3n de su migraci\u00f3n, despu\u00e9s de las sentencias del archivo.
+migration_hooks <- list(
+  "4" = function(con) {
+    rows <- DBI::dbGetQuery(con, "SELECT guid, original_blob FROM source
+                                  WHERE original_blob IS NOT NULL AND original_compression IS NULL")
+    for (i in seq_len(nrow(rows))) {
+      b <- rows$original_blob[[i]]
+      DBI::dbExecute(con, "UPDATE source SET original_blob = ?, original_compression = 'gzip' WHERE guid = ?",
+                     params = list(blob::as_blob(list(compress_original(b))), rows$guid[i]))
+    }
+  }
+)

@@ -18,7 +18,7 @@
         "project_guid": "00000000-0000-4000-8000-000000000001",
         "name": "Adherencia al tratamiento antihipertensivo (sintético)",
         "path": "./referencia.qda",
-        "schema_version": 3,
+        "schema_version": 4,
         "read_only": false,
         "user": {
           "guid": "00000000-0000-4000-8000-000000000002",

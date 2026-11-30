@@ -89,6 +89,7 @@ qda_create <- function(path, name, user) {
     set_meta(con, "created_at", t)
   })
   u <- ensure_user(con, user)
+  checkpoint(con)
   ok <- TRUE
   set_project(con, path, u, FALSE)
   invisible(project_info())
@@ -99,6 +100,12 @@ qda_create <- function(path, name, user) {
 #' Lee la versión del esquema antes que nada. Si el archivo es de una versión
 #' anterior, lo respalda y lo migra; si es de una versión más nueva que la del
 #' paquete, lo abre en solo lectura.
+#'
+#' Al abrir con permiso de escritura hace un respaldo automático en la
+#' carpeta `<proyecto>-respaldos/` si el último tiene más de 24 horas, y
+#' conserva los 5 más recientes (ver [qda_backup()]). Se ajusta con las
+#' opciones `codifica.respaldos` (cuántos guardar; 0 desactiva) y
+#' `codifica.respaldo_horas`.
 #'
 #' @param path Ruta del archivo de proyecto.
 #' @param user Nombre de quien codifica. Se registra si es nuevo.
@@ -125,6 +132,10 @@ qda_open <- function(path, user) {
     })
   }
   u <- ensure_user(con, user, read_only = read_only)
+  if (!read_only) {
+    checkpoint(con)
+    auto_backup(con, path)
+  }
   set_project(con, path, u, read_only)
   invisible(project_info())
 }
@@ -164,10 +175,23 @@ write_tx <- function(fn, p = current_project()) {
   set_meta(con, "app_version_modified", pkg_version())
   DBI::dbExecute(con, "COMMIT")
   ok <- TRUE
+  # Pasa lo escrito del registro WAL (-wal) al archivo .qda. Sin esto, quien
+  # copia solo el .qda con el proyecto abierto (Explorador de Windows,
+  # OneDrive, Dropbox) se lleva una copia sin los últimos cambios: en la
+  # prueba con 50 entrevistas faltaban hasta 4 MB de trabajo.
+  checkpoint(con)
   res
 }
 
+checkpoint <- function(con) {
+  tryCatch(DBI::dbGetQuery(con, "PRAGMA wal_checkpoint(PASSIVE)"), error = function(e) NULL)
+  invisible()
+}
+
 log_change <- function(ctx, entity, guid, operation, before = NULL, after = NULL) {
+  # Desde el esquema 4 no se guarda la fila al crear un tramo o una
+  # codificaci\u00f3n: la fila queda en su tabla (ver 004-livianos.sql).
+  if (operation == "create" && entity %in% c("selection", "coding")) after <- NULL
   enc <- function(v) if (is.null(v)) NA_character_ else to_json(v)
   DBI::dbExecute(ctx$con,
     "INSERT INTO change_log (revision, at, user_guid, entity, entity_guid, operation, before, after)

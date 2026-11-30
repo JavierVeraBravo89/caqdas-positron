@@ -129,6 +129,14 @@ export class MockProject {
       this.setUser(p.user);
       return { revision: this.revision, project: this.projectInfo() };
     },
+    'project.backup': (p) => {
+      // El simulador no tiene archivo que copiar: responde la ruta que tendría.
+      if (p.path !== undefined) str(p, 'path');
+      const base = path.basename(this.info!.path, path.extname(this.info!.path));
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+      const out = p.path ?? path.join(path.dirname(this.info!.path), `${base}-respaldos`, `${base}-${stamp}.qda`);
+      return { revision: this.revision, path: out, bytes: 0 };
+    },
     'project.changes': (p) => {
       int(p, 'since');
       const changes: Changes = { sources: [], codes: false, notes: false, full_reload: false };

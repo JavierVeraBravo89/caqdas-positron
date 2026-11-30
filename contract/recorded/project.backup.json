@@ -1,0 +1,19 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 64,
+    "method": "project.backup",
+    "params": {
+      "path": "respaldo.qda"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 64,
+    "result": {
+      "revision": 80,
+      "path": "respaldo.qda",
+      "bytes": 245760
+    }
+  }
+}

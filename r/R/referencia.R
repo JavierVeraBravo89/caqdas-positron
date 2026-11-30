@@ -146,6 +146,8 @@ qda_record_responses <- function(dir) {
   call("source.importPreview", list(path = "vacio.txt"), file = "errores/E_EMPTY_IMPORT")
   record_maps(call, src, codes)
   record_media(call, codes)
+  # Contrato 0.3: respaldo con destino fijo, para que la grabación sea estable.
+  call("project.backup", list(path = "respaldo.qda"))
   invisible(written)
 }
 

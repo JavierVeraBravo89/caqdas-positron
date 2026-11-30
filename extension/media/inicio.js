@@ -38,6 +38,7 @@
       big('Palabras', 'Palabras más frecuentes y nube de palabras', () => host('openPanel', { kind: 'analysis', args: { tab: 'palabras' } })),
       h('h2', 'Proyecto'),
       h('div.fila',
+        button('Respaldar ahora', () => guard(() => host('backup')), 'secundario'),
         button('Cerrar proyecto', () => host('command', { id: 'qda.disconnect' }), 'secundario'),
         ctx.sessionSync ? button('Llevar segmentos a R', () => host('command', { id: 'qda.syncSession' }), 'secundario') : null),
       h('p.nota', 'Para codificar: abre una fuente en el panel «Fuentes», selecciona texto y usa el botón derecho → «Codificar selección…», o Ctrl+Alt+C.'),

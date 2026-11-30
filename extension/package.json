@@ -2,7 +2,7 @@
   "name": "codifica",
   "displayName": "Codifica",
   "description": "Codifica: análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "caqdas-abierto",
   "license": "MIT",
   "private": true,
@@ -103,6 +103,12 @@
         "command": "qda.exportQdc",
         "title": "Exportar libro de códigos REFI-QDA (.qdc)",
         "category": "QDA"
+      },
+      {
+        "command": "qda.backupProject",
+        "title": "Respaldar proyecto ahora",
+        "category": "QDA",
+        "icon": "$(save-all)"
       },
       {
         "command": "qda.panel.cases",
@@ -343,6 +349,11 @@
           "command": "qda.panel.search",
           "when": "view == qda.sources && qda.connected",
           "group": "navigation@3"
+        },
+        {
+          "command": "qda.backupProject",
+          "when": "view == qda.sources && qda.connected",
+          "group": "navigation@4"
         },
         {
           "command": "qda.memo.new",

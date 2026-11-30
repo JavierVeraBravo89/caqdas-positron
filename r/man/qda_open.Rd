@@ -19,3 +19,10 @@ Lee la versión del esquema antes que nada. Si el archivo es de una versión
 anterior, lo respalda y lo migra; si es de una versión más nueva que la del
 paquete, lo abre en solo lectura.
 }
+\details{
+Al abrir con permiso de escritura hace un respaldo automático en la
+carpeta \verb{<proyecto>-respaldos/} si el último tiene más de 24 horas, y
+conserva los 5 más recientes (ver \code{\link[=qda_backup]{qda_backup()}}). Se ajusta con las
+opciones \code{codifica.respaldos} (cuántos guardar; 0 desactiva) y
+\code{codifica.respaldo_horas}.
+}

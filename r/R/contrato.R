@@ -109,8 +109,11 @@ validate_params <- function(m, params) {
 }
 
 df_rows <- function(df) {
-  lapply(seq_len(nrow(df)), function(i) lapply(df[i, , drop = FALSE], function(v) {
-    v <- v[[1]]
+  # Por columnas: indexar el data.frame fila a fila tardaba 2 s con 5.000
+  # segmentos (tabla completa en la extensión).
+  cols <- as.list(df)
+  lapply(seq_len(nrow(df)), function(i) lapply(cols, function(v) {
+    v <- v[[i]]
     if (length(v) == 1 && is.na(v)) NULL else v
   }))
 }

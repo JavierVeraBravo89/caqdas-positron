@@ -295,6 +295,19 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.window.showInformationMessage(`Libro de códigos guardado en ${target.fsPath}. Se puede abrir en ATLAS.ti, MAXQDA, NVivo y otros programas compatibles con REFI-QDA.`);
   }
 
+  async function backupProject(): Promise<void> {
+    const c = need();
+    const r = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: 'Respaldando el proyecto…' },
+      () => c.call('project.backup', {}));
+    const mb = (r.bytes / 1048576).toFixed(1);
+    out.appendLine(`Respaldo guardado en ${r.path} (${mb} MB).`);
+    const pick = await vscode.window.showInformationMessage(
+      `Respaldo guardado (${mb} MB): ${path.basename(r.path)}. Para recuperarlo, ábrelo con «QDA: Abrir proyecto».`,
+      'Mostrar carpeta');
+    if (pick) await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(r.path));
+  }
+
   async function openPassage(guid: Guid, name: string, start?: number, end?: number, extra: { kind?: string; region?: unknown; time?: unknown } = {}): Promise<void> {
     let kind = extra.kind;
     if (!kind || kind === 'text') {
@@ -379,6 +392,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
       }
       case 'importQdc': await importQdc(); return true;
       case 'exportQdc': await exportQdc(); return true;
+      case 'backup': await backupProject(); return true;
       case 'prompt': return (await vscode.window.showInputBox({ prompt: a.prompt, value: a.value })) ?? null;
       case 'confirm': return (await vscode.window.showWarningMessage(a.message, { modal: true }, a.ok ?? 'Aceptar')) === (a.ok ?? 'Aceptar');
       case 'copy': await vscode.env.clipboard.writeText(String(a.text)); return true;
@@ -488,6 +502,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('qda.import', guard(async () => { await hostAction('importFiles', {}); })),
     vscode.commands.registerCommand('qda.importQdc', guard(() => importQdc())),
     vscode.commands.registerCommand('qda.exportQdc', guard(exportQdc)),
+    vscode.commands.registerCommand('qda.backupProject', guard(backupProject)),
     vscode.commands.registerCommand('qda.panel.cases', guard(async () => openPanel('cases'))),
     vscode.commands.registerCommand('qda.panel.memos', guard(async () => openPanel('memo'))),
     vscode.commands.registerCommand('qda.panel.retrieve', guard(async () => openPanel('retrieve', { tab: 'segmentos' }))),
