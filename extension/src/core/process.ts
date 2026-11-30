@@ -98,7 +98,7 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
     let ready = false;
     const timer = setTimeout(() => {
       if (ready) return;
-      child.kill();
+      killTree(child);
       reject(new CoreStartError('El núcleo R no avisó que estaba listo a tiempo.', stderr));
     }, opts.timeoutMs ?? 60_000);
 
@@ -117,7 +117,7 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
         clearTimeout(timer);
         const majorMinor = String(msg.protocol).split('.').slice(0, 2).join('.');
         if (!SUPPORTED_PROTOCOLS.includes(majorMinor)) {
-          child.kill();
+          killTree(child);
           reject(new CoreStartError(`El núcleo habla el protocolo ${msg.protocol} y la extensión entiende ${SUPPORTED_PROTOCOLS.join(' y ')} (hasta ${PROTOCOL_VERSION}). Actualiza el paquete codifica o la extensión.`));
           return;
         }
@@ -127,7 +127,7 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
           pid: msg.pid,
           packageVersion: msg.package_version ?? '?',
           child,
-          stop: () => { if (child.exitCode === null) child.kill(); },
+          stop: () => { if (child.exitCode === null) killTree(child); },
         });
         return;
       }
@@ -146,6 +146,19 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
       } else opts.onExit?.(code, stderr);
     });
   });
+}
+
+/**
+ * Cierra el proceso y sus hijos. En Windows, Rscript.exe lanza Rterm.exe como
+ * proceso aparte, y matar solo Rscript deja el núcleo vivo (y el puerto
+ * abierto); taskkill /T cierra el árbol completo.
+ */
+export function killTree(child: ChildProcess): void {
+  if (process.platform === 'win32' && child.pid) {
+    const r = spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+    if (!r.error && r.status === 0) return;
+  }
+  child.kill();
 }
 
 function lastLines(s: string, n = 4): string {

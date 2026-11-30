@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { CoreStartError, rString } from './process';
+import { CoreStartError, killTree, rString } from './process';
 
 export interface BundledCore {
   /** Ruta absoluta del tarball dentro de la extensión. */
@@ -111,7 +111,7 @@ export function runRScript(rscript: string, code: string, timeoutMs: number, onO
     let all = '';
     const take = (d: Buffer) => { const s = d.toString(); all += s; onOutput?.(s); };
     const done = () => fs.rmSync(dir, { recursive: true, force: true });
-    const timer = setTimeout(() => { p.kill(); }, timeoutMs);
+    const timer = setTimeout(() => { killTree(p); }, timeoutMs);
     p.stdout.on('data', take);
     p.stderr.on('data', take);
     p.on('error', (e) => { clearTimeout(timer); done(); reject(new CoreStartError(`No se pudo ejecutar ${rscript}: ${e.message}`)); });
