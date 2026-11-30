@@ -1,0 +1,252 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 32,
+    "method": "analysis.frequencies",
+    "params": {
+      "group_by": "variable",
+      "variable_guid": "00000000-0000-4000-8000-000000000076"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 32,
+    "result": {
+      "revision": 63,
+      "rows": [
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000008",
+          "code_name": "Barreras",
+          "code_path": "Barreras",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 4,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 267
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000008",
+          "code_name": "Barreras",
+          "code_path": "Barreras",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 4,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 272
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000009",
+          "code_name": "Olvido",
+          "code_path": "Barreras > Olvido",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 1,
+          "n_codepoints": 73
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000009",
+          "code_name": "Olvido",
+          "code_path": "Barreras > Olvido",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 3,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 195
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000011",
+          "code_name": "Acceso",
+          "code_path": "Barreras > Acceso",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 3,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 194
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000011",
+          "code_name": "Acceso",
+          "code_path": "Barreras > Acceso",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 1,
+          "n_codepoints": 77
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000010",
+          "code_name": "Costo de bolsillo",
+          "code_path": "Barreras > Acceso > Costo de bolsillo",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 1,
+          "n_codepoints": 68
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000014",
+          "code_name": "Facilitadores",
+          "code_path": "Facilitadores",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 4,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 278
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000014",
+          "code_name": "Facilitadores",
+          "code_path": "Facilitadores",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 1,
+          "n_codepoints": 65
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000014",
+          "code_name": "Facilitadores",
+          "code_path": "Facilitadores",
+          "group_key": "NA",
+          "group_label": "(sin valor)",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 0,
+          "n_codepoints": 18
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000015",
+          "code_name": "Rutinas y recordatorios",
+          "code_path": "Facilitadores > Rutinas y recordatorios",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 2,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 134
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000015",
+          "code_name": "Rutinas y recordatorios",
+          "code_path": "Facilitadores > Rutinas y recordatorios",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 1,
+          "n_codepoints": 65
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000016",
+          "code_name": "Apoyo familiar",
+          "code_path": "Facilitadores > Apoyo familiar",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 2,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 144
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000016",
+          "code_name": "Apoyo familiar",
+          "code_path": "Facilitadores > Apoyo familiar",
+          "group_key": "NA",
+          "group_label": "(sin valor)",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 0,
+          "n_codepoints": 18
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000017",
+          "code_name": "Relación con el equipo de salud",
+          "code_path": "Relación con el equipo de salud",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 2,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 174
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000017",
+          "code_name": "Relación con el equipo de salud",
+          "code_path": "Relación con el equipo de salud",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 2,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 159
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000018",
+          "code_name": "Trato que motiva",
+          "code_path": "Relación con el equipo de salud > Trato que motiva",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 2,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 174
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000019",
+          "code_name": "Trato que aleja",
+          "code_path": "Relación con el equipo de salud > Trato que aleja",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 2,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 159
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "group_key": "F",
+          "group_label": "F",
+          "n_codings": 1,
+          "n_sources": 1,
+          "n_cases": 1,
+          "n_codepoints": 20
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "group_key": "M",
+          "group_label": "M",
+          "n_codings": 3,
+          "n_sources": 2,
+          "n_cases": 2,
+          "n_codepoints": 98
+        },
+        {
+          "code_guid": "00000000-0000-4000-8000-000000000020",
+          "code_name": "Emociones",
+          "code_path": "Emociones",
+          "group_key": "NA",
+          "group_label": "(sin valor)",
+          "n_codings": 3,
+          "n_sources": 1,
+          "n_cases": 0,
+          "n_codepoints": 33
+        }
+      ],
+      "r_call": "codifica::qda_frequencies(p, group_by = \"variable\", variable_guid = \"00000000-0000-4000-8000-000000000076\")"
+    }
+  }
+}

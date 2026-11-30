@@ -1,0 +1,25 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 24,
+    "method": "source.get",
+    "params": {
+      "guid": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 24,
+    "error": {
+      "code": -32001,
+      "message": "E_NOT_FOUND",
+      "data": {
+        "code": "E_NOT_FOUND",
+        "message": "No existe la fuente ffffffff-ffff-4fff-8fff-ffffffffffff",
+        "details": {
+          "guid": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+        }
+      }
+    }
+  }
+}

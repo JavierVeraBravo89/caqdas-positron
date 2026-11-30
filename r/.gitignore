@@ -1,0 +1,4 @@
+.Rproj.user/
+*.Rcheck/
+codifica_*.tar.gz
+.Rhistory

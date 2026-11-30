@@ -1,0 +1,23 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 37,
+    "method": "analysis.export",
+    "params": {
+      "method": "analysis.frequencies",
+      "params": {
+
+      },
+      "path": "frecuencias.csv",
+      "format": "csv"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 37,
+    "result": {
+      "revision": 63,
+      "path": "./frecuencias.csv"
+    }
+  }
+}

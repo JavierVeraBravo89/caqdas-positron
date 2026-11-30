@@ -1,0 +1,36 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 62,
+    "method": "sync.save",
+    "params": {
+      "source_guid": "00000000-0000-4000-8000-000000000099",
+      "points": [
+        {
+          "position": 0,
+          "ms": 0
+        },
+        {
+          "position": 56,
+          "ms": 3400
+        },
+        {
+          "position": 132,
+          "ms": 8000
+        },
+        {
+          "position": 190,
+          "ms": 12000
+        }
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 62,
+    "result": {
+      "revision": 80,
+      "n": 4
+    }
+  }
+}

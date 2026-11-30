@@ -1,0 +1,22 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "source.list",
+    "params": {
+
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {
+      "code": -32007,
+      "message": "E_NO_PROJECT",
+      "data": {
+        "code": "E_NO_PROJECT",
+        "message": "No hay un proyecto abierto. Use qda_open() o qda_create()."
+      }
+    }
+  }
+}

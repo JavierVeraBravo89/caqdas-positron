@@ -1,0 +1,18 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 19,
+    "method": "code.delete",
+    "params": {
+      "guid": "00000000-0000-4000-8000-000000000012"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 19,
+    "result": {
+      "revision": 48,
+      "affected_codings": 1
+    }
+  }
+}

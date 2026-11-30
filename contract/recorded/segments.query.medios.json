@@ -1,0 +1,79 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 63,
+    "method": "segments.query",
+    "params": {
+      "source_guids": [
+        "00000000-0000-4000-8000-000000000098",
+        "00000000-0000-4000-8000-000000000099"
+      ]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 63,
+    "result": {
+      "revision": 80,
+      "segments": [
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000100",
+          "selection_guid": "00000000-0000-4000-8000-000000000101",
+          "source_guid": "00000000-0000-4000-8000-000000000098",
+          "source_name": "M01-sala-de-espera.png",
+          "code_guid": "00000000-0000-4000-8000-000000000015",
+          "code_name": "Rutinas y recordatorios",
+          "code_path": "Facilitadores > Rutinas y recordatorios",
+          "start": 0,
+          "end": 0,
+          "text": "[región 100 × 120 en (130, 30)]",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z",
+          "kind": "region",
+          "region": {
+            "x": 130,
+            "y": 30,
+            "w": 100,
+            "h": 120
+          }
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000102",
+          "selection_guid": "00000000-0000-4000-8000-000000000103",
+          "source_guid": "00000000-0000-4000-8000-000000000099",
+          "source_name": "M02-entrevista.wav",
+          "code_guid": "00000000-0000-4000-8000-000000000015",
+          "code_name": "Rutinas y recordatorios",
+          "code_path": "Facilitadores > Rutinas y recordatorios",
+          "start": 0,
+          "end": 0,
+          "text": "[0:03 – 0:08] Participante: La dejo al lado del cepillo de dientes, así no se me olvida.",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z",
+          "kind": "time",
+          "time": {
+            "start_ms": 3500,
+            "end_ms": 8000
+          }
+        },
+        {
+          "coding_guid": "00000000-0000-4000-8000-000000000104",
+          "selection_guid": "00000000-0000-4000-8000-000000000105",
+          "source_guid": "00000000-0000-4000-8000-000000000099",
+          "source_name": "M02-entrevista.wav",
+          "code_guid": "00000000-0000-4000-8000-000000000009",
+          "code_name": "Olvido",
+          "code_path": "Barreras > Olvido",
+          "start": 56,
+          "end": 130,
+          "text": "Participante: La dejo al lado del cepillo de dientes, así no se me olvida.",
+          "coder": "Referencia",
+          "origin": "human",
+          "created_at": "2026-11-28T12:00:00Z"
+        }
+      ]
+    }
+  }
+}

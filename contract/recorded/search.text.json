@@ -1,0 +1,55 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "method": "search.text",
+    "params": {
+      "query": "pastilla",
+      "ignore_case": true
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "result": {
+      "revision": 40,
+      "hits": [
+        {
+          "source_guid": "00000000-0000-4000-8000-000000000003",
+          "source_name": "E01.txt",
+          "start": 186,
+          "end": 194,
+          "context": "cipio me costó mucho. Me olvidaba de la pastilla de la noche porque llegaba cansada del "
+        },
+        {
+          "source_guid": "00000000-0000-4000-8000-000000000003",
+          "source_name": "E01.txt",
+          "start": 821,
+          "end": 829,
+          "context": "s noches para preguntarme si me tomé la pastilla. Sin ella creo que habría dejado el tra"
+        },
+        {
+          "source_guid": "00000000-0000-4000-8000-000000000005",
+          "source_name": "E03.txt",
+          "start": 754,
+          "end": 762,
+          "context": "n que baja la presión. Pero no dejo las pastillas, las dos cosas juntas.\n"
+        },
+        {
+          "source_guid": "00000000-0000-4000-8000-000000000006",
+          "source_name": "E04.txt",
+          "start": 254,
+          "end": 262,
+          "context": "entonces nunca sé a qué hora me toca la pastilla. Me puse una alarma en el celular, pero"
+        },
+        {
+          "source_guid": "00000000-0000-4000-8000-000000000006",
+          "source_name": "E04.txt",
+          "start": 559,
+          "end": 567,
+          "context": "tratamiento?\nP: Me da miedo depender de pastillas toda la vida. Mi papá murió de un derr"
+        }
+      ]
+    }
+  }
+}

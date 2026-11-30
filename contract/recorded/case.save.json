@@ -1,0 +1,31 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 27,
+    "method": "case.save",
+    "params": {
+      "name": "P01"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 27,
+    "result": {
+      "revision": 52,
+      "case": {
+        "guid": "00000000-0000-4000-8000-000000000077",
+        "name": "P01",
+        "description": null,
+        "source_guids": [
+
+        ],
+        "n_selections": 0,
+        "values": {
+
+        },
+        "created_at": "2026-11-28T12:00:00Z",
+        "modified_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  }
+}

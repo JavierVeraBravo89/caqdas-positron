@@ -1,0 +1,26 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 46,
+    "method": "source.importPreview",
+    "params": {
+      "path": "vacio.txt"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 46,
+    "error": {
+      "code": -32011,
+      "message": "E_EMPTY_IMPORT",
+      "data": {
+        "code": "E_EMPTY_IMPORT",
+        "message": "'vacio.txt' no tiene texto que importar.",
+        "details": {
+          "path": "vacio.txt",
+          "format": "txt"
+        }
+      }
+    }
+  }
+}

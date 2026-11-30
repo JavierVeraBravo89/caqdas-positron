@@ -1,0 +1,19 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 18,
+    "method": "code.merge",
+    "params": {
+      "from_guid": "00000000-0000-4000-8000-000000000013",
+      "into_guid": "00000000-0000-4000-8000-000000000009"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 18,
+    "result": {
+      "revision": 47,
+      "moved": 1
+    }
+  }
+}

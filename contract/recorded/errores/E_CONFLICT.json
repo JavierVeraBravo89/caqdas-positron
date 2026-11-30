@@ -1,0 +1,27 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 23,
+    "method": "code.create",
+    "params": {
+      "name": "Olvido",
+      "parent_guid": "00000000-0000-4000-8000-000000000008"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 23,
+    "error": {
+      "code": -32004,
+      "message": "E_CONFLICT",
+      "data": {
+        "code": "E_CONFLICT",
+        "message": "Ya existe un código llamado 'Olvido' en ese nivel",
+        "details": {
+          "name": "Olvido",
+          "existing_guid": "00000000-0000-4000-8000-000000000009"
+        }
+      }
+    }
+  }
+}

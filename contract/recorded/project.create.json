@@ -1,0 +1,31 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "project.create",
+    "params": {
+      "path": "referencia.qda",
+      "name": "Adherencia al tratamiento antihipertensivo (sintético)",
+      "user": "Referencia"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "revision": 0,
+      "project": {
+        "project_guid": "00000000-0000-4000-8000-000000000001",
+        "name": "Adherencia al tratamiento antihipertensivo (sintético)",
+        "path": "./referencia.qda",
+        "schema_version": 3,
+        "read_only": false,
+        "user": {
+          "guid": "00000000-0000-4000-8000-000000000002",
+          "name": "Referencia"
+        },
+        "revision": 0
+      }
+    }
+  }
+}
