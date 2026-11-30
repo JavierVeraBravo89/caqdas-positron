@@ -36,18 +36,18 @@ qda_abort <- function(code, message, details = NULL) {
 }
 
 new_guid <- function() {
-  f <- getOption("caqdas.guid_fn")
+  f <- getOption("codifica.guid_fn")
   if (is.function(f)) return(f())
   uuid::UUIDgenerate(use.time = FALSE)
 }
 
 now_utc <- function() {
-  f <- getOption("caqdas.now_fn")
+  f <- getOption("codifica.now_fn")
   if (is.function(f)) return(f())
   format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 }
 
-pkg_version <- function() as.character(utils::packageVersion("caqdas"))
+pkg_version <- function() as.character(utils::packageVersion("codifica"))
 
 is_guid <- function(x) {
   is.character(x) && length(x) == 1 && !is.na(x) &&

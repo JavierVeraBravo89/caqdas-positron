@@ -1,4 +1,4 @@
-Package: caqdas
+Package: codifica
 Title: Núcleo de Análisis Cualitativo Asistido para R y Positron
 Version: 0.1.0
 Authors@R: person("Javier", "Vera Bravo", role = c("aut", "cre"),

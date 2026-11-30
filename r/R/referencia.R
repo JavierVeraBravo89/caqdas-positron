@@ -1,6 +1,6 @@
 # Proyecto sintético de referencia y respuestas grabadas (N14).
 
-reference_dir <- function() system.file("referencia", package = "caqdas", mustWork = TRUE)
+reference_dir <- function() system.file("referencia", package = "codifica", mustWork = TRUE)
 
 read_csv_utf8 <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, encoding = "UTF-8",
                                               na.strings = "")
@@ -56,8 +56,8 @@ qda_record_responses <- function(dir) {
   dir <- normalizePath(dir, winslash = "/")
   counter <- 0L
   old <- options(
-    caqdas.guid_fn = function() { counter <<- counter + 1L; sprintf("00000000-0000-4000-8000-%012d", counter) },
-    caqdas.now_fn = function() "2026-11-28T12:00:00Z"
+    codifica.guid_fn = function() { counter <<- counter + 1L; sprintf("00000000-0000-4000-8000-%012d", counter) },
+    codifica.now_fn = function() "2026-11-28T12:00:00Z"
   )
   work <- tempfile("grabacion")
   dir.create(work)

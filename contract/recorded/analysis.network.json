@@ -46,7 +46,7 @@
           "directed": false
         }
       ],
-      "r_call": "caqdas::qda_network(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000014\", \"00000000-0000-4000-8000-000000000008\")), mode = \"same_source\")"
+      "r_call": "codifica::qda_network(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000014\", \"00000000-0000-4000-8000-000000000008\")), mode = \"same_source\")"
     }
   }
 }

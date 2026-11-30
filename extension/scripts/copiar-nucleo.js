@@ -1,6 +1,6 @@
 // Mete el tarball del paquete R dentro de la extensión (r-pkg/) con un
-// manifest.json, para que «Instalar el paquete R caqdas» funcione sin conexión
-// al repositorio. Busca ../dist/caqdas_<versión>.tar.gz (lo deja
+// manifest.json, para que «Instalar el paquete R codifica» funcione sin conexión
+// al repositorio. Busca ../dist/codifica_<versión>.tar.gz (lo deja
 // scripts/empaquetar.sh) o la ruta de QDA_R_TARBALL. Exige que la versión del
 // paquete R sea la misma de la extensión.
 const fs = require('node:fs');
@@ -11,7 +11,7 @@ const root = path.resolve(ext, '..');
 const version = require(path.join(ext, 'package.json')).version;
 const dst = path.join(ext, 'r-pkg');
 
-const tarball = process.env.QDA_R_TARBALL || path.join(root, 'dist', `caqdas_${version}.tar.gz`);
+const tarball = process.env.QDA_R_TARBALL || path.join(root, 'dist', `codifica_${version}.tar.gz`);
 fs.rmSync(dst, { recursive: true, force: true });
 if (!fs.existsSync(tarball)) {
   const msg = `No existe ${tarball}; el paquete saldrá sin el núcleo R. Corre scripts/empaquetar.sh desde la raíz.`;

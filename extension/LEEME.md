@@ -13,7 +13,7 @@ La barra lateral «CAQDAS» tiene cuatro paneles: **Inicio**, **Fuentes**, **Lib
 | U3 | Casos y variables | Tabla editable de casos con una columna por variable (editor según el tipo), alta y cambio de variables, asignar fuentes. En «Fuentes», botón derecho → «Asignar a un caso…» (admite selección múltiple) |
 | U4 | Memos | Lista y editor de memos vinculados a proyecto, fuente, tramo, código o caso. Se crean desde el panel, desde el botón derecho de fuentes y códigos, desde la tabla de casos y desde el visor («Escribir memo sobre esta fuente o tramo…») |
 | U5 | Recuperar y buscar | Segmentos por código (con subcódigos), fuente, caso y texto; búsqueda literal con contexto resaltado y «codificar todos los resultados». Un clic abre el pasaje seleccionado en su fuente. Exporta a CSV o Excel |
-| U6 y A1-A6 | Análisis | Frecuencias (barras, agrupables por fuente, caso, codificador o variable), coocurrencias (mapa de calor), matriz (códigos por fuente, caso, valor de variable o codificador), red de códigos (Cytoscape.js, arrastrable, umbral deslizante) y palabras (nube y tabla, palabras vacías editables). Filtros comunes por códigos, fuente, caso y variable. Clic en una barra, celda, nodo o arista muestra los pasajes. Cada vista exporta la tabla (`analysis.export`, CSV o Excel) y el gráfico (PNG o SVG), y tiene «Ver código R» con la llamada `r_call` antecedida de `p <- caqdas::qda_open(...)`, para copiar o ejecutar en la consola |
+| U6 y A1-A6 | Análisis | Frecuencias (barras, agrupables por fuente, caso, codificador o variable), coocurrencias (mapa de calor), matriz (códigos por fuente, caso, valor de variable o codificador), red de códigos (Cytoscape.js, arrastrable, umbral deslizante) y palabras (nube y tabla, palabras vacías editables). Filtros comunes por códigos, fuente, caso y variable. Clic en una barra, celda, nodo o arista muestra los pasajes. Cada vista exporta la tabla (`analysis.export`, CSV o Excel) y el gráfico (PNG o SVG), y tiene «Ver código R» con la llamada `r_call` antecedida de `p <- codifica::qda_open(...)`, para copiar o ejecutar en la consola |
 
 Las páginas están en `media/` (JavaScript sin compilar, una por panel, más `comun.js` y `comun.css`). Hablan con la extensión por mensajes: `rpc` reenvía un método del contrato y `host` pide lo que solo la extensión puede hacer (diálogos de archivos, abrir un pasaje, copiar, consola de R). `src/views/webview.ts` arma cada página con una política de seguridad que solo deja cargar archivos de la propia extensión. Vega-Lite 6, Vega 6 y Cytoscape.js 3 se copian de `node_modules` a `media/vendor/` en cada build (`scripts/copiar-vendor.js`, con sus licencias en `LICENCIAS.txt`), así que todo funciona sin conexión. La página de análisis permite `'unsafe-eval'` porque Vega compila sus expresiones; las demás no.
 
@@ -35,7 +35,7 @@ El visor carga los archivos desde la carpeta de medios del proyecto (`localResou
 
 `src/mock/stageA.ts` implementa los 19 métodos de la etapa A; `src/mock/formats.ts` convierte Word, ODT, RTF, HTML, SRT y VTT y lee CSV y Excel sin dependencias (el núcleo R usa Pandoc, pdftools y readxl); `src/mock/xlsx.ts` escribe Excel. El PDF responde `E_MISSING_DEPENDENCY` con la instalación sugerida, para probar ese aviso. El proyecto de referencia trae en el simulador cuatro casos (P01 a P04, uno por entrevista) con Edad y Sexo, solo para demostrar la interfaz.
 
-Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reciben el proyecto como primer argumento `p` y `r_call` empieza con `caqdas::qda_xxx(p` seguido de los argumentos que no son los de por omisión; `qda_cases(p)` y `qda_variables(p)` para casos y variables; matrix trae todas las celdas, incluidos ceros; sin valor de variable la clave es `"NA"` y la etiqueta «(sin valor)»; por omisión mode `overlap`, distance 100, min_weight 1, include jerarquía y coocurrencias; words con scope `sources`, stopwords `es`, min_length 3 y top 100 (0 = todas).
+Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reciben el proyecto como primer argumento `p` y `r_call` empieza con `codifica::qda_xxx(p` seguido de los argumentos que no son los de por omisión; `qda_cases(p)` y `qda_variables(p)` para casos y variables; matrix trae todas las celdas, incluidos ceros; sin valor de variable la clave es `"NA"` y la etiqueta «(sin valor)»; por omisión mode `overlap`, distance 100, min_weight 1, include jerarquía y coocurrencias; words con scope `sources`, stopwords `es`, min_length 3 y top 100 (0 = todas).
 
 ## Estructura
 
@@ -44,8 +44,8 @@ Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reci
 | `src/extension.ts` | Activación, comandos y paneles |
 | `src/rpc/` | Tipos del contrato y cliente JSON-RPC |
 | `src/positions.ts` | Conversión entre puntos de código (contrato) y UTF-16 (editor), ítem X3 |
-| `src/core/install.ts` | Instala o actualiza el paquete R que viaja en `r-pkg/` (comando «Instalar o actualizar el paquete R caqdas» y aviso al abrir un proyecto si falta o es antiguo) |
-| `src/core/process.ts` | Lanza `Rscript -e "caqdas::qda_serve()"`, espera la línea `qda-ready` y verifica el protocolo (X2, primera versión) |
+| `src/core/install.ts` | Instala o actualiza el paquete R que viaja en `r-pkg/` (comando «Instalar o actualizar el paquete R codifica» y aviso al abrir un proyecto si falta o es antiguo) |
+| `src/core/process.ts` | Lanza `Rscript -e "codifica::qda_serve()"`, espera la línea `qda-ready` y verifica el protocolo (X2, primera versión) |
 | `src/views/document.ts` | Visor de fuentes con tramos resaltados por código, y conversión de la selección a posiciones del contrato (X4 y X5, primera versión) |
 | `src/positron/sessionSync.ts` | Único punto que usa la API de Positron: refresca `segmentos` en la consola de R. Si la API no está, muestra un botón |
 | `src/mock/` | Núcleo simulado: `store.ts` (los 20 métodos de 0.1 en memoria), `stageA.ts` (etapa A), `formats.ts` y `xlsx.ts` (formatos), `server.ts` (transporte HTTP), `reference.ts` (carga `../referencia/`), `cli.ts` |
@@ -60,16 +60,16 @@ Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reci
 npm ci
 npm test                 # compila y corre las pruebas
 npm run mock             # servidor simulado en la terminal, con el proyecto de referencia
-npm run package          # genera caqdas-positron-<versión>.vsix con referencia/ incluida
+npm run package          # genera codifica-<versión>.vsix con referencia/ incluida
 ```
 
-`npm run package` mete en `r-pkg/` el tarball `../dist/caqdas_<versión>.tar.gz` si existe (o el de `QDA_R_TARBALL`), con un `manifest.json` de versión y dependencias; sin él, el `.vsix` sale sin núcleo y avisa. Para los instalables de una versión usa `scripts/empaquetar.sh` desde la raíz, que construye el paquete R primero y fija las fechas para que el build sea reproducible.
+`npm run package` mete en `r-pkg/` el tarball `../dist/codifica_<versión>.tar.gz` si existe (o el de `QDA_R_TARBALL`), con un `manifest.json` de versión y dependencias; sin él, el `.vsix` sale sin núcleo y avisa. Para los instalables de una versión usa `scripts/empaquetar.sh` desde la raíz, que construye el paquete R primero y fija las fechas para que el build sea reproducible.
 
-Al abrir o crear un proyecto, la extensión mira la versión de `caqdas` en ese R. Si falta o es más antigua que la de `r-pkg/`, ofrece instalarla: baja de CRAN las dependencias que falten y luego instala el tarball desde la fuente en `R_LIBS_USER`, sin permisos de administrador ni Rtools (el paquete es R puro). El código R va en un archivo temporal (`Rscript archivo.R`) para no pasar comillas por la línea de comandos de Windows.
+Al abrir o crear un proyecto, la extensión mira la versión de `codifica` en ese R. Si falta o es más antigua que la de `r-pkg/`, ofrece instalarla: baja de CRAN las dependencias que falten y luego instala el tarball desde la fuente en `R_LIBS_USER`, sin permisos de administrador ni Rtools (el paquete es R puro). El código R va en un archivo temporal (`Rscript archivo.R`) para no pasar comillas por la línea de comandos de Windows.
 
-En Positron: instalar el `.vsix` (Extensiones → … → Instalar desde VSIX), abrir la barra lateral «CAQDAS» y elegir «Crear proyecto de ejemplo» (necesita el paquete `caqdas` instalado en R) o «usar el simulador» (sin R). Una fuente se abre con un clic; se codifica seleccionando texto y usando «QDA: Codificar selección…» (Ctrl+Alt+C).
+En Positron: instalar el `.vsix` (Extensiones → … → Instalar desde VSIX), abrir la barra lateral «CAQDAS» y elegir «Crear proyecto de ejemplo» (necesita el paquete `codifica` instalado en R) o «usar el simulador» (sin R). Una fuente se abre con un clic; se codifica seleccionando texto y usando «QDA: Codificar selección…» (Ctrl+Alt+C).
 
-`test/core.test.ts` prueba de punta a punta con el núcleo R real si encuentra `Rscript` con `caqdas` instalado (o `QDA_RSCRIPT`); si no, se omite.
+`test/core.test.ts` prueba de punta a punta con el núcleo R real si encuentra `Rscript` con `codifica` instalado (o `QDA_RSCRIPT`); si no, se omite.
 
 Las pruebas buscan `contract/` y `referencia/` en la raíz del repositorio. Si están en otra parte, `QDA_REPO_ROOT=/ruta npm test`.
 
@@ -93,7 +93,7 @@ El contrato no fija estas reglas; el simulador sigue lo acordado con el hilo del
 5. `project.changes` da `full_reload: true` solo si `since` es mayor que la revisión actual; el registro no se compacta.
 6. `coding.add` con el mismo tramo y el mismo código da `E_CONFLICT` con `details.coding_guid`; sobre un código con `is_codable: false` da `E_VALIDATION`.
 
-Arranque del servidor real (para X2): `Rscript -e "caqdas::qda_serve()"` con `QDA_TOKEN` (16 caracteres o más) en el entorno; escucha en 127.0.0.1 con puerto aleatorio y escribe en stdout una línea `{"event":"qda-ready","port":N,"protocol":"0.1.0","pid":N,"package_version":"..."}`. `rpc.discover` devuelve el documento OpenRPC para verificar la versión.
+Arranque del servidor real (para X2): `Rscript -e "codifica::qda_serve()"` con `QDA_TOKEN` (16 caracteres o más) en el entorno; escucha en 127.0.0.1 con puerto aleatorio y escribe en stdout una línea `{"event":"qda-ready","port":N,"protocol":"0.1.0","pid":N,"package_version":"..."}`. `rpc.discover` devuelve el documento OpenRPC para verificar la versión.
 
 ## Prueba de concepto de `executeCode` (ítem B3)
 

@@ -148,14 +148,14 @@ export function activate(ctx: vscode.ExtensionContext): void {
    */
   const installBundledCore = async (rs: string): Promise<boolean> => {
     const core = bundledCore(ctx.extensionPath);
-    if (!core) throw new Error('Esta copia de la extensión no trae el paquete R. Instálalo a mano: install.packages("caqdas_<versión>.tar.gz", repos = NULL, type = "source").');
+    if (!core) throw new Error('Esta copia de la extensión no trae el paquete R. Instálalo a mano: install.packages("codifica_<versión>.tar.gz", repos = NULL, type = "source").');
     out.show(true);
-    out.appendLine(`Instalando caqdas ${core.version} con ${rs}…`);
-    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `CAQDAS: instalando el paquete R caqdas ${core.version} (la primera vez puede tardar unos minutos)…` }, async () => {
+    out.appendLine(`Instalando codifica ${core.version} con ${rs}…`);
+    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `CAQDAS: instalando el paquete R codifica ${core.version} (la primera vez puede tardar unos minutos)…` }, async () => {
       await installCore(rs, core, (chunk) => out.append(chunk));
     });
     coreChecked = rs;
-    vscode.window.showInformationMessage(`Paquete R caqdas ${core.version} instalado.`);
+    vscode.window.showInformationMessage(`Paquete R codifica ${core.version} instalado.`);
     return true;
   };
 
@@ -172,14 +172,14 @@ export function activate(ctx: vscode.ExtensionContext): void {
     const st = coreStatus(await installedCoreVersion(rs), core.version);
     if (st.state === 'ok' || st.state === 'newer') { coreChecked = rs; return; }
     const msg = st.state === 'missing'
-      ? 'El paquete R caqdas no está instalado en este R. La extensión lo trae y puede instalarlo ahora (baja de CRAN las dependencias que falten).'
-      : `Este R tiene caqdas ${st.installed}, y la extensión trae ${core.version}. Conviene actualizarlo.`;
+      ? 'El paquete R codifica no está instalado en este R. La extensión lo trae y puede instalarlo ahora (baja de CRAN las dependencias que falten).'
+      : `Este R tiene codifica ${st.installed}, y la extensión trae ${core.version}. Conviene actualizarlo.`;
     const yes = st.state === 'missing' ? 'Instalar' : 'Actualizar';
     const later = st.state === 'missing' ? undefined : 'Seguir con la versión instalada';
     const pick = await vscode.window.showWarningMessage(msg, { modal: true }, ...[yes, later].filter((x): x is string => !!x));
     if (pick === yes) { await installBundledCore(rs); return; }
     if (pick === later) { coreChecked = rs; return; }
-    throw new Error('Sin el paquete R caqdas no se puede abrir un proyecto. Puedes probar la interfaz con el simulador.');
+    throw new Error('Sin el paquete R codifica no se puede abrir un proyecto. Puedes probar la interfaz con el simulador.');
   };
 
   /** Abre (o crea) un archivo .qda con el núcleo R real. */
@@ -195,11 +195,11 @@ export function activate(ctx: vscode.ExtensionContext): void {
           void shutdown();
         },
       });
-      out.appendLine(`Núcleo caqdas ${core.packageVersion} en ${core.url} (pid ${core.pid}, ${rs}).`);
+      out.appendLine(`Núcleo codifica ${core.packageVersion} en ${core.url} (pid ${core.pid}, ${rs}).`);
       const norm = file.replace(/\\/g, '/');
       await attach(new QdaClient({ baseUrl: core.url, token: core.token }), file, {
         create,
-        syncCode: `if (requireNamespace("caqdas", quietly = TRUE)) caqdas::qda_sync(${rString(norm)})`,
+        syncCode: `if (requireNamespace("codifica", quietly = TRUE)) codifica::qda_sync(${rString(norm)})`,
       });
     });
   };
@@ -330,8 +330,8 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   const rPrefix = () => {
     if (!project) return '';
-    if (project.mock) return `# Simulador: con un proyecto real, pon aquí la ruta de tu archivo .qda\np <- caqdas::qda_open('mi-proyecto.qda', user = ${rString(user())})`;
-    return `p <- caqdas::qda_open(${rString(project.path.replace(/\\/g, '/'))}, user = ${rString(user())})`;
+    if (project.mock) return `# Simulador: con un proyecto real, pon aquí la ruta de tu archivo .qda\np <- codifica::qda_open('mi-proyecto.qda', user = ${rString(user())})`;
+    return `p <- codifica::qda_open(${rString(project.path.replace(/\\/g, '/'))}, user = ${rString(user())})`;
   };
 
   // --------------------------------------------------------- acciones de página
@@ -433,7 +433,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
       const rs = await rscript();
       await ensureCore(rs);
       await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'CAQDAS: creando el proyecto de ejemplo…' }, async () => {
-        await runR(rs, `if (file.exists(${rString(file.replace(/\\/g, '/'))})) file.remove(${rString(file.replace(/\\/g, '/'))}); invisible(caqdas::qda_example(${rString(file.replace(/\\/g, '/'))}, user = ${rString(user())}))`);
+        await runR(rs, `if (file.exists(${rString(file.replace(/\\/g, '/'))})) file.remove(${rString(file.replace(/\\/g, '/'))}); invisible(codifica::qda_example(${rString(file.replace(/\\/g, '/'))}, user = ${rString(user())}))`);
       });
       await openWithCore(file);
     })),
@@ -443,7 +443,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
       const installed = await installedCoreVersion(rs);
       if (core && installed) {
         const st = coreStatus(installed, core.version);
-        const msg = st.state === 'ok' ? `caqdas ${installed} ya está instalado en ${rs}. ¿Reinstalarlo?` : `Este R tiene caqdas ${installed}; la extensión trae ${core.version}. ¿Instalar ${core.version}?`;
+        const msg = st.state === 'ok' ? `codifica ${installed} ya está instalado en ${rs}. ¿Reinstalarlo?` : `Este R tiene codifica ${installed}; la extensión trae ${core.version}. ¿Instalar ${core.version}?`;
         if (await vscode.window.showInformationMessage(msg, { modal: true }, 'Instalar') !== 'Instalar') return;
       }
       await installBundledCore(rs);

@@ -38,5 +38,5 @@ listo escribe una sola línea JSON en la salida estándar:
 }
 \details{
 La extensión lo lanza con
-\verb{Rscript -e "caqdas::qda_serve()"} y la variable \code{QDA_TOKEN} definida.
+\verb{Rscript -e "codifica::qda_serve()"} y la variable \code{QDA_TOKEN} definida.
 }

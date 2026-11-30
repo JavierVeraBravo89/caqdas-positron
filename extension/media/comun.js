@@ -85,7 +85,7 @@
   // ---------------------------------------------------------------- avisos
 
   const FRIENDLY = {
-    E_NOT_IMPLEMENTED: 'Esta función aún no está disponible en la versión del núcleo R que tienes instalada. Actualiza el paquete caqdas.',
+    E_NOT_IMPLEMENTED: 'Esta función aún no está disponible en la versión del núcleo R que tienes instalada. Actualiza el paquete codifica.',
     E_NO_PROJECT: 'No hay un proyecto abierto. Ábrelo o créalo desde el panel Inicio.',
     E_READ_ONLY: 'El proyecto está abierto en solo lectura (lo creó una versión más nueva del paquete).',
     E_BUSY: 'El proyecto está ocupado por otra operación. Intenta de nuevo en unos segundos.',
@@ -153,11 +153,11 @@
     if (Array.isArray(v)) return 'c(' + v.map(rLit).join(', ') + ')';
     return 'list(' + Object.entries(v).map(([k, x]) => k + ' = ' + rLit(x)).join(', ') + ')';
   }
-  /** caqdas::fn(arg = valor, ...) omitiendo los indefinidos. */
+  /** codifica::fn(arg = valor, ...) omitiendo los indefinidos. */
   function rFn(fn, args, withP) {
     const parts = withP ? ['p'] : [];
     for (const [k, v] of Object.entries(args || {})) if (v !== undefined && !(Array.isArray(v) && !v.length)) parts.push(k + ' = ' + rLit(v));
-    return 'caqdas::' + fn + '(' + parts.join(', ') + ')';
+    return 'codifica::' + fn + '(' + parts.join(', ') + ')';
   }
 
   /** Muestra la llamada de R que reproduce la vista, lista para copiar o ejecutar. */

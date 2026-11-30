@@ -77,7 +77,7 @@ export class QdaClient {
     }
     if (msg.error) {
       if (msg.error.code === -32601) {
-        throw new QdaError(NOT_IMPLEMENTED, 'Función aún no disponible en esta versión del núcleo. Actualiza el paquete caqdas para usarla.', -32601, { method });
+        throw new QdaError(NOT_IMPLEMENTED, 'Función aún no disponible en esta versión del núcleo. Actualiza el paquete codifica para usarla.', -32601, { method });
       }
       const data = msg.error.data as ErrorData | undefined;
       throw new QdaError(data?.code ?? msg.error.message ?? 'E_INTERNAL', data?.message ?? msg.error.message, msg.error.code, data?.details);

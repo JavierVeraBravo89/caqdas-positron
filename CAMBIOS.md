@@ -4,8 +4,8 @@ Una sola versión para la extensión y el paquete R. Cada entrada `## X.Y.Z` es 
 
 ## 0.1.0
 
-Primera versión que se entrega como par de instalables.
+Primera versión que se entrega como par de instalables. El paquete R se llama ahora `codifica` (antes `caqdas`, provisional) y la extensión, «Codifica»; las funciones mantienen el prefijo `qda_`.
 
 - Núcleo R: proyectos `.qda` en SQLite con migraciones; importación de texto, Word, ODT, RTF, HTML, PDF, subtítulos, planillas y libros de códigos REFI-QDA (`.qdc`); libro de códigos jerárquico; codificación de tramos, regiones de imagen e intervalos de audio y video; casos y variables; memos; frecuencias, coocurrencias, matriz, red de códigos y palabras; servidor JSON-RPC local con el contrato 0.2.
 - Extensión: interfaz sin código en Positron (inicio, fuentes, libro de códigos, memos, casos y variables, recuperar y buscar, análisis con gráficos), visor multimedia con transcripción sincronizada, simulador sin R.
-- Distribución: el `.vsix` trae el paquete R y lo instala o actualiza con un clic (comando «QDA: Instalar o actualizar el paquete R caqdas»), build reproducible con `scripts/empaquetar.sh` y CI que construye, compara bytes entre dos builds y prueba la instalación en Windows.
+- Distribución: el `.vsix` trae el paquete R y lo instala o actualiza con un clic (comando «QDA: Instalar o actualizar el paquete R codifica»), build reproducible con `scripts/empaquetar.sh` y CI que construye, compara bytes entre dos builds y prueba la instalación en Windows.

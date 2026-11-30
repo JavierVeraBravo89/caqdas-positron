@@ -115,7 +115,7 @@ image_size <- function(path) {
 # Duración y tamaño de audio y video -----------------------------------------
 
 find_ffmpeg <- function(tool = "ffmpeg") {
-  opt <- getOption(paste0("caqdas.", tool))
+  opt <- getOption(paste0("codifica.", tool))
   if (!is.null(opt)) return(if (nzchar(opt) && file.exists(opt)) opt else NULL)
   p <- Sys.which(tool)
   if (nzchar(p)) unname(p) else NULL
@@ -534,7 +534,7 @@ prepare_media <- function(con, path, kind, transcript = NA_character_, in_batch 
     info <- list(width = as.integer(wh[1]), height = as.integer(wh[2]))
   } else {
     to <- media_convert_to[ext]
-    if (!is.na(to) && isTRUE(getOption("caqdas.media_convert", TRUE))) {
+    if (!is.na(to) && isTRUE(getOption("codifica.media_convert", TRUE))) {
       conv <- convert_media(path, to)
       if (!is.null(conv)) {
         file <- conv; stored_ext <- unname(to)

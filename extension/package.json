@@ -1,7 +1,7 @@
 {
-  "name": "caqdas-positron",
-  "displayName": "CAQDAS abierto",
-  "description": "Análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
+  "name": "codifica",
+  "displayName": "Codifica",
+  "description": "Codifica: análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
   "version": "0.1.0",
   "publisher": "caqdas-abierto",
   "license": "MIT",
@@ -39,7 +39,7 @@
       },
       {
         "command": "qda.installCore",
-        "title": "Instalar o actualizar el paquete R caqdas",
+        "title": "Instalar o actualizar el paquete R codifica",
         "category": "QDA"
       },
       {

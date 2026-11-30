@@ -37,7 +37,7 @@ r_literal <- function(x) paste(deparse(x, width.cutoff = 500L, control = c("keep
 r_call <- function(fn, args) {
   args <- Filter(Negate(is.null), args)
   parts <- c("p", vapply(names(args), function(n) paste(n, "=", r_literal(args[[n]])), ""))
-  sprintf("caqdas::%s(%s)", fn, paste(parts, collapse = ", "))
+  sprintf("codifica::%s(%s)", fn, paste(parts, collapse = ", "))
 }
 
 norm_filter <- function(filter) {
@@ -433,7 +433,7 @@ network_impl <- function(con, filter = NULL, include = NULL, min_weight = NULL, 
 
 stopword_list <- function(lang) {
   if (identical(lang, "none")) return(character())
-  f <- system.file("stopwords", paste0(lang, ".txt"), package = "caqdas", mustWork = TRUE)
+  f <- system.file("stopwords", paste0(lang, ".txt"), package = "codifica", mustWork = TRUE)
   w <- readLines(f, encoding = "UTF-8", warn = FALSE)
   enc2utf8(w[nzchar(w)])
 }

@@ -71,9 +71,9 @@ describe('etapa A en el simulador', () => {
     assert.deepEqual(vars.variables.find((v) => v.name === 'Sexo')!.levels, ['F', 'M']);
     const fr = await call('analysis.frequencies', { group_by: 'none' });
     assert.deepEqual(keys(fr.rows[0]), keys(ex('analysis.frequencies').rows[0]));
-    assert.equal(fr.r_call, 'caqdas::qda_frequencies(p)');
+    assert.equal(fr.r_call, 'codifica::qda_frequencies(p)');
     const co = await call('analysis.cooccurrence', { mode: 'overlap' });
-    assert.equal(co.r_call, 'caqdas::qda_cooccurrence(p)');
+    assert.equal(co.r_call, 'codifica::qda_cooccurrence(p)');
   });
 
   test('casos y variables: crear, asignar, valores, cambio de tipo, borrar', async () => {
@@ -122,7 +122,7 @@ describe('etapa A en el simulador', () => {
     const bySrc = await call('analysis.frequencies', { group_by: 'source', filter: { code_guids: [olvido.guid] } });
     assert.ok(bySrc.rows.every((r) => r.code_guid === olvido.guid && r.group_label));
     assert.equal(bySrc.rows.reduce((a, r) => a + r.n_codings, 0), fr.rows.find((r) => r.code_guid === olvido.guid)!.n_codings);
-    assert.match(bySrc.r_call!, /^caqdas::qda_frequencies\(p, filter = list\(code_guids = c\("[0-9a-f-]+"\)\), group_by = "source"\)$/);
+    assert.match(bySrc.r_call!, /^codifica::qda_frequencies\(p, filter = list\(code_guids = c\("[0-9a-f-]+"\)\), group_by = "source"\)$/);
     const sexo = (await call('variable.list', {})).variables.find((v) => v.name === 'Sexo')!;
     const byVar = await call('analysis.frequencies', { group_by: 'variable', variable_guid: sexo.guid });
     assert.ok(byVar.rows.some((r) => r.group_key === 'NA' && r.group_label === '(sin valor)'), 'X01 no tiene caso');
@@ -138,7 +138,7 @@ describe('etapa A en el simulador', () => {
     }
     const near = await call('analysis.cooccurrence', { mode: 'proximity', distance: 100 });
     assert.ok(near.cells.reduce((a, x) => a + x.n, 0) >= co.cells.reduce((a, x) => a + x.n, 0));
-    assert.equal(near.r_call, 'caqdas::qda_cooccurrence(p, mode = "proximity")');
+    assert.equal(near.r_call, 'codifica::qda_cooccurrence(p, mode = "proximity")');
     await call('analysis.cooccurrence', { mode: 'same_case' });
 
     const mx = await call('analysis.matrix', { columns: 'source' });
@@ -271,7 +271,7 @@ describe('etapa A en el simulador', () => {
 
 describe('rCall', () => {
   test('omite los valores por omisión y escribe literales de R', () => {
-    assert.equal(rCall('qda_words', { scope: 'sources', top: 20, extra_stopwords: ['a"b'] }, { scope: 'sources', top: 100 }), 'caqdas::qda_words(p, top = 20, extra_stopwords = c("a\\"b"))');
-    assert.equal(rCall('qda_matrix', { filter: {}, columns: 'case', x: true }), 'caqdas::qda_matrix(p, columns = "case", x = TRUE)');
+    assert.equal(rCall('qda_words', { scope: 'sources', top: 20, extra_stopwords: ['a"b'] }, { scope: 'sources', top: 100 }), 'codifica::qda_words(p, top = 20, extra_stopwords = c("a\\"b"))');
+    assert.equal(rCall('qda_matrix', { filter: {}, columns: 'case', x: true }), 'codifica::qda_matrix(p, columns = "case", x = TRUE)');
   });
 });

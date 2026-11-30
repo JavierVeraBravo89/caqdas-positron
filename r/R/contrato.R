@@ -1,6 +1,6 @@
 # Contrato OpenRPC: carga, validación con JSON Schema y despacho (N11).
 
-contract_path <- function() system.file("contract", "qda-rpc.openrpc.json", package = "caqdas", mustWork = TRUE)
+contract_path <- function() system.file("contract", "qda-rpc.openrpc.json", package = "codifica", mustWork = TRUE)
 
 #' Contrato OpenRPC del paquete
 #' @return El documento OpenRPC como lista.

@@ -1,10 +1,10 @@
 dump_all <- function(f) {
   con <- DBI::dbConnect(RSQLite::SQLite(), f, flags = RSQLite::SQLITE_RO)
   withr::defer(DBI::dbDisconnect(con))
-  tabs <- caqdas:::export_tables(con)
-  out <- lapply(tabs, function(t) caqdas:::read_table_sorted(con, t))
+  tabs <- codifica:::export_tables(con)
+  out <- lapply(tabs, function(t) codifica:::read_table_sorted(con, t))
   names(out) <- tabs
-  out$user_version <- caqdas:::schema_version(con)
+  out$user_version <- codifica:::schema_version(con)
   out
 }
 

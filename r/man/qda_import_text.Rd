@@ -27,7 +27,7 @@ Lista con \code{imported} (tabla de fuentes importadas), \code{skipped}
 Importa texto plano, Markdown, Word (\code{.docx}), OpenDocument (\code{.odt}), RTF,
 HTML, PDF con capa de texto y subtítulos (\code{.srt}, \code{.vtt}). Word, ODT, RTF
 y HTML se convierten con Pandoc (el que trae Quarto en Positron, o el que
-indique \code{options(caqdas.pandoc = ...)}); PDF, con el paquete 'pdftools'.
+indique \code{options(codifica.pandoc = ...)}); PDF, con el paquete 'pdftools'.
 El texto se guarda en forma canónica (UTF-8, saltos LF, sin BOM) junto con
 su \code{sha256}; el archivo original se guarda tal cual.
 }

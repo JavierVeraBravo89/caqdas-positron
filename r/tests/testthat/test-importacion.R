@@ -1,6 +1,6 @@
 fixture <- function(name) testthat::test_path("fixtures", name)
 
-skip_if_no_pandoc <- function() skip_if(is.null(caqdas:::find_pandoc()), "sin Pandoc")
+skip_if_no_pandoc <- function() skip_if(is.null(codifica:::find_pandoc()), "sin Pandoc")
 
 local_pdf <- function(lines, env = parent.frame()) {
   f <- withr::local_tempfile(fileext = ".pdf", .local_envir = env)
@@ -14,7 +14,7 @@ local_pdf <- function(lines, env = parent.frame()) {
 }
 
 test_that("el formato se deduce de la extensi\u00f3n o se fuerza", {
-  rf <- caqdas:::resolve_format
+  rf <- codifica:::resolve_format
   expect_equal(rf("a.DOCX"), "docx")
   expect_equal(rf("a.htm"), "html")
   expect_equal(rf("sin_extension"), "txt")
@@ -48,12 +48,12 @@ test_that("Word, ODT, RTF y HTML se convierten con Pandoc", {
 
 test_that("sin Pandoc la respuesta es E_MISSING_DEPENDENCY y no se escribe nada", {
   local_empty_project()
-  withr::local_options(caqdas.pandoc = NULL)
+  withr::local_options(codifica.pandoc = NULL)
   withr::local_envvar(QDA_PANDOC = "", RSTUDIO_PANDOC = "", QUARTO_PATH = "", PATH = "")
-  st <- caqdas:::.qda
+  st <- codifica:::.qda
   st$pandoc <- NULL
   withr::defer(st$pandoc <- NULL)
-  local_mocked_bindings(pandoc_candidates = function() character(), .package = "caqdas")
+  local_mocked_bindings(pandoc_candidates = function() character(), .package = "codifica")
   txt <- withr::local_tempfile(fileext = ".txt"); writeLines("hola", txt)
   e <- tryCatch(qda_import_text(c(txt, fixture("entrevista.docx"))), error = identity)
   expect_s3_class(e, "E_MISSING_DEPENDENCY")
@@ -71,7 +71,7 @@ test_that("Pandoc se busca en el Quarto que trae Positron", {
   dir.create(file.path(root, "bin", "tools", "x86_64"), recursive = TRUE)
   file.create(file.path(root, "bin", "tools", "x86_64", exe))
   withr::local_envvar(QUARTO_PATH = file.path(root, "bin", "quarto"))
-  expect_true(file.path(root, "bin", "tools", "x86_64", exe) %in% caqdas:::pandoc_candidates())
+  expect_true(file.path(root, "bin", "tools", "x86_64", exe) %in% codifica:::pandoc_candidates())
 })
 
 test_that("PDF con texto se importa; sin texto es E_EMPTY_IMPORT", {
@@ -94,7 +94,7 @@ test_that("PDF con texto se importa; sin texto es E_EMPTY_IMPORT", {
 
 test_that("sin pdftools la respuesta es E_MISSING_DEPENDENCY", {
   local_empty_project()
-  withr::local_options(caqdas.has_pkg = function(p) p != "pdftools")
+  withr::local_options(codifica.has_pkg = function(p) p != "pdftools")
   f <- withr::local_tempfile(fileext = ".pdf"); writeLines("x", f)
   e <- tryCatch(qda_import_text(f), error = identity)
   expect_s3_class(e, "E_MISSING_DEPENDENCY")
@@ -353,6 +353,6 @@ test_that("codebook.importQdc rechaza lo que no es un libro de c\u00f3digos", {
   h <- withr::local_tempfile(fileext = ".qdc")
   writeLines('<CodeBook xmlns="urn:QDA-XML:codebook:1.0"><Codes/></CodeBook>', h)
   expect_error(qda_codebook_import(h), class = "E_EMPTY_IMPORT")
-  withr::local_options(caqdas.has_pkg = function(p) p != "xml2")
+  withr::local_options(codifica.has_pkg = function(p) p != "xml2")
   expect_error(qda_codebook_import(h), class = "E_MISSING_DEPENDENCY")
 })

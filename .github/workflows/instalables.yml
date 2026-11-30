@@ -57,7 +57,7 @@ jobs:
       - name: Pruebas de la extensión con el núcleo instalado
         working-directory: extension
         run: |
-          R CMD INSTALL ../dist/caqdas_${{ steps.v.outputs.version }}.tar.gz
+          R CMD INSTALL ../dist/codifica_${{ steps.v.outputs.version }}.tar.gz
           npm test
       - uses: actions/upload-artifact@v4
         with:
@@ -134,7 +134,7 @@ jobs:
         working-directory: extension
         shell: bash
         run: |
-          Rscript -e "quit(status = !requireNamespace('caqdas', quietly = TRUE))"
+          Rscript -e "quit(status = !requireNamespace('codifica', quietly = TRUE))"
           node --test out/test/core.test.js
 
   borrador-release:
@@ -155,4 +155,4 @@ jobs:
         run: |
           v="${{ needs.construir.outputs.version }}"
           awk -v v="$v" '$0 ~ "^## " v {f=1; next} /^## /{f=0} f' CAMBIOS.md > notas.md
-          gh release create "v$v" dist/* --draft --title "CAQDAS abierto $v" --notes-file notas.md
+          gh release create "v$v" dist/* --draft --title "Codifica $v" --notes-file notas.md

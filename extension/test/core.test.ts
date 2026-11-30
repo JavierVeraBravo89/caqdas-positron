@@ -1,7 +1,7 @@
 /**
  * De punta a punta con el núcleo R real: crea el proyecto de ejemplo, lanza
  * qda_serve(), codifica un emoji y comprueba qda_sync(). Se omite si no hay
- * Rscript con el paquete caqdas instalado.
+ * Rscript con el paquete codifica instalado.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,11 +14,11 @@ import { PositionMap } from '../src/positions';
 import { QdaClient } from '../src/rpc/client';
 
 const rs = findRscript(process.env.QDA_RSCRIPT);
-const hasCaqdas = !!rs && spawnSync(rs, ['-e', 'quit(status = !requireNamespace("caqdas", quietly = TRUE))']).status === 0;
+const hasCaqdas = !!rs && spawnSync(rs, ['-e', 'quit(status = !requireNamespace("codifica", quietly = TRUE))']).status === 0;
 
-test('núcleo R real: abrir, codificar y sincronizar', { skip: !hasCaqdas && 'sin Rscript con caqdas' }, async () => {
+test('núcleo R real: abrir, codificar y sincronizar', { skip: !hasCaqdas && 'sin Rscript con codifica' }, async () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qda-')), 'ref.qda').replace(/\\/g, '/');
-  await runR(rs!, `invisible(caqdas::qda_example(${rString(file)}, user = "Prueba"))`);
+  await runR(rs!, `invisible(codifica::qda_example(${rString(file)}, user = "Prueba"))`);
   const core = await startCore(rs!);
   try {
     const c = new QdaClient({ baseUrl: core.url, token: core.token });
@@ -33,7 +33,7 @@ test('núcleo R real: abrir, codificar y sincronizar', { skip: !hasCaqdas && 'si
     await c.call('coding.add', { source_guid: x01.guid, start: m.toCodepoint(u), end: m.toCodepoint(u + 2, 'end'), code_guid: code.guid });
     const seg = (await c.call('segments.query', { code_guids: [code.guid], source_guids: [x01.guid] })).segments;
     assert.deepEqual(seg.map((s) => s.text), ['😀']);
-    const n = await runR(rs!, `caqdas::qda_sync(${rString(file)}); cat(nrow(segmentos))`);
+    const n = await runR(rs!, `codifica::qda_sync(${rString(file)}); cat(nrow(segmentos))`);
     assert.equal(n.trim(), '27');
   } finally {
     core.stop();

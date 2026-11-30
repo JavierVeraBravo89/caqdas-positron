@@ -42,12 +42,12 @@ missing_dependency <- function(what, needed_for, install) {
             list(dependency = what, needed_for = needed_for, install = install))
 }
 
-# Pandoc: opción caqdas.pandoc, variables de entorno, PATH y el Quarto que
+# Pandoc: opción codifica.pandoc, variables de entorno, PATH y el Quarto que
 # trae Positron (o uno instalado aparte).
 pandoc_candidates <- function() {
   exe <- if (.Platform$OS.type == "windows") "pandoc.exe" else "pandoc"
   quarto_exe <- if (.Platform$OS.type == "windows") "quarto.exe" else "quarto"
-  out <- c(getOption("caqdas.pandoc"), Sys.getenv("QDA_PANDOC"), Sys.getenv("RSTUDIO_PANDOC"))
+  out <- c(getOption("codifica.pandoc"), Sys.getenv("QDA_PANDOC"), Sys.getenv("RSTUDIO_PANDOC"))
   out <- c(out, Sys.which("pandoc"))
   quarto_bins <- c(Sys.getenv("QUARTO_PATH"), Sys.which("quarto"))
   roots <- character()
@@ -92,12 +92,12 @@ require_pandoc <- function(fmt) {
   if (is.null(p))
     missing_dependency("Pandoc", toupper(fmt),
       paste("Positron lo trae con Quarto; si no lo encuentra, instale Quarto (https://quarto.org)",
-            "o Pandoc (https://pandoc.org) e indique su ruta con options(caqdas.pandoc = ...)."))
+            "o Pandoc (https://pandoc.org) e indique su ruta con options(codifica.pandoc = ...)."))
   p
 }
 
 has_pkg <- function(pkg) {
-  f <- getOption("caqdas.has_pkg")
+  f <- getOption("codifica.has_pkg")
   if (is.function(f)) return(isTRUE(f(pkg)))
   requireNamespace(pkg, quietly = TRUE)
 }
@@ -719,7 +719,7 @@ qda_codebook_export <- function(path) {
     qda_abort("E_NOT_FOUND", sprintf("No existe la carpeta '%s'", dirname(path)), list(path = path))
   df <- codes_df(p$con)
   lines <- c("<?xml version=\"1.0\" encoding=\"utf-8\"?>",
-             sprintf("<CodeBook xmlns=\"%s\" origin=\"caqdas %s\">", qdc_ns, pkg_version()),
+             sprintf("<CodeBook xmlns=\"%s\" origin=\"codifica %s\">", qdc_ns, pkg_version()),
              "  <Codes>")
   emit <- function(parent, depth) {
     idx <- which(if (is.null(parent)) is.na(df$parent_guid) else (!is.na(df$parent_guid) & df$parent_guid == parent))

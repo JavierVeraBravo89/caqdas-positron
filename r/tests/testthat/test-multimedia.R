@@ -22,10 +22,10 @@ test_that("se leen ancho y alto de PNG, JPEG, GIF, WebP y BMP", {
     f <- file.path(d, paste0("x.", ext))
     system2("convert", c("-size", "37x21", "xc:red", f))
     skip_if(!file.exists(f), paste("ImageMagick sin", ext))
-    expect_equal(caqdas:::image_size(f), c(37, 21), info = ext)
+    expect_equal(codifica:::image_size(f), c(37, 21), info = ext)
   }
   writeLines("no es imagen", file.path(d, "y.png"))
-  expect_null(caqdas:::image_size(file.path(d, "y.png")))
+  expect_null(codifica:::image_size(file.path(d, "y.png")))
 })
 
 test_that("importar un audio con su VTT deja la transcripción y los puntos de sincronización", {
@@ -44,7 +44,7 @@ test_that("importar un audio con su VTT deja la transcripción y los puntos de s
   info <- qda_source_media(m$aud)
   expect_equal(info$duration_ms, 12000L)
   expect_true(file.exists(info$path))
-  expect_equal(info$sha256, caqdas:::file_sha256(media_file("M02-entrevista.wav")))
+  expect_equal(info$sha256, codifica:::file_sha256(media_file("M02-entrevista.wav")))
   img <- qda_source_media(m$img)
   expect_equal(c(img$width, img$height), c(240L, 160L))
   expect_equal(img$mime, "image/png")
@@ -142,7 +142,7 @@ test_that("la tabla de segmentos describe regiones e intervalos con su trozo de 
   kinds <- vapply(rows, function(r) r$kind %||% "text", "")
   expect_setequal(kinds, c("region", "time"))
   expect_equal(rows[[which(kinds == "time")]]$time, list(start_ms = 3600L, end_ms = 7900L))
-  for (r in rows) expect_identical(caqdas:::json_validate(r, list(`$ref` = "#/components/schemas/SegmentRow")), character())
+  for (r in rows) expect_identical(codifica:::json_validate(r, list(`$ref` = "#/components/schemas/SegmentRow")), character())
 })
 
 test_that("guardar puntos de sincronización valida el orden y el largo", {
@@ -162,10 +162,10 @@ test_that("guardar puntos de sincronización valida el orden y el largo", {
 
 test_that("de tiempo a texto: cada punto abre un trozo que dura hasta el siguiente", {
   pts <- data.frame(position = c(0L, 10L, 20L), ms = c(0L, 1000L, 2000L))
-  expect_equal(caqdas:::time_to_text(pts, 30L, 1000L, 2000L), c(10L, 20L))
-  expect_equal(caqdas:::time_to_text(pts, 30L, 500L, 1500L), c(0L, 20L))
-  expect_equal(caqdas:::time_to_text(pts, 30L, 2500L, 9000L), c(20L, 30L))
-  expect_equal(caqdas:::time_to_text(pts[0, ], 30L, 0L, 10L), c(0L, 0L))
+  expect_equal(codifica:::time_to_text(pts, 30L, 1000L, 2000L), c(10L, 20L))
+  expect_equal(codifica:::time_to_text(pts, 30L, 500L, 1500L), c(0L, 20L))
+  expect_equal(codifica:::time_to_text(pts, 30L, 2500L, 9000L), c(20L, 30L))
+  expect_equal(codifica:::time_to_text(pts[0, ], 30L, 0L, 10L), c(0L, 0L))
 })
 
 test_that("los análisis cuentan regiones e intervalos", {
@@ -203,12 +203,12 @@ test_that("un proyecto de esquema 1 migra con sus codificaciones como tramos de 
   f <- withr::local_tempfile(fileext = ".qda")
   file.copy(test_path("fixtures", "referencia-v1.qda"), f)
   local_ref_project()
-  before <- qda_segments()[, caqdas:::segment_columns]
+  before <- qda_segments()[, codifica:::segment_columns]
   before$coding_guid <- before$selection_guid <- before$source_guid <- before$code_guid <- before$created_at <- NULL
   qda_close()
   qda_open(f, "Ana")
   withr::defer(qda_close())
-  expect_equal(qda_project()$schema_version, caqdas:::latest_schema_version())
+  expect_equal(qda_project()$schema_version, codifica:::latest_schema_version())
   after <- qda_segments()
   expect_equal(nrow(after), 26L)
   expect_equal(after[, names(before)], before)

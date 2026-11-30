@@ -1,3 +1,3 @@
-# CAQDAS abierto para Positron
+# Codifica para Positron
 
 Ver [LEEME.md](LEEME.md).

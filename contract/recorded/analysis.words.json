@@ -65,7 +65,7 @@
         }
       ],
       "n_tokens": 285,
-      "r_call": "caqdas::qda_words(p, top = 10)"
+      "r_call": "codifica::qda_words(p, top = 10)"
     }
   }
 }

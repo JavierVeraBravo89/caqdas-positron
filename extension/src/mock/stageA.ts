@@ -47,7 +47,7 @@ export function rLiteral(v: unknown): string {
   return `list(${Object.entries(v as object).map(([k, x]) => `${k} = ${rLiteral(x)}`).join(', ')})`;
 }
 
-/** caqdas::fn(p, arg = valor, ...) con los argumentos que no son los de por omisión. */
+/** codifica::fn(p, arg = valor, ...) con los argumentos que no son los de por omisión. */
 export function rCall(fn: string, args: Record<string, unknown>, defaults: Record<string, unknown> = {}): string {
   const parts = ['p'];
   for (const [k, v] of Object.entries(args)) {
@@ -56,7 +56,7 @@ export function rCall(fn: string, args: Record<string, unknown>, defaults: Recor
     if (JSON.stringify(v) === JSON.stringify(defaults[k])) continue;
     parts.push(`${k} = ${rLiteral(v)}`);
   }
-  return `caqdas::${fn}(${parts.join(', ')})`;
+  return `codifica::${fn}(${parts.join(', ')})`;
 }
 
 const round = (x: number, d = 2) => Math.round(x * 10 ** d) / 10 ** d;

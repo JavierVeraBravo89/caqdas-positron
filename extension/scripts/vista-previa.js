@@ -49,7 +49,7 @@ async function main() {
   const host = async (name, a) => {
     log.push({ name, a });
     switch (name) {
-      case 'context': return { connected: true, project: opened.project, mock: true, rPrefix: "p <- caqdas::qda_open('mi-proyecto.qda', user = 'Javier')", sessionSync: false };
+      case 'context': return { connected: true, project: opened.project, mock: true, rPrefix: "p <- codifica::qda_open('mi-proyecto.qda', user = 'Javier')", sessionSync: false };
       case 'saveFile': return path.join(tmp, a.defaultName || 'archivo');
       case 'prompt': return 'Caso de prueba';
       case 'confirm': return true;

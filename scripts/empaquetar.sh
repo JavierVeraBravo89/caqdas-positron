@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Construye los dos instalables en dist/:
-#   caqdas_<versión>.tar.gz           paquete R (fuente)
-#   caqdas-positron-<versión>.vsix    extensión, con el paquete R adentro
+#   codifica_<versión>.tar.gz           paquete R (fuente)
+#   codifica-<versión>.vsix    extensión, con el paquete R adentro
 #   SHA256SUMS                        sumas de verificación
 #
 # Uso: scripts/empaquetar.sh [--sin-check]
@@ -30,15 +30,15 @@ trap 'rm -rf "$tmp"' EXIT
 
 echo "== Paquete R $version"
 (cd "$tmp" && R CMD build --no-manual "$raiz/r")
-tarball="caqdas_${version}.tar.gz"
+tarball="codifica_${version}.tar.gz"
 # R CMD build escribe la fecha de hoy en «Packaged:» y en las fechas de los
 # archivos; se fijan a SOURCE_DATE_EPOCH y se rearma el tar de forma estable.
 mkdir "$tmp/x"
 tar -xzf "$tmp/$tarball" -C "$tmp/x"
 fecha="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %H:%M:%S UTC')"
-sed -i "s/^Packaged: .*/Packaged: $fecha; caqdas/" "$tmp/x/caqdas/DESCRIPTION"
+sed -i "s/^Packaged: .*/Packaged: $fecha; codifica/" "$tmp/x/codifica/DESCRIPTION"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" \
-    --format=ustar -C "$tmp/x" -cf - caqdas | gzip -9n > "$dist/$tarball"
+    --format=ustar -C "$tmp/x" -cf - codifica | gzip -9n > "$dist/$tarball"
 
 if [[ $check == 1 ]]; then
   echo "== R CMD check"
@@ -54,9 +54,9 @@ QDA_REQUIRE_CORE=1 node scripts/copiar-nucleo.js
 # vsce guarda en el .vsix la fecha de cada archivo; se fijan todas.
 find . -path ./node_modules -prune -o -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 npx --no-install vsce package --no-dependencies
-mv "caqdas-positron-${version}.vsix" "$dist/"
+mv "codifica-${version}.vsix" "$dist/"
 
 cd "$dist"
-sha256sum "$tarball" "caqdas-positron-${version}.vsix" > SHA256SUMS
+sha256sum "$tarball" "codifica-${version}.vsix" > SHA256SUMS
 cat SHA256SUMS
 echo "Listo: $dist"

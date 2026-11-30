@@ -1,5 +1,5 @@
 /**
- * Instalación del paquete R `caqdas` desde la extensión (fase 3).
+ * Instalación del paquete R `codifica` desde la extensión (fase 3).
  *
  * El .vsix trae el tarball fuente del paquete en `r-pkg/`, con un
  * `manifest.json` que dice su versión y sus dependencias (lo escribe
@@ -59,9 +59,9 @@ export function coreStatus(installed: string | undefined, bundled: string): Core
   return { state: 'ok', installed };
 }
 
-/** Versión de caqdas instalada en ese R, o undefined si no está. */
+/** Versión de codifica instalada en ese R, o undefined si no está. */
 export async function installedCoreVersion(rscript: string): Promise<string | undefined> {
-  const out = await runRScript(rscript, 'v <- tryCatch(as.character(utils::packageVersion("caqdas")), error = function(e) ""); cat("QDA_VERSION=", v, "\\n", sep = "")', 60_000);
+  const out = await runRScript(rscript, 'v <- tryCatch(as.character(utils::packageVersion("codifica")), error = function(e) ""); cat("QDA_VERSION=", v, "\\n", sep = "")', 60_000);
   const m = /QDA_VERSION=(\S*)/.exec(out);
   return m && m[1] ? m[1] : undefined;
 }
@@ -86,8 +86,8 @@ export function installCode(core: BundledCore): string {
     'falta <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]',
     'if (length(falta)) stop("No se pudieron instalar: ", paste(falta, collapse = ", "))',
     `utils::install.packages(${tarball}, lib = lib, repos = NULL, type = "source")`,
-    'v <- tryCatch(as.character(utils::packageVersion("caqdas", lib.loc = lib)), error = function(e) "")',
-    `if (v != ${rString(core.version)}) stop("caqdas no quedó instalado (versión encontrada: ", v, ")")`,
+    'v <- tryCatch(as.character(utils::packageVersion("codifica", lib.loc = lib)), error = function(e) "")',
+    `if (v != ${rString(core.version)}) stop("codifica no quedó instalado (versión encontrada: ", v, ")")`,
     'cat("QDA_INSTALLED=", v, "\\n", sep = "")',
   ].join('\n');
 }

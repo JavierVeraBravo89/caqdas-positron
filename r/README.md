@@ -1,6 +1,6 @@
-# caqdas: núcleo R
+# codifica: núcleo R
 
-Paquete R del CAQDAS abierto. Guarda cada proyecto en un archivo SQLite con el esquema v0 (`inst/migraciones/001-esquema-inicial.sql`), y atiende a la extensión de Positron con el contrato de `../contract/`. El nombre `caqdas` y el prefijo `qda_` son provisionales.
+Paquete R del CAQDAS abierto. Guarda cada proyecto en un archivo SQLite con el esquema v0 (`inst/migraciones/001-esquema-inicial.sql`), y atiende a la extensión de Positron con el contrato de `../contract/`. Las funciones llevan el prefijo `qda_`.
 
 ## Instalación
 
@@ -8,7 +8,7 @@ La extensión de Positron trae este paquete y lo instala con un clic. A mano:
 
 ```r
 install.packages(c("DBI", "RSQLite", "jsonlite", "httpuv", "openssl", "blob", "uuid"))
-install.packages("caqdas_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("codifica_0.1.0.tar.gz", repos = NULL, type = "source")
 ```
 
 El tarball se construye con `scripts/empaquetar.sh` desde la raíz del repositorio. La versión la fija `node scripts/version.js`, que la mantiene igual a la de la extensión.
@@ -16,7 +16,7 @@ El tarball se construye con `scripts/empaquetar.sh` desde la raíz del repositor
 ## Uso desde R
 
 ```r
-library(caqdas)
+library(codifica)
 qda_open("estudio.qda", user = "Javier")
 segmentos <- qda_segments()
 ```
@@ -52,7 +52,7 @@ Para probar sin datos propios, `qda_example("referencia.qda")` crea el proyecto 
 
 ## Importación (contrato 0.2, etapa A)
 
-- Word, ODT, RTF y HTML pasan por Pandoc. El núcleo lo busca en `options(caqdas.pandoc)`, `QDA_PANDOC`, `RSTUDIO_PANDOC`, el `PATH` y el Quarto que trae Positron (`<Positron>/resources/app/quarto/bin/tools/`), o el de `QUARTO_PATH`. PDF usa `pdftools`; Excel, `readxl`; `.qdc`, `xml2` (los tres en Suggests).
+- Word, ODT, RTF y HTML pasan por Pandoc. El núcleo lo busca en `options(codifica.pandoc)`, `QDA_PANDOC`, `RSTUDIO_PANDOC`, el `PATH` y el Quarto que trae Positron (`<Positron>/resources/app/quarto/bin/tools/`), o el de `QUARTO_PATH`. PDF usa `pdftools`; Excel, `readxl`; `.qdc`, `xml2` (los tres en Suggests).
 - Si falta una dependencia, la respuesta es `E_MISSING_DEPENDENCY` (-32012) con `details.dependency`, `details.needed_for` y `details.install`, y no se importa ningún archivo del lote.
 - Un archivo de formato desconocido o ilegible queda en `skipped` con su motivo en `source.import`, y da `E_UNSUPPORTED_FORMAT` (-32010) en `source.importPreview`. Un PDF sin capa de texto (escaneo) da `E_EMPTY_IMPORT` (-32011) en la vista previa y queda omitido en la importación.
 - Subtítulos: una intervención por párrafo y `<v Nombre>` de VTT queda como «Nombre: texto». Importados solos son texto; junto a un audio o video, son su transcripción sincronizada (ver «Multimedia»).
@@ -70,7 +70,7 @@ Para probar sin datos propios, `qda_example("referencia.qda")` crea el proyecto 
 | `qda_media_dir(path)` | Carpeta de medios del proyecto | (solo R) |
 
 - Los archivos se copian a la carpeta `<proyecto>.qda-media/` junto al `.qda` (por ejemplo `estudio.qda-media/`), con el nombre `<guid>.<ext>`. Para mover el proyecto hay que llevar las dos cosas. Un archivo con la misma huella que otro ya importado se omite.
-- MP4, M4V y MOV se convierten a WebM (VP9 y Opus) y M4A y AAC a Ogg, porque Positron no trae los códecs H.264 ni AAC. La conversión usa el paquete `av` (Suggests) o `ffmpeg` del `PATH`; sin ninguno, el archivo se importa tal cual con un aviso. El original queda como `<guid>.original.<ext>`. `options(caqdas.media_convert = FALSE)` la desactiva.
+- MP4, M4V y MOV se convierten a WebM (VP9 y Opus) y M4A y AAC a Ogg, porque Positron no trae los códecs H.264 ni AAC. La conversión usa el paquete `av` (Suggests) o `ffmpeg` del `PATH`; sin ninguno, el archivo se importa tal cual con un aviso. El original queda como `<guid>.original.<ext>`. `options(codifica.media_convert = FALSE)` la desactiva.
 - Transcripción: un archivo de texto del mismo lote con el mismo nombre (entrevista.mp4 y entrevista.vtt), o un `.vtt`/`.srt` con el mismo nombre en la misma carpeta, pasa a ser el texto de la fuente de audio o video, y se codifica como cualquier texto. El inicio de cada subtítulo queda como marca de tiempo, más una al final. Una transcripción sin tiempos (.docx, .txt) entra sin marcas, que se pueden poner a mano en el visor.
 - TIFF, HEIC, SVG, AVI, WMV, MKV y WMA quedan en `skipped` con el motivo y el formato al que convertirlos.
 - Segmentos y análisis: una región se lee como «[región W × H en (x, y)]» y un intervalo como «[m:ss – m:ss]» seguido del trozo de transcripción que cubre. En coocurrencias, dos intervalos se cruzan por tiempo y dos regiones por área; un intervalo se cruza con texto codificado por medio de las marcas de tiempo.
@@ -85,7 +85,7 @@ Para probar sin datos propios, `qda_example("referencia.qda")` crea el proyecto 
 - `coding.add` repetido (mismo tramo, código y codificador) da `E_CONFLICT` con `details.coding_guid`; con `guid` propuesto ya existente e igual, devuelve lo existente sin escribir.
 - `project.changes` da `full_reload: true` solo si `since` es mayor que la revisión actual.
 - `segments.query` filtra por código exacto (sin subcódigos); `users` acepta GUID o nombre; `text` no distingue mayúsculas.
-- Análisis: la unidad es la codificación vigente. Con `include_descendants` (por omisión `TRUE`) cada código suma las de sus subcódigos, y la coocurrencia omite los pares padre-hijo. Las funciones `qda_frequencies()` a `qda_export()` reciben el proyecto como primer argumento `p` (`NULL` = el abierto, una ruta o el resultado de `qda_open()`), no escriben y no cambian la revisión. Cada resultado trae `r_call`, la llamada que lo reproduce (`caqdas::qda_frequencies(p, group_by = "source")`).
+- Análisis: la unidad es la codificación vigente. Con `include_descendants` (por omisión `TRUE`) cada código suma las de sus subcódigos, y la coocurrencia omite los pares padre-hijo. Las funciones `qda_frequencies()` a `qda_export()` reciben el proyecto como primer argumento `p` (`NULL` = el abierto, una ruta o el resultado de `qda_open()`), no escriben y no cambian la revisión. Cada resultado trae `r_call`, la llamada que lo reproduce (`codifica::qda_frequencies(p, group_by = "source")`).
 - Agrupar o cruzar por variable: el valor de un tramo sale de su fuente y de sus casos; los tramos sin valor van con clave `"NA"` y etiqueta `"(sin valor)"`.
 - Variables: los valores se guardan como texto (`TRUE`/`FALSE`, punto decimal, ISO 8601). Cambiar el tipo convierte o falla con `E_VALIDATION` sin tocar nada. Borrar una variable renombra la fila a `<nombre> [borrada <guid>]` para liberar el nombre.
 - `analysis.export` escribe CSV UTF-8 con BOM (Excel lo abre bien) o `.xlsx` con 'writexl' u 'openxlsx'; sin ellos da `E_MISSING_DEPENDENCY`. Una ruta relativa se toma desde la carpeta del proyecto.
@@ -97,7 +97,7 @@ Para probar sin datos propios, `qda_example("referencia.qda")` crea el proyecto 
 La extensión lo lanza con `QDA_TOKEN` (16 caracteres o más) en el entorno:
 
 ```sh
-Rscript -e "caqdas::qda_serve()"
+Rscript -e "codifica::qda_serve()"
 ```
 
 Escucha solo en `127.0.0.1`, en un puerto libre al azar, y escribe una línea en la salida estándar al quedar listo:
@@ -113,7 +113,7 @@ Atiende `POST /rpc` con `Authorization: Bearer <QDA_TOKEN>` y exige la cabecera 
 ```sh
 R CMD INSTALL r
 Rscript -e 'testthat::test_local("r")'   # incluye las pruebas contra ../contract y ../referencia
-R CMD check --no-manual caqdas_*.tar.gz  # NOT_CRAN=true para incluir la prueba del servidor HTTP
+R CMD check --no-manual codifica_*.tar.gz  # NOT_CRAN=true para incluir la prueba del servidor HTTP
 ```
 
-Si cambia algo que afecta las respuestas, regenerar las grabaciones desde la raíz del repositorio con `Rscript -e 'caqdas::qda_record_responses("contract/recorded")'`; una prueba falla si quedan desactualizadas.
+Si cambia algo que afecta las respuestas, regenerar las grabaciones desde la raíz del repositorio con `Rscript -e 'codifica::qda_record_responses("contract/recorded")'`; una prueba falla si quedan desactualizadas.

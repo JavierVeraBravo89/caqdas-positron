@@ -1,13 +1,13 @@
-# CAQDAS abierto para R y Positron
+# Codifica: análisis cualitativo abierto para R y Positron
 
-Programa abierto de análisis cualitativo de datos (CAQDAS) que funciona dentro de [Positron](https://positron.posit.co/). Se importan entrevistas, documentos, planillas, imágenes, audio y video; se codifican con el mouse; y los resultados quedan como tablas de R para seguir analizando con código, si se quiere.
+Codifica es un programa abierto de análisis cualitativo de datos (CAQDAS) que funciona dentro de [Positron](https://positron.posit.co/). Se importan entrevistas, documentos, planillas, imágenes, audio y video; se codifican con el mouse; y los resultados quedan como tablas de R para seguir analizando con código, si se quiere.
 
 Tiene dos partes que se instalan juntas:
 
 | Parte | Carpeta | Qué hace |
 | --- | --- | --- |
 | Extensión de Positron | [`extension/`](extension/LEEME.md) | La interfaz: paneles, visor de fuentes, codificación, análisis y gráficos, sin escribir código |
-| Paquete R `caqdas` | [`r/`](r/README.md) | El núcleo: guarda cada proyecto en un archivo `.qda` (SQLite), importa formatos, calcula los análisis y atiende a la extensión |
+| Paquete R `codifica` | [`r/`](r/README.md) | El núcleo: guarda cada proyecto en un archivo `.qda` (SQLite), importa formatos, calcula los análisis y atiende a la extensión |
 
 La extensión y el paquete se comunican por el contrato de [`contract/`](contract/LEEME.md) (JSON-RPC 2.0 sobre HTTP local, solo en tu computador).
 
@@ -16,12 +16,12 @@ La extensión y el paquete se comunican por el contrato de [`contract/`](contrac
 Necesitas [R](https://cran.r-project.org/) 4.1 o más nuevo y Positron.
 
 1. Descarga los dos archivos de la versión (por ahora se entregan a mano o desde la pestaña *Actions* del repositorio, artefacto `instalables-<versión>`):
-   - `caqdas-positron-<versión>.vsix`, la extensión, que ya trae el paquete R adentro;
-   - `caqdas_<versión>.tar.gz`, el paquete R por separado, por si quieres instalarlo a mano.
+   - `codifica-<versión>.vsix`, la extensión, que ya trae el paquete R adentro;
+   - `codifica_<versión>.tar.gz`, el paquete R por separado, por si quieres instalarlo a mano.
 2. En Positron: vista **Extensiones** → menú `…` → **Instalar desde VSIX…** → elige el `.vsix`.
 3. Abre la barra lateral **CAQDAS** y elige **Crear proyecto de ejemplo** o **Nuevo proyecto**. Si el paquete R no está instalado, o es más antiguo que el que trae la extensión, aparece un aviso con el botón **Instalar**. La extensión lo instala en tu biblioteca personal de R (no pide permisos de administrador) y baja de CRAN las dependencias que falten. La primera vez tarda unos minutos.
 
-También puedes instalar o actualizar el paquete cuando quieras con el comando **QDA: Instalar o actualizar el paquete R caqdas** (Ctrl+Mayús+P).
+También puedes instalar o actualizar el paquete cuando quieras con el comando **QDA: Instalar o actualizar el paquete R codifica** (Ctrl+Mayús+P).
 
 Si la extensión no encuentra R, indica la ruta de `Rscript` (en Windows, `Rscript.exe`) en el ajuste **qda.rscriptPath**. Para mirar la interfaz sin R está **Abrir proyecto de referencia (servidor simulado, sin R)**.
 
@@ -29,7 +29,7 @@ Si la extensión no encuentra R, indica la ruta de `Rscript` (en Windows, `Rscri
 
 ```r
 install.packages(c("DBI", "RSQLite", "jsonlite", "httpuv", "openssl", "blob", "uuid"))
-install.packages("caqdas_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("codifica_0.1.0.tar.gz", repos = NULL, type = "source")
 ```
 
 El paquete es solo código R, así que en Windows no necesita Rtools. Algunos formatos usan paquetes opcionales: `pdftools` para PDF, `readxl` para Excel, `xml2` para REFI-QDA, `av` para convertir audio y video; Word, ODT, RTF y HTML necesitan Pandoc, que Positron ya trae con Quarto. La extensión avisa cuál falta cuando hace falta.
@@ -41,7 +41,7 @@ Cada versión trae `SHA256SUMS`. En una terminal, en la carpeta de los archivos:
 ```sh
 sha256sum -c SHA256SUMS                     # Linux
 shasum -a 256 -c SHA256SUMS                 # macOS
-Get-FileHash caqdas-positron-0.1.0.vsix     # Windows (PowerShell), comparar a ojo
+Get-FileHash codifica-0.1.0.vsix     # Windows (PowerShell), comparar a ojo
 ```
 
 ## Para desarrollar

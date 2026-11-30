@@ -27,7 +27,7 @@ text_sha256 <- function(txt) {
 #' Importa texto plano, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF,
 #' HTML, PDF con capa de texto y subtítulos (`.srt`, `.vtt`). Word, ODT, RTF
 #' y HTML se convierten con Pandoc (el que trae Quarto en Positron, o el que
-#' indique `options(caqdas.pandoc = ...)`); PDF, con el paquete 'pdftools'.
+#' indique `options(codifica.pandoc = ...)`); PDF, con el paquete 'pdftools'.
 #' El texto se guarda en forma canónica (UTF-8, saltos LF, sin BOM) junto con
 #' su `sha256`; el archivo original se guarda tal cual.
 #'

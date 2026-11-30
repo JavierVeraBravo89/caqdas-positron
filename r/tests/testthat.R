@@ -1,4 +1,4 @@
 library(testthat)
-library(caqdas)
+library(codifica)
 
-test_check("caqdas")
+test_check("codifica")
