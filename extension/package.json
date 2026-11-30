@@ -1,15 +1,27 @@
 {
   "name": "codifica",
   "displayName": "Codifica",
-  "description": "Codifica: análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
+  "description": "Análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en el paquete R codifica.",
+  "author": {
+    "name": "Javier Vera Bravo"
+  },
   "version": "0.1.0",
   "publisher": "caqdas-abierto",
   "license": "MIT",
   "private": true,
+  "icon": "media/logo.png",
+  "galleryBanner": {
+    "color": "#1f5f8b",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/javierverabravo89/caqdas-positron",
     "directory": "extension"
+  },
+  "homepage": "https://github.com/javierverabravo89/caqdas-positron#readme",
+  "bugs": {
+    "url": "https://github.com/javierverabravo89/caqdas-positron/issues"
   },
   "engines": {
     "vscode": "^1.90.0"
@@ -17,6 +29,16 @@
   "categories": [
     "Data Science",
     "Other"
+  ],
+  "keywords": [
+    "qualitative",
+    "CAQDAS",
+    "qualitative data analysis",
+    "coding",
+    "R",
+    "Positron",
+    "análisis cualitativo",
+    "REFI-QDA"
   ],
   "main": "./out/src/extension.js",
   "activationEvents": [],

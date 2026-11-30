@@ -1,0 +1,22 @@
+year <- sub("-.*", "", meta$`Date/Publication`)
+if (!length(year)) {
+  year <- sub("-.*", "", meta$Date)
+}
+if (!length(year)) {
+  year <- format(Sys.Date(), "%Y")
+}
+note <- sprintf("R package version %s", meta$Version)
+
+bibentry(
+  bibtype = "Manual",
+  title = "{codifica}: Qualitative Data Analysis Core for {R} and {Positron}",
+  author = person("Javier", "Vera Bravo"),
+  year = year,
+  note = note,
+  url = "https://github.com/javierverabravo89/caqdas-positron",
+  textVersion = paste0(
+    "Vera Bravo, J. (", year, "). codifica: Qualitative Data Analysis Core ",
+    "for R and Positron. ", note, ". ",
+    "https://github.com/javierverabravo89/caqdas-positron"
+  )
+)

@@ -1,14 +1,21 @@
 Package: codifica
-Title: Núcleo de Análisis Cualitativo Asistido para R y Positron
+Title: Qualitative Data Analysis Core for R and 'Positron'
 Version: 0.1.0
 Authors@R: person("Javier", "Vera Bravo", role = c("aut", "cre"),
     email = "98362690+javierverabravo@users.noreply.github.com")
-Description: Núcleo de un programa abierto de análisis cualitativo de datos.
-    Guarda proyectos en un archivo 'SQLite' con esquema versionado, importa
-    textos, administra un libro de códigos jerárquico, codifica tramos con
-    posiciones en puntos de código Unicode, produce la tabla de segmentos para
-    el análisis en R y atiende a la extensión de 'Positron' mediante un
-    servidor 'JSON-RPC' local.
+Description: Core of an open-source computer-assisted qualitative data
+    analysis tool. Stores each project in a single 'SQLite' file with a
+    versioned schema; imports plain text, 'Word', 'OpenDocument', 'RTF',
+    'HTML', 'PDF', subtitles, spreadsheets, images, audio and video; manages a
+    hierarchical codebook; codes text spans by Unicode code point, image
+    regions and media time intervals; keeps cases, variables, memos and
+    concept maps; computes code frequencies, co-occurrences, matrices, code
+    networks and word counts; exchanges codebooks in the 'REFI-QDA' format;
+    and returns coded segments as data frames for further analysis in R. A
+    local 'JSON-RPC' server lets the 'Positron' extension 'Codifica' drive
+    the package without writing code. Documentation is in Spanish.
+URL: https://github.com/javierverabravo89/caqdas-positron
+BugReports: https://github.com/javierverabravo89/caqdas-positron/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: es
@@ -33,8 +40,8 @@ Suggests:
     writexl,
     openxlsx,
     av
-SystemRequirements: Pandoc (opcional, para Word, ODT, RTF y HTML; Positron
-    lo trae con Quarto)
+SystemRequirements: Pandoc (optional, to import 'Word', 'OpenDocument',
+    'RTF' and 'HTML'; 'Positron' ships it with 'Quarto')
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
