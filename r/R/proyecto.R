@@ -189,6 +189,9 @@ checkpoint <- function(con) {
 }
 
 log_change <- function(ctx, entity, guid, operation, before = NULL, after = NULL) {
+  # Desde el esquema 4 no se guarda la fila al crear un tramo o una
+  # codificaci\u00f3n: la fila queda en su tabla (ver 004-livianos.sql).
+  if (operation == "create" && entity %in% c("selection", "coding")) after <- NULL
   enc <- function(v) if (is.null(v)) NA_character_ else to_json(v)
   DBI::dbExecute(ctx$con,
     "INSERT INTO change_log (revision, at, user_guid, entity, entity_guid, operation, before, after)

@@ -8,13 +8,13 @@
  */
 
 /** Versión más nueva del protocolo que entiende la extensión. */
-export const PROTOCOL_VERSION = '0.2.0';
+export const PROTOCOL_VERSION = '0.3.0';
 /**
  * Versiones del núcleo con que la extensión trabaja. Con 0.1, las funciones
  * de la etapa A responden -32601 y la interfaz las muestra como «aún no
  * disponible en esta versión del núcleo».
  */
-export const SUPPORTED_PROTOCOLS: readonly string[] = ['0.1', '0.2'];
+export const SUPPORTED_PROTOCOLS: readonly string[] = ['0.1', '0.2', '0.3'];
 
 export type Guid = string;
 export type Timestamp = string;
@@ -411,6 +411,8 @@ export interface Methods {
   };
   'sync.list': { params: { source_guid: Guid }; result: R<{ points: SyncPoint[] }> };
   'sync.save': { params: { source_guid: Guid; points: SyncPoint[] }; result: R<{ n: number }> };
+  // 0.3: respaldo
+  'project.backup': { params: { path?: string }; result: R<{ path: string; bytes: number }> };
 }
 
 export type MethodName = keyof Methods;
@@ -441,8 +443,11 @@ export const STAGE_B_MAP_METHODS: readonly MethodName[] = [
 /** Métodos de la etapa B que usan los visores de imagen, audio y video. */
 export const STAGE_B_MEDIA_METHODS: readonly MethodName[] = ['source.media', 'coding.addRegion', 'sync.list', 'sync.save'];
 
-/** Todos los métodos que conoce la extensión (0.1, etapa A y etapa B). */
-export const ALL_METHODS: readonly MethodName[] = [...METHOD_NAMES, ...STAGE_A_METHODS, ...STAGE_B_MAP_METHODS, ...STAGE_B_MEDIA_METHODS];
+/** Métodos de 0.3. Con un núcleo 0.2 responden -32601. */
+export const V03_METHODS: readonly MethodName[] = ['project.backup'];
+
+/** Todos los métodos que conoce la extensión (0.1, etapas A y B, y 0.3). */
+export const ALL_METHODS: readonly MethodName[] = [...METHOD_NAMES, ...STAGE_A_METHODS, ...STAGE_B_MAP_METHODS, ...STAGE_B_MEDIA_METHODS, ...V03_METHODS];
 
 /** Métodos con x-writes: true en el contrato. */
 export const WRITE_METHODS: ReadonlySet<MethodName> = new Set<MethodName>([

@@ -105,6 +105,12 @@
         "category": "QDA"
       },
       {
+        "command": "qda.backupProject",
+        "title": "Respaldar proyecto ahora",
+        "category": "QDA",
+        "icon": "$(save-all)"
+      },
+      {
         "command": "qda.panel.cases",
         "title": "Casos y variables",
         "category": "QDA",
@@ -343,6 +349,11 @@
           "command": "qda.panel.search",
           "when": "view == qda.sources && qda.connected",
           "group": "navigation@3"
+        },
+        {
+          "command": "qda.backupProject",
+          "when": "view == qda.sources && qda.connected",
+          "group": "navigation@4"
         },
         {
           "command": "qda.memo.new",

@@ -92,7 +92,7 @@ test_that("errores de protocolo JSON-RPC", {
   expect_equal(bad$error$code, -32600L)
   expect_null(qda_dispatch(list(jsonrpc = "2.0", method = "source.list")))
   disc <- rpc("rpc.discover")
-  expect_equal(disc$result$info$version, "0.2.0")
+  expect_equal(disc$result$info$version, "0.3.0")
   local_ref_project()
   r <- rpc("source.get", list(guid = "X"))
   expect_equal(r$error$data$code, "E_VALIDATION")
@@ -128,7 +128,7 @@ test_that("el servidor HTTP atiende con clave, solo en local, y escribe la l\u00
   }
   expect_false(is.null(ready))
   expect_equal(ready$event, "qda-ready")
-  expect_equal(ready$protocol, "0.2.0")
+  expect_equal(ready$protocol, "0.3.0")
   withr::defer(tools::pskill(ready$pid))
   url <- sprintf("http://127.0.0.1:%d/rpc", ready$port)
   post <- function(body, auth = paste("Bearer", token), u = url) {

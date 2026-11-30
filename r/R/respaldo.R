@@ -106,3 +106,10 @@ auto_backup <- function(con, path) {
   if (length(all) > keep) unlink(all[seq_len(length(all) - keep)])
   invisible(res)
 }
+
+rpc_handlers_respaldo <- list(
+  "project.backup" = function(a) {
+    out <- qda_backup(a$path)
+    list(path = a$path %||% out, bytes = as.integer(file.size(out)))
+  }
+)

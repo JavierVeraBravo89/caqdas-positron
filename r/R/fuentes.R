@@ -202,3 +202,17 @@ qda_span_text <- function(text, start, end) {
   if (end <= start) return("")
   substr(text, start + 1L, end)
 }
+
+# Archivo original de una fuente: se guarda comprimido con gzip desde el
+# esquema 4 (columna original_compression).
+compress_original <- function(bytes) {
+  if (is.null(bytes) || !length(bytes)) return(bytes)
+  memCompress(as.raw(bytes), type = "gzip")
+}
+
+source_original <- function(con, guid) {
+  r <- DBI::dbGetQuery(con, "SELECT original_blob, original_compression FROM source WHERE guid = ?", params = list(guid))
+  if (!nrow(r) || is.null(r$original_blob[[1]])) return(NULL)
+  b <- r$original_blob[[1]]
+  if (identical(r$original_compression, "gzip")) memDecompress(b, type = "gzip") else b
+}

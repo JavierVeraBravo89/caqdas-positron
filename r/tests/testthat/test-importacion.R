@@ -41,9 +41,9 @@ test_that("Word, ODT, RTF y HTML se convierten con Pandoc", {
   expect_match(r$skipped$reason, "repetida")
   src <- qda_source(r$imported$guid)
   expect_equal(src$n_codepoints, nchar(src$text))
-  row <- DBI::dbGetQuery(qda_project_con(), "SELECT original_format, original_blob FROM source")
+  row <- DBI::dbGetQuery(qda_project_con(), "SELECT guid, original_format FROM source")
   expect_equal(row$original_format, "docx")
-  expect_identical(row$original_blob[[1]], readBin(fixture("entrevista.docx"), "raw", 1e6))
+  expect_identical(codifica:::source_original(qda_project_con(), row$guid), readBin(fixture("entrevista.docx"), "raw", 1e6))
 })
 
 test_that("sin Pandoc la respuesta es E_MISSING_DEPENDENCY y no se escribe nada", {

@@ -13,7 +13,7 @@ Rscript evaluacion/proyecto-grande/medir.R /tmp/corpus /tmp/trabajo  # escribe r
 
 ## Proyecto de 50 entrevistas
 
-2,4 MB de texto, 90 códigos, 5.312 codificaciones, 50 casos con 4 variables. Archivo `.qda` de 15,4 MB.
+2,4 MB de texto, 90 códigos, 5.312 codificaciones, 50 casos con 4 variables. Archivo `.qda` de 15,4 MB con 0.1.1; 9,4 MB creado con 0.1.2, y 8,8 MB al migrar el de 0.1.1 (la migración tarda 1 s).
 
 | Paso | 0.1.1 | 0.1.2 |
 | --- | ---: | ---: |
@@ -62,8 +62,8 @@ Todas las salidas de 0.1.2 son idénticas a las de 0.1.1 (frecuencias, coocurren
 
 ## Hallazgos sin corregir
 
-- El archivo pesa unas cinco veces el texto (15 MB para 2,4 MB; 50 MB para 9,6 MB): guarda el texto canónico, el archivo original en `original_blob` y un `change_log` con cada cambio. No es un problema de velocidad. Reducirlo es un cambio de esquema y queda para decidir.
+- Archivo más liviano (resuelto en 0.1.2, esquema 4): originales comprimidos con gzip y registro de cambios sin la fila completa al crear tramos y codificaciones. Lo que queda es sobre todo el texto, los índices y los GUID.
 - La tabla `source` no tiene rowid y guarda el texto completo en cada fila. Por eso cada cruce con `source` en SQL recorre el texto entero; las consultas corregidas leen cada fuente una vez. Conviene tenerlo presente en consultas nuevas.
 - Crear casos y valores uno por uno es lento con cientos de casos (13,5 s con 200). La importación de planillas no tiene ese problema.
-- No hay comando de la extensión para «Respaldar ahora» ni para abrir un respaldo: necesitaría un método nuevo en el contrato (versión 0.3). Mientras tanto el respaldo automático cubre el caso común y `qda_backup()` está en la consola.
+- «Respaldar ahora» (resuelto en 0.1.2): botón en Inicio y en Fuentes, método `project.backup` del contrato 0.3.
 - No se midió en Windows ni con la extensión real: los tiempos de la extensión salen de llamar al despachador JSON-RPC directamente.
