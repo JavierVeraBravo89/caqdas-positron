@@ -1,0 +1,68 @@
+test_that("qda_backup copia el proyecto abierto y la copia se abre igual", {
+  d <- withr::local_tempdir()
+  f <- file.path(d, "estudio.qda")
+  withr::local_options(codifica.respaldos = 0)
+  qda_example(f)
+  withr::defer(qda_close())
+  seg <- qda_segments()
+  r <- qda_backup()
+  expect_true(file.exists(r))
+  expect_match(basename(r), "^estudio-[0-9]{8}-[0-9]{6}\\.qda$")
+  expect_identical(dirname(r), normalizePath(file.path(d, "estudio-respaldos"), winslash = "/"))
+  expect_identical(qda_backups()$path, r)
+  # Un segundo respaldo en el mismo segundo no pisa al primero.
+  r2 <- qda_backup()
+  expect_false(identical(r, r2))
+  expect_error(qda_backup(r), class = "E_CONFLICT")
+  expect_error(qda_backup(file.path(d, "no", "existe.qda")), class = "E_NOT_FOUND")
+  qda_close()
+  qda_open(r, "Otra persona")
+  expect_identical(qda_segments()[, c("coding_guid", "text")], seg[, c("coding_guid", "text")])
+})
+
+test_that("al abrir se respalda una vez por día y se guardan los últimos", {
+  d <- withr::local_tempdir()
+  f <- file.path(d, "p.qda")
+  withr::local_options(codifica.respaldos = 0)
+  qda_example(f)
+  qda_close()
+  withr::local_options(codifica.respaldos = 2, codifica.respaldo_horas = 24)
+  qda_open(f, "Ana"); qda_close()
+  b <- list.files(file.path(d, "p-respaldos"), full.names = TRUE)
+  expect_length(b, 1)
+  # Antes de 24 horas no se repite.
+  qda_open(f, "Ana"); qda_close()
+  expect_length(list.files(file.path(d, "p-respaldos")), 1)
+  # Con respaldos viejos, se hace uno nuevo y se borran los que sobran.
+  old <- file.path(d, "p-respaldos", c("p-20200101-000000.qda", "p-20200102-000000.qda"))
+  file.copy(b, old)
+  Sys.setFileTime(old, as.POSIXct("2020-01-02", tz = "UTC"))
+  Sys.setFileTime(b, as.POSIXct("2020-01-03", tz = "UTC"))
+  qda_open(f, "Ana"); qda_close()
+  left <- basename(list.files(file.path(d, "p-respaldos")))
+  expect_length(left, 2)
+  expect_false(any(c("p-20200101-000000.qda", "p-20200102-000000.qda") %in% left))
+  # Con 0 no se respalda.
+  withr::local_options(codifica.respaldos = 0)
+  unlink(file.path(d, "p-respaldos"), recursive = TRUE)
+  qda_open(f, "Ana"); qda_close()
+  expect_false(dir.exists(file.path(d, "p-respaldos")))
+})
+
+test_that("una copia del .qda sin el -wal trae los últimos cambios", {
+  d <- withr::local_tempdir()
+  f <- file.path(d, "p.qda")
+  withr::local_options(codifica.respaldos = 0)
+  qda_example(f)
+  withr::defer(qda_close())
+  s <- qda_sources()$guid[1]
+  cod <- qda_codes()$guid[2]
+  for (k in 1:20) qda_coding_add(s, k * 3, k * 3 + 2, cod)
+  n <- nrow(qda_segments())
+  # Como copiar el archivo con el Explorador mientras el proyecto sigue abierto.
+  file.copy(f, file.path(d, "copia.qda"))
+  con <- DBI::dbConnect(RSQLite::SQLite(), file.path(d, "copia.qda"))
+  on.exit(DBI::dbDisconnect(con))
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM coding WHERE deleted_at IS NULL")$n, n)
+  expect_equal(as.integer(DBI::dbGetQuery(con, "SELECT value FROM meta WHERE key = 'revision'")$value), qda_project()$revision)
+})

@@ -61,14 +61,19 @@ filter_arg <- function(filter) {
 }
 
 codings_base <- function(con) {
+  # La CTE materializada lee cada fuente una sola vez. Unir directamente con
+  # source obliga a SQLite a recorrer el texto completo de la fuente por cada
+  # codificación (la tabla no tiene rowid y n_codepoints va después de
+  # plain_text): en un proyecto de 50 entrevistas eran 0,4 s por consulta.
   df <- DBI::dbGetQuery(con,
-    "SELECT k.guid AS coding_guid, k.selection_guid, s.source_guid, src.name AS source_name, k.code_guid,
+    "WITH src AS MATERIALIZED (SELECT guid, name, n_codepoints FROM source WHERE deleted_at IS NULL)
+     SELECT k.guid AS coding_guid, k.selection_guid, s.source_guid, src.name AS source_name, k.code_guid,
             s.start_pos AS start, s.end_pos AS \"end\", k.created_by AS user_guid, u.name AS user_name,
             s.kind AS kind, s.start_ms AS start_ms, s.end_ms AS end_ms, s.x AS x, s.y AS y, s.w AS w, s.h AS h,
             src.n_codepoints AS n_codepoints
      FROM coding k
      JOIN selection s ON s.guid = k.selection_guid AND s.deleted_at IS NULL
-     JOIN source src ON src.guid = s.source_guid AND src.deleted_at IS NULL
+     JOIN src ON src.guid = s.source_guid
      JOIN code c ON c.guid = k.code_guid AND c.deleted_at IS NULL
      JOIN \"user\" u ON u.guid = k.created_by
      WHERE k.deleted_at IS NULL
@@ -328,6 +333,22 @@ cooc_units <- function(d, mode) {
     split_units("selection_guid"))
 }
 
+# Pares ordenados de tramos (a, b) de una misma fuente que coocurren,
+# incluido cada tramo consigo mismo. Se calcula una sola vez para todo el
+# proyecto con vectores, en vez de cruzar tablas para cada par de códigos: con
+# 90 códigos son 4.005 pares, y la versión anterior tardaba unos 10 s en un
+# proyecto de 50 entrevistas (ver evaluacion/proyecto-grande).
+cooc_selection_pairs <- function(sel, mode, dist) {
+  idx <- split(seq_len(nrow(sel)), sel$source_guid)
+  ia <- unlist(lapply(idx, function(k) rep(k, times = length(k))), use.names = FALSE)
+  ib <- unlist(lapply(idx, function(k) rep(k, each = length(k))), use.names = FALSE)
+  cols <- c("start", "end", "kind", "start_ms", "end_ms", "x", "y", "w", "h")
+  m <- c(stats::setNames(lapply(cols, function(cn) sel[[cn]][ia]), paste0(cols, ".a")),
+         stats::setNames(lapply(cols, function(cn) sel[[cn]][ib]), paste0(cols, ".b")))
+  keep <- if (length(ia)) selection_gap_keep(m, mode, dist) else logical()
+  data.frame(a = ia[keep], b = ib[keep])
+}
+
 cooccurrence_impl <- function(con, filter = NULL, mode = "overlap", distance = NULL, include_pairs = FALSE) {
   mode <- mode %||% "overlap"
   if (!mode %in% c("overlap", "proximity", "same_source", "same_case"))
@@ -335,36 +356,59 @@ cooccurrence_impl <- function(con, filter = NULL, mode = "overlap", distance = N
   dist <- if (is.null(distance)) 100L else check_position(distance, "distance")
   d <- analysis_data(con, filter)
   units <- cooc_units(d, mode)
-  sel <- unique(d$cod[, c("selection_guid", "source_guid", "start", "end", "kind", "start_ms", "end_ms", "x", "y", "w", "h")])
-  cells <- list()
   set <- sort(d$set)
-  for (i in seq_along(set)) for (j in seq_along(set)) {
-    if (j <= i) next
-    a <- set[i]; b <- set[j]
-    if (!length(units[[a]]) || !length(units[[b]]) || d$related(a, b)) next
-    pairs <- NULL
-    if (mode %in% c("overlap", "proximity")) {
-      sa <- sel[sel$selection_guid %in% units[[a]], , drop = FALSE]
-      sb <- sel[sel$selection_guid %in% units[[b]], , drop = FALSE]
-      m <- merge(sa, sb, by = "source_guid", suffixes = c(".a", ".b"))
-      m <- m[selection_gap_keep(m, mode, dist), , drop = FALSE]
-      if (!nrow(m)) next
-      key <- ifelse(m$selection_guid.a < m$selection_guid.b, paste(m$selection_guid.a, m$selection_guid.b),
-                    paste(m$selection_guid.b, m$selection_guid.a))
-      m <- m[!duplicated(key), , drop = FALSE]
-      n <- nrow(m)
-      pairs <- lapply(seq_len(n), function(k) list(m$selection_guid.a[k], m$selection_guid.b[k]))
+  k <- length(set)
+  # Pares ancestro-descendiente: su coocurrencia es trivial y se omite.
+  related <- matrix(FALSE, k, k)
+  for (i in seq_len(k)) {
+    j <- match(code_descendants(d$codes, set[i]), set)
+    j <- j[!is.na(j)]
+    related[i, j] <- TRUE; related[j, i] <- TRUE
+  }
+  nu <- lengths(units)[set]
+  cells <- list()
+  if (mode %in% c("overlap", "proximity")) {
+    sel <- unique(d$cod[, c("selection_guid", "source_guid", "start", "end", "kind", "start_ms", "end_ms", "x", "y", "w", "h")])
+    sel <- sel[order(sel$source_guid, sel$start, sel$end, sel$selection_guid), , drop = FALSE]
+    sp <- cooc_selection_pairs(sel, mode, dist)
+    # Cada par de tramos se multiplica por los códigos de análisis de cada tramo.
+    sc <- unique(d$cod[, c("selection_guid", "acode")])
+    sc$si <- match(sc$selection_guid, sel$selection_guid)
+    sc$ci <- match(sc$acode, set)
+    by_sel <- split(sc$ci, factor(sc$si, levels = seq_len(nrow(sel))))
+    ca <- by_sel[sp$a]; cb <- by_sel[sp$b]
+    na <- lengths(ca); nb <- lengths(cb)
+    rep_pair <- rep(seq_len(nrow(sp)), na * nb)
+    x <- data.frame(
+      a = sp$a[rep_pair], b = sp$b[rep_pair],
+      i = unlist(lapply(seq_len(nrow(sp)), function(r) rep(ca[[r]], times = nb[r])), use.names = FALSE),
+      j = unlist(lapply(seq_len(nrow(sp)), function(r) rep(cb[[r]], each = na[r])), use.names = FALSE))
+    x <- x[x$i < x$j, , drop = FALSE]
+    x <- x[!related[cbind(x$i, x$j)], , drop = FALSE]
+    # Un par de tramos cuenta una vez por par de códigos, sin importar el orden.
+    lo <- pmin(x$a, x$b); hi <- pmax(x$a, x$b)
+    x <- x[!duplicated(data.frame(x$i, x$j, lo, hi)), , drop = FALSE]
+    x <- x[order(x$i, x$j, pmin(x$a, x$b), pmax(x$a, x$b)), , drop = FALSE]
+    grp <- split(seq_len(nrow(x)), factor(x$i * (k + 1) + x$j, levels = unique(x$i * (k + 1) + x$j)))
+    for (g in grp) {
+      i <- x$i[g[1]]; j <- x$j[g[1]]
+      n <- length(g)
       # Tramos de a y de b que coocurren, sobre todos los tramos de a y de b.
-      jac <- (length(unique(m$selection_guid.a)) + length(unique(m$selection_guid.b))) /
-        (length(units[[a]]) + length(units[[b]]))
-    } else {
+      jac <- (length(unique(x$a[g])) + length(unique(x$b[g]))) / (nu[i] + nu[j])
+      cell <- list(code_a = set[i], code_b = set[j], n = as.integer(n), jaccard = round(min(max(jac, 0), 1), 4))
+      if (isTRUE(include_pairs))
+        cell$selection_pairs <- lapply(g, function(r) list(sel$selection_guid[x$a[r]], sel$selection_guid[x$b[r]]))
+      cells[[length(cells) + 1]] <- cell
+    }
+  } else {
+    for (i in seq_len(k)) for (j in seq_len(k)) {
+      if (j <= i || !nu[i] || !nu[j] || related[i, j]) next
+      a <- set[i]; b <- set[j]
       n <- length(intersect(units[[a]], units[[b]]))
       if (!n) next
       jac <- n / length(union(units[[a]], units[[b]]))
+      cells[[length(cells) + 1]] <- list(code_a = a, code_b = b, n = as.integer(n), jaccard = round(min(max(jac, 0), 1), 4))
     }
-    cell <- list(code_a = a, code_b = b, n = as.integer(n), jaccard = round(min(max(jac, 0), 1), 4))
-    if (isTRUE(include_pairs) && !is.null(pairs)) cell$selection_pairs <- pairs
-    cells[[length(cells) + 1]] <- cell
   }
   call <- r_call("qda_cooccurrence", list(filter = filter_arg(d$filter), mode = if (mode != "overlap") mode,
                                           distance = if (mode == "proximity" && !is.null(distance)) dist,
@@ -380,16 +424,20 @@ matrix_impl <- function(con, filter = NULL, columns, variable_guid = NULL) {
   lv <- attr(ga, "levels")
   type <- switch(columns, variable = "variable_value", columns)
   cols <- lapply(seq_len(nrow(lv)), function(j) list(key = lv$key[j], label = lv$label[j], type = type))
+  # Conteo por tabla cruzada, sin recorrer cada celda (90 códigos x 50
+  # fuentes eran 1,2 s).
   n <- matrix(0L, length(d$set), nrow(lv))
   u <- n
-  for (i in seq_along(d$set)) {
-    sub <- d$cod[d$cod$acode == d$set[i], , drop = FALSE]
-    for (j in seq_len(nrow(lv))) {
-      s2 <- sub[sub$coding_guid %in% ga$coding_guid[ga$key == lv$key[j]], , drop = FALSE]
-      n[i, j] <- length(unique(s2$coding_guid))
-      u[i, j] <- length(unique(s2$source_guid))
-    }
+  x <- merge(d$cod[, c("coding_guid", "acode", "source_guid"), drop = FALSE],
+             ga[, c("coding_guid", "key"), drop = FALSE], by = "coding_guid")
+  x$i <- match(x$acode, d$set); x$j <- match(x$key, lv$key)
+  x <- x[!is.na(x$i) & !is.na(x$j), , drop = FALSE]
+  cnt <- function(cols) {
+    y <- unique(x[, c("i", "j", cols), drop = FALSE])
+    tab <- table(factor(y$i, levels = seq_along(d$set)), factor(y$j, levels = seq_len(nrow(lv))))
+    matrix(as.integer(tab), nrow = length(d$set))
   }
+  if (nrow(x) && nrow(lv)) { n <- cnt("coding_guid"); u <- cnt("source_guid") }
   rs <- rowSums(n); cs <- colSums(n)
   pct <- function(x, tot) if (tot > 0) round(100 * x / tot, 2) else 0
   cells <- list()
@@ -630,11 +678,10 @@ qda_network <- function(p = NULL, filter = NULL, include = c("hierarchy", "coocc
     r <- network_impl(con, filter, include, min_weight, mode)
     to_df <- function(x, cols, proto) {
       if (!length(x)) return(proto)
-      do.call(rbind, lapply(x, function(e) {
-        e <- lapply(cols, function(k) e[[k]] %||% NA)
-        names(e) <- cols
-        as.data.frame(e, stringsAsFactors = FALSE)
-      }))
+      # Por columnas y no fila a fila: con 1.800 aristas, armar un data.frame
+      # por arista tardaba 0,7 s.
+      out <- lapply(stats::setNames(cols, cols), function(k) unlist(lapply(x, function(e) e[[k]] %||% NA)))
+      as.data.frame(out, stringsAsFactors = FALSE)
     }
     nodes <- to_df(r$nodes, c("id", "code_guid", "label", "color", "n_codings", "parent_id"),
                    data.frame(id = character(), code_guid = character(), label = character(), color = character(),

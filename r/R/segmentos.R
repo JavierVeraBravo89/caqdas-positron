@@ -6,18 +6,20 @@ segment_columns <- c("coding_guid", "selection_guid", "source_guid", "source_nam
 segment_media_columns <- c("kind", "start_ms", "end_ms", "x", "y", "w", "h")
 
 segments_query <- function(con, code_guids = NULL, source_guids = NULL, users = NULL, text = NULL) {
+  # El texto de cada fuente se lee una vez y no por fila: con 5.000
+  # codificaciones de entrevistas de 50 KB eran 250 MB copiados en cada
+  # consulta. La CTE materializada evita además recorrer el texto completo de
+  # la fuente en cada cruce (ver codings_base()).
   df <- DBI::dbGetQuery(con,
-    "SELECT k.guid AS coding_guid, s.guid AS selection_guid, src.guid AS source_guid, src.name AS source_name,
+    "WITH src AS MATERIALIZED (SELECT guid, name FROM source WHERE deleted_at IS NULL)
+     SELECT k.guid AS coding_guid, s.guid AS selection_guid, src.guid AS source_guid, src.name AS source_name,
             c.guid AS code_guid, c.name AS code_name, s.start_pos AS start, s.end_pos AS \"end\",
-            CASE WHEN s.kind = 'text' THEN NULL ELSE src.plain_text END AS plain_text,
-            CASE WHEN s.kind = 'text'
-                 THEN substr(src.plain_text, s.start_pos + 1, s.end_pos - s.start_pos) END AS text,
             u.guid AS user_guid, u.name AS coder, k.origin AS origin,
             k.created_at AS created_at, s.kind AS kind, s.start_ms AS start_ms, s.end_ms AS end_ms,
             s.x AS x, s.y AS y, s.w AS w, s.h AS h
      FROM coding k
      JOIN selection s ON s.guid = k.selection_guid AND s.deleted_at IS NULL
-     JOIN source src ON src.guid = s.source_guid AND src.deleted_at IS NULL
+     JOIN src ON src.guid = s.source_guid
      JOIN code c ON c.guid = k.code_guid AND c.deleted_at IS NULL
      JOIN \"user\" u ON u.guid = k.created_by
      WHERE k.deleted_at IS NULL
@@ -25,18 +27,18 @@ segments_query <- function(con, code_guids = NULL, source_guids = NULL, users = 
   if (length(code_guids)) df <- df[df$code_guid %in% unlist(code_guids), , drop = FALSE]
   if (length(source_guids)) df <- df[df$source_guid %in% unlist(source_guids), , drop = FALSE]
   if (length(users)) df <- df[df$user_guid %in% unlist(users) | df$coder %in% unlist(users), , drop = FALSE]
-  df$plain_text <- as.character(df$plain_text)
-  Encoding(df$plain_text) <- "UTF-8"
+  ids <- unique(df$source_guid)
+  texts <- if (length(ids)) DBI::dbGetQuery(con, sprintf("SELECT guid, plain_text FROM source WHERE guid IN (%s)", qmarks(length(ids))),
+                                            params = as.list(ids)) else data.frame(guid = character(), plain_text = character())
+  Encoding(texts$plain_text) <- "UTF-8"
+  df$plain_text <- texts$plain_text[match(df$source_guid, texts$guid)]
   df$start <- as.integer(df$start)
   df$end <- as.integer(df$end)
   media <- df$kind != "text"
   df$start[media] <- 0L
   df$end[media] <- 0L
-  # El texto de los tramos lo corta SQLite (substr cuenta puntos de c\u00f3digo, igual
-  # que las posiciones): traer plain_text entero por cada fila hac\u00eda lenta la
-  # tabla en proyectos grandes.
-  df$text[is.na(df$text)] <- ""
-  Encoding(df$text) <- "UTF-8"
+  # substr cuenta caracteres, igual que las posiciones (puntos de c\u00f3digo).
+  df$text <- substr(df$plain_text, df$start + 1L, df$end)
   for (cn in segment_media_columns[-1]) df[[cn]] <- as.integer(df[[cn]])
   if (any(media)) {
     pts <- lapply(stats::setNames(nm = unique(df$source_guid[media])), function(g) sync_df(con, g))

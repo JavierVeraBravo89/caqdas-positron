@@ -2,7 +2,7 @@
   "name": "codifica",
   "displayName": "Codifica",
   "description": "Codifica: análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "caqdas-abierto",
   "license": "MIT",
   "private": true,
