@@ -3,7 +3,7 @@
   "displayName": "QDA: prueba de concepto de executeCode",
   "description": "Mide si positron.runtime.executeCode en modo silencioso sirve para refrescar un objeto en la sesión de R sin ensuciar la consola.",
   "version": "0.0.1",
-  "publisher": "caqdas-abierto",
+  "publisher": "codifica",
   "license": "MIT",
   "private": true,
   "repository": { "type": "git", "url": "https://github.com/javierverabravo89/caqdas-positron", "directory": "extension/poc" },
