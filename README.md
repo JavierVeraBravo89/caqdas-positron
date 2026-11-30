@@ -11,6 +11,12 @@ Tiene dos partes que se instalan juntas:
 
 La extensión y el paquete se comunican por el contrato de [`contract/`](contract/LEEME.md) (JSON-RPC 2.0 sobre HTTP local, solo en tu computador).
 
+## Documentación
+
+- [Guía de uso](docs/guia-de-uso.md): instalación, primer recorrido y cada función, paso a paso, para quien analiza datos sin programar.
+- [Cómo contribuir](CONTRIBUTING.md): informar errores, proponer funciones y preparar el entorno de desarrollo.
+- [Lista para publicar](docs/publicar.md): lo que falta para GitHub, Open VSX, r-universe y CRAN.
+
 ## Instalación
 
 Necesitas [R](https://cran.r-project.org/) 4.1 o más nuevo y Positron.
@@ -67,7 +73,11 @@ Get-FileHash codifica-0.1.1.vsix     # Windows (PowerShell), comparar a ojo
 
 1. `node scripts/version.js X.Y.Z` y una entrada `## X.Y.Z` en [CAMBIOS.md](CAMBIOS.md).
 2. Commit, fusión a `main`, y etiqueta `vX.Y.Z` (`git tag vX.Y.Z && git push origin vX.Y.Z`).
-3. La CI deja el borrador de release. Publicarlo, y subir la extensión a Open VSX o el paquete a CRAN o r-universe, son decisiones aparte: nada de eso ocurre solo.
+3. La CI deja el borrador de release. Publicarlo, y subir la extensión a Open VSX o el paquete a CRAN o r-universe, son decisiones aparte: nada de eso ocurre solo. Los pasos están en [docs/publicar.md](docs/publicar.md).
+
+## Cómo citar
+
+Si usas Codifica en una investigación, cítalo con los datos de [CITATION.cff](CITATION.cff) (GitHub los muestra en «Cite this repository») o, desde R, con `citation("codifica")`.
 
 ## Licencia
 

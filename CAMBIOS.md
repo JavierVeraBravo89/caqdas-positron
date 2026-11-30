@@ -8,6 +8,7 @@ Une en una sola rama todo lo construido hasta ahora. Es la versión para la prim
 
 - Los instalables traen ahora el editor de mapas conceptuales y las relaciones entre códigos, que en los archivos 0.1.0 entregados no venían.
 - Sin cambios de esquema ni de contrato.
+- Documentación: guía de uso para quien analiza sin programar, guía de contribución, cómo citar (`CITATION.cff` y `citation("codifica")`) y lista de pasos para publicar.
 
 ## 0.1.0
 

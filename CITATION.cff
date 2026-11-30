@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si usas Codifica en una investigación, cítalo así. / If you use Codifica in your research, please cite it as below."
+type: software
+title: "Codifica: análisis cualitativo abierto para R y Positron"
+abstract: >-
+  Programa abierto de análisis cualitativo de datos (CAQDAS) formado por una
+  extensión de Positron y el paquete R codifica.
+authors:
+  - family-names: "Vera Bravo"
+    given-names: "Javier"
+version: 0.1.1
+license: MIT
+repository-code: "https://github.com/javierverabravo89/caqdas-positron"
+keywords:
+  - qualitative data analysis
+  - CAQDAS
+  - R
+  - Positron
