@@ -44,6 +44,7 @@ Acordado con el hilo de análisis del núcleo (2026-11-28): las funciones R reci
 | `src/extension.ts` | Activación, comandos y paneles |
 | `src/rpc/` | Tipos del contrato y cliente JSON-RPC |
 | `src/positions.ts` | Conversión entre puntos de código (contrato) y UTF-16 (editor), ítem X3 |
+| `src/core/install.ts` | Instala o actualiza el paquete R que viaja en `r-pkg/` (comando «Instalar o actualizar el paquete R caqdas» y aviso al abrir un proyecto si falta o es antiguo) |
 | `src/core/process.ts` | Lanza `Rscript -e "caqdas::qda_serve()"`, espera la línea `qda-ready` y verifica el protocolo (X2, primera versión) |
 | `src/views/document.ts` | Visor de fuentes con tramos resaltados por código, y conversión de la selección a posiciones del contrato (X4 y X5, primera versión) |
 | `src/positron/sessionSync.ts` | Único punto que usa la API de Positron: refresca `segmentos` en la consola de R. Si la API no está, muestra un botón |
@@ -61,6 +62,10 @@ npm test                 # compila y corre las pruebas
 npm run mock             # servidor simulado en la terminal, con el proyecto de referencia
 npm run package          # genera caqdas-positron-<versión>.vsix con referencia/ incluida
 ```
+
+`npm run package` mete en `r-pkg/` el tarball `../dist/caqdas_<versión>.tar.gz` si existe (o el de `QDA_R_TARBALL`), con un `manifest.json` de versión y dependencias; sin él, el `.vsix` sale sin núcleo y avisa. Para los instalables de una versión usa `scripts/empaquetar.sh` desde la raíz, que construye el paquete R primero y fija las fechas para que el build sea reproducible.
+
+Al abrir o crear un proyecto, la extensión mira la versión de `caqdas` en ese R. Si falta o es más antigua que la de `r-pkg/`, ofrece instalarla: baja de CRAN las dependencias que falten y luego instala el tarball desde la fuente en `R_LIBS_USER`, sin permisos de administrador ni Rtools (el paquete es R puro). El código R va en un archivo temporal (`Rscript archivo.R`) para no pasar comillas por la línea de comandos de Windows.
 
 En Positron: instalar el `.vsix` (Extensiones → … → Instalar desde VSIX), abrir la barra lateral «CAQDAS» y elegir «Crear proyecto de ejemplo» (necesita el paquete `caqdas` instalado en R) o «usar el simulador» (sin R). Una fuente se abre con un clic; se codifica seleccionando texto y usando «QDA: Codificar selección…» (Ctrl+Alt+C).
 

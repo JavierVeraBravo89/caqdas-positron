@@ -2,6 +2,17 @@
 
 Paquete R del CAQDAS abierto. Guarda cada proyecto en un archivo SQLite con el esquema v0 (`inst/migraciones/001-esquema-inicial.sql`), y atiende a la extensión de Positron con el contrato de `../contract/`. El nombre `caqdas` y el prefijo `qda_` son provisionales.
 
+## Instalación
+
+La extensión de Positron trae este paquete y lo instala con un clic. A mano:
+
+```r
+install.packages(c("DBI", "RSQLite", "jsonlite", "httpuv", "openssl", "blob", "uuid"))
+install.packages("caqdas_0.1.0.tar.gz", repos = NULL, type = "source")
+```
+
+El tarball se construye con `scripts/empaquetar.sh` desde la raíz del repositorio. La versión la fija `node scripts/version.js`, que la mantiene igual a la de la extensión.
+
 ## Uso desde R
 
 ```r
@@ -92,7 +103,7 @@ Rscript -e "caqdas::qda_serve()"
 Escucha solo en `127.0.0.1`, en un puerto libre al azar, y escribe una línea en la salida estándar al quedar listo:
 
 ```json
-{"event":"qda-ready","port":53124,"protocol":"0.2.0","pid":4242,"package_version":"0.0.0.9000"}
+{"event":"qda-ready","port":53124,"protocol":"0.2.0","pid":4242,"package_version":"0.1.0"}
 ```
 
 Atiende `POST /rpc` con `Authorization: Bearer <QDA_TOKEN>` y exige la cabecera `Host` local. Responde 401 sin clave, 403 con otro `Host`, 404 fuera de `/rpc`, 405 si no es POST y 202 sin cuerpo para notificaciones (no 204: httpuv 1.6 rompe la conexión reutilizada después de un 204). Admite lotes y `rpc.discover`, que devuelve el documento OpenRPC.
