@@ -1,6 +1,6 @@
-qda_project_con <- function() caqdas:::current_project()$con
+qda_project_con <- function() codifica:::current_project()$con
 
-ref_file <- function(...) system.file("referencia", ..., package = "caqdas", mustWork = TRUE)
+ref_file <- function(...) system.file("referencia", ..., package = "codifica", mustWork = TRUE)
 
 read_ref <- function(name) utils::read.csv(ref_file(name), stringsAsFactors = FALSE, encoding = "UTF-8", na.strings = "")
 
@@ -30,7 +30,7 @@ source_guid <- function(name) {
 }
 
 # Ida y vuelta por JSON, como en el cable.
-wire <- function(x) jsonlite::fromJSON(caqdas:::to_json(x), simplifyVector = FALSE)
+wire <- function(x) jsonlite::fromJSON(codifica:::to_json(x), simplifyVector = FALSE)
 
 rpc <- function(method, params = NULL, id = 1L) {
   req <- list(jsonrpc = "2.0", id = id, method = method)

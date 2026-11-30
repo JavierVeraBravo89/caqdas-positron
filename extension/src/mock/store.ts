@@ -12,9 +12,10 @@ import { PositionMap, sliceCodepoints } from '../positions';
 import { Converted, convertFile } from './formats';
 import { stageA } from './stageA';
 import { graphExists, stageBMaps } from './stageB-mapas';
+import { importMedia, MediaRow, mediaSelectionText, stageBMedia } from './stageB-medios';
 import {
   CaseTarget, Cell, Changes, Code, CodeFields, Coding, ErrorCode, Guid, MethodName, Methods, Note, NoteTarget,
-  IMPORT_FORMATS, ProjectInfo, SearchHit, SegmentRow, Selection, Source, SourceSummary, User, VariableType,
+  IMPORT_FORMATS, ProjectInfo, Region, SearchHit, SegmentRow, Selection, Source, SourceSummary, SyncPoint, TimeSpan, User, VariableType,
 } from '../rpc/types';
 
 export class RpcFailure extends Error {
@@ -39,10 +40,14 @@ export interface CodeRow {
 export interface SourceRow {
   guid: Guid; name: string; description: string | null; text: string; sha256: string;
   map: PositionMap; original_format: string; created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
+  /** Etapa B: imagen, audio o video, y puntos de sincronización de su transcripción. */
+  media?: MediaRow; sync?: SyncPoint[];
 }
 export interface SelectionRow {
   guid: Guid; source_guid: Guid; start: number; end: number;
   created_by: Guid; created_at: string; modified_by: Guid; modified_at: string;
+  /** Etapa B: región de imagen o intervalo; start y end valen 0. */
+  kind?: 'text' | 'region' | 'time'; region?: Region; time?: TimeSpan;
 }
 export interface CodingRow {
   guid: Guid; selection_guid: Guid; code_guid: Guid; origin: 'human' | 'ai';
@@ -106,6 +111,7 @@ export class MockProject {
   methods: { [M in MethodName]: (p: any) => Methods[M]['result'] } = {
     ...stageA(this),
     ...stageBMaps(this),
+    ...stageBMedia(this),
     'project.create': (p) => {
       str(p, 'path'); str(p, 'name'); str(p, 'user');
       this.reset(p.name, path.resolve(p.path));
@@ -149,10 +155,13 @@ export class MockProject {
         kase = this.cases.get(p.case_guid);
         if (!kase || kase.deleted) fail('E_NOT_FOUND', 'Caso inexistente.');
       }
-      const imported: SourceSummary[] = [];
-      const skipped: { path: string; reason: string }[] = [];
-      const warnings: { path: string; message: string }[] = [];
-      for (const f of p.paths as string[]) {
+      // Imagen, audio y video (etapa B), solo con format auto.
+      const med = (p.format ?? 'auto') === 'auto' ? importMedia(this, p.paths) : { consumed: new Set<string>(), imported: [], skipped: [], warnings: [] };
+      if (kase) med.imported.forEach((s) => kase!.members.push({ type: 'source', guid: s.guid }));
+      const imported: SourceSummary[] = [...med.imported];
+      const skipped: { path: string; reason: string }[] = [...med.skipped];
+      const warnings: { path: string; message: string }[] = [...med.warnings];
+      for (const f of (p.paths as string[]).filter((x) => !med.consumed.has(x))) {
         let conv: Converted;
         try { conv = convertFile(f, p.format ?? 'auto'); } catch (e) {
           skipped.push({ path: f, reason: (e as any).notFound ? 'No se pudo leer el archivo.' : (e as Error).message });
@@ -317,6 +326,7 @@ export class MockProject {
       this.writable();
       guid(p, 'guid'); int(p, 'start'); int(p, 'end');
       const sel = this.selections.get(p.guid) ?? fail('E_NOT_FOUND', 'Tramo inexistente.');
+      if (sel.kind && sel.kind !== 'text') fail('E_VALIDATION', 'Solo se pueden mover los límites de un tramo de texto.');
       this.checkRange(this.sources.get(sel.source_guid)!, p.start, p.end);
       sel.start = p.start; sel.end = p.end;
       this.touch(sel);
@@ -335,13 +345,14 @@ export class MockProject {
         if (codeF && !codeF.has(c.guid)) continue;
         if (srcF && !srcF.has(s.guid)) continue;
         if (userF && !userF.has(cd.created_by)) continue;
-        const text = sliceCodepoints(s.text, sel.start, sel.end, s.map);
+        const kind = sel.kind ?? 'text';
+        const text = kind === 'text' ? sliceCodepoints(s.text, sel.start, sel.end, s.map) : mediaSelectionText(sel, s);
         if (txt !== null && !text.includes(txt)) continue;
         rows.push({
           coding_guid: cd.guid, selection_guid: sel.guid, source_guid: s.guid, source_name: s.name,
           code_guid: c.guid, code_name: c.name, code_path: this.codePath(c), start: sel.start, end: sel.end,
           text, coder: this.users.get(cd.created_by)?.name ?? cd.created_by, origin: cd.origin, created_at: cd.created_at,
-          kind: 'text', case_guids: this.casesOfSelection(sel),
+          kind, ...(sel.region ? { region: sel.region } : {}), ...(sel.time ? { time: sel.time } : {}), case_guids: this.casesOfSelection(sel),
         });
       }
       rows.sort((a, b) => a.source_name.localeCompare(b.source_name) || a.start - b.start || a.end - b.end);
@@ -551,7 +562,7 @@ export class MockProject {
     const n = this.liveCodings().filter((cd) => this.selections.get(cd.selection_guid)!.source_guid === s.guid).length;
     return {
       guid: s.guid, name: s.name, n_codepoints: s.map.lengthCodepoints, n_codings: n, modified_at: s.modified_at,
-      kind: 'text', original_format: s.original_format, case_guids: this.casesOfSource(s.guid),
+      kind: s.media?.kind ?? 'text', original_format: s.original_format, case_guids: this.casesOfSource(s.guid),
     };
   }
 
@@ -560,6 +571,7 @@ export class MockProject {
       guid: sel.guid, source_guid: sel.source_guid, start: sel.start, end: sel.end,
       codings: this.liveCodings().filter((c) => c.selection_guid === sel.guid).map((c) => this.codingOut(c)),
       created_by: sel.created_by, created_at: sel.created_at, modified_by: sel.modified_by, modified_at: sel.modified_at,
+      ...(sel.kind && sel.kind !== 'text' ? { kind: sel.kind } : {}), ...(sel.region ? { region: sel.region } : {}), ...(sel.time ? { time: sel.time } : {}),
     };
   }
 
@@ -571,7 +583,7 @@ export class MockProject {
     const sels = [...this.selections.values()].filter((x) => x.source_guid === s.guid).sort((a, b) => a.start - b.start || a.end - b.end);
     return {
       guid: s.guid, name: s.name, description: s.description, text: s.text, sha256: s.sha256, n_codepoints: s.map.lengthCodepoints,
-      selections: sels.map((x) => this.selectionOut(x)), kind: 'text', original_format: s.original_format,
+      selections: sels.map((x) => this.selectionOut(x)), kind: s.media?.kind ?? 'text', original_format: s.original_format,
       created_by: s.created_by, created_at: s.created_at, modified_by: s.modified_by, modified_at: s.modified_at,
     };
   }

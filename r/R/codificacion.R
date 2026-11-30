@@ -9,11 +9,18 @@ selection_obj <- function(con, guid) {
   s <- get_row(con, "selection", guid)
   cods <- DBI::dbGetQuery(con, "SELECT * FROM coding WHERE selection_guid = ? AND deleted_at IS NULL
                                 ORDER BY created_at, guid", params = list(guid))
-  list(
-    guid = s$guid, source_guid = s$source_guid, start = as.integer(s$start_pos), end = as.integer(s$end_pos),
+  kind <- s$kind %||% "text"
+  out <- list(
+    guid = s$guid, source_guid = s$source_guid,
+    start = if (kind == "text") as.integer(s$start_pos) else 0L, end = if (kind == "text") as.integer(s$end_pos) else 0L,
     codings = lapply(seq_len(nrow(cods)), function(i) coding_obj(row_to_list(cods[i, , drop = FALSE]))),
     created_by = s$created_by, created_at = s$created_at, modified_by = s$modified_by, modified_at = s$modified_at
   )
+  # Desde el esquema 2: región de imagen o intervalo de audio o video.
+  if (kind != "text") out$kind <- kind
+  if (kind == "region") out$region <- list(x = as.integer(s$x), y = as.integer(s$y), w = as.integer(s$w), h = as.integer(s$h))
+  if (kind == "time") out$time <- list(start_ms = as.integer(s$start_ms), end_ms = as.integer(s$end_ms))
+  out
 }
 
 check_range <- function(con, source_guid, start, end) {
@@ -73,7 +80,7 @@ qda_coding_add <- function(source_guid, start, end, code_guid, guid = NULL) {
     }
   }
   sel_guid <- DBI::dbGetQuery(con, "SELECT guid FROM selection WHERE source_guid = ? AND start_pos = ? AND end_pos = ?
-                                    AND deleted_at IS NULL ORDER BY created_at LIMIT 1",
+                                    AND kind = 'text' AND deleted_at IS NULL ORDER BY created_at LIMIT 1",
                               params = list(source_guid, rng[1], rng[2]))$guid
   if (length(sel_guid)) {
     dup <- DBI::dbGetQuery(con, "SELECT guid FROM coding WHERE selection_guid = ? AND code_guid = ? AND created_by = ?
@@ -135,9 +142,12 @@ qda_selection_update <- function(guid, start, end) {
   old <- get_row(con, "selection", guid)
   if (is.null(old) || !is.null(old$deleted_at))
     qda_abort("E_NOT_FOUND", sprintf("No existe el tramo %s", guid), list(guid = guid))
+  if (!identical(old$kind %||% "text", "text"))
+    qda_abort("E_VALIDATION", "Solo se pueden mover los l\u00edmites de un tramo de texto; para una regi\u00f3n o un intervalo, quite la codificaci\u00f3n y vuelva a codificar",
+              list(guid = guid, kind = old$kind))
   rng <- check_range(con, old$source_guid, start, end)
   other <- DBI::dbGetQuery(con, "SELECT guid FROM selection WHERE source_guid = ? AND start_pos = ? AND end_pos = ?
-                                 AND deleted_at IS NULL AND guid <> ?", params = list(old$source_guid, rng[1], rng[2], guid))
+                                 AND deleted_at IS NULL AND guid <> ? AND kind = 'text'", params = list(old$source_guid, rng[1], rng[2], guid))
   if (nrow(other))
     qda_abort("E_CONFLICT", "Ya existe otro tramo con esas posiciones", list(selection_guid = other$guid[1]))
   if (old$start_pos == rng[1] && old$end_pos == rng[2]) return(selection_obj(con, guid))

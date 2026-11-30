@@ -49,7 +49,7 @@ make_app <- function(token, port) {
 #' `{"event":"qda-ready","port":...,"protocol":"0.2.0","pid":...,"package_version":...}`.
 #'
 #' La extensión lo lanza con
-#' `Rscript -e "caqdas::qda_serve()"` y la variable `QDA_TOKEN` definida.
+#' `Rscript -e "codifica::qda_serve()"` y la variable `QDA_TOKEN` definida.
 #'
 #' @param path Proyecto para abrir al arrancar (opcional; también puede
 #'   abrirse con `project.open`).

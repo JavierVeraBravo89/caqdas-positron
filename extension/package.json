@@ -1,8 +1,8 @@
 {
-  "name": "caqdas-positron",
-  "displayName": "CAQDAS abierto",
-  "description": "Análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
-  "version": "0.0.4",
+  "name": "codifica",
+  "displayName": "Codifica",
+  "description": "Codifica: análisis cualitativo (CAQDAS) dentro de Positron, sin escribir código, con núcleo en un paquete R.",
+  "version": "0.1.0",
   "publisher": "caqdas-abierto",
   "license": "MIT",
   "private": true,
@@ -35,6 +35,11 @@
       {
         "command": "qda.mock.start",
         "title": "Abrir proyecto de referencia (servidor simulado, sin R)",
+        "category": "QDA"
+      },
+      {
+        "command": "qda.installCore",
+        "title": "Instalar o actualizar el paquete R codifica",
         "category": "QDA"
       },
       {
@@ -122,6 +127,12 @@
         "title": "Buscar texto",
         "category": "QDA",
         "icon": "$(search)"
+      },
+      {
+        "command": "qda.panel.media",
+        "title": "Abrir imagen, audio o video",
+        "category": "QDA",
+        "icon": "$(file-media)"
       },
       {
         "command": "qda.panel.analysis",
@@ -549,7 +560,7 @@
     "watch": "tsc -p . --watch",
     "test": "npm run build && node --test \"out/test/**/*.test.js\"",
     "mock": "node out/src/mock/cli.js",
-    "package": "npm run build && node scripts/copiar-referencia.js && vsce package --no-dependencies",
+    "package": "npm run build && node scripts/copiar-referencia.js && node scripts/copiar-nucleo.js && vsce package --no-dependencies",
     "vendor": "node scripts/copiar-vendor.js"
   },
   "devDependencies": {

@@ -43,7 +43,7 @@ qda_export_text <- function(dir) {
   dir.create(file.path(dir, "tablas"), recursive = TRUE, showWarnings = FALSE)
   dir.create(file.path(dir, "fuentes"), recursive = TRUE, showWarnings = FALSE)
   unlink(list.files(file.path(dir, "fuentes"), full.names = TRUE))
-  writeLines(to_json(list(format = "caqdas-texto", format_version = 1L, schema_version = schema_version(con))),
+  writeLines(to_json(list(format = "codifica-texto", format_version = 1L, schema_version = schema_version(con))),
              file.path(dir, "proyecto.json"), useBytes = TRUE)
   for (tb in export_tables(con)) {
     df <- read_table_sorted(con, tb)
@@ -76,7 +76,8 @@ qda_restore_text <- function(dir, path) {
   info_file <- file.path(dir, "proyecto.json")
   if (!file.exists(info_file)) qda_abort("E_NOT_FOUND", sprintf("'%s' no es una exportaci\u00f3n de texto", dir))
   info <- jsonlite::fromJSON(info_file)
-  if (!identical(info$format, "caqdas-texto")) qda_abort("E_VALIDATION", "Formato de exportaci\u00f3n desconocido")
+  # "caqdas-texto" es el nombre anterior del formato, de antes del cambio de nombre.
+  if (!isTRUE(info$format %in% c("codifica-texto", "caqdas-texto"))) qda_abort("E_VALIDATION", "Formato de exportaci\u00f3n desconocido")
   if (info$schema_version > latest_schema_version())
     qda_abort("E_SCHEMA_NEWER", "La exportaci\u00f3n es de un esquema m\u00e1s nuevo que el del paquete")
   if (file.exists(path)) qda_abort("E_CONFLICT", sprintf("Ya existe un archivo en '%s'", path))

@@ -2,21 +2,45 @@
 % Please edit documentation in R/fuentes.R
 \name{qda_import_text}
 \alias{qda_import_text}
-\title{Importar archivos de texto}
+\title{Importar archivos como fuentes}
 \usage{
-qda_import_text(paths, names = NULL)
+qda_import_text(paths, names = NULL, format = "auto", case_guid = NULL)
 }
 \arguments{
 \item{paths}{Rutas de los archivos.}
 
 \item{names}{Nombres de las fuentes; por omisión, el nombre del archivo.}
+
+\item{format}{\code{"auto"} (por la extensión de cada archivo) o uno de
+\code{"txt"}, \code{"md"}, \code{"docx"}, \code{"odt"}, \code{"rtf"}, \code{"html"}, \code{"pdf"},
+\code{"srt"}, \code{"vtt"}, que se aplica a todos.}
+
+\item{case_guid}{GUID de un caso; si se indica, las fuentes importadas
+quedan como miembros de ese caso.}
 }
 \value{
-Lista con \code{imported} (tabla de fuentes importadas) y \code{skipped}
-(tabla con \code{path} y \code{reason}), invisible.
+Lista con \code{imported} (tabla de fuentes importadas), \code{skipped}
+(tabla con \code{path} y \code{reason}) y \code{warnings} (tabla con \code{path} y
+\code{message}), invisible.
 }
 \description{
-Importa archivos de texto plano o Markdown como fuentes. El texto se guarda
-en forma canónica (UTF-8, saltos LF, sin BOM) junto con su \code{sha256}; el
-archivo original se guarda tal cual.
+Importa texto plano, Markdown, Word (\code{.docx}), OpenDocument (\code{.odt}), RTF,
+HTML, PDF con capa de texto y subtítulos (\code{.srt}, \code{.vtt}). Word, ODT, RTF
+y HTML se convierten con Pandoc (el que trae Quarto en Positron, o el que
+indique \code{options(codifica.pandoc = ...)}); PDF, con el paquete 'pdftools'.
+El texto se guarda en forma canónica (UTF-8, saltos LF, sin BOM) junto con
+su \code{sha256}; el archivo original se guarda tal cual.
+}
+\details{
+Si falta Pandoc o 'pdftools' para algún archivo, no se importa ninguno y
+el error es \code{E_MISSING_DEPENDENCY}, con instrucciones en \code{details}.
+
+Con \code{format = "auto"} también importa imágenes (PNG, JPEG, GIF, WebP, BMP),
+audio (MP3, WAV, Ogg, Opus, FLAC, M4A) y video (MP4, WebM, Ogg, MOV). El
+archivo se copia a la carpeta de medios del proyecto (\code{\link[=qda_media_dir]{qda_media_dir()}}).
+Un audio o video se empareja con su transcripción: un archivo del mismo
+lote con el mismo nombre (\code{entrevista.mp4} y \code{entrevista.vtt}) o, si no lo
+hay, un \code{.vtt} o \code{.srt} con ese nombre en la misma carpeta. La
+transcripción queda como texto de la fuente, y las marcas de tiempo de un
+SRT o VTT, como puntos de sincronización (\code{\link[=qda_sync_points]{qda_sync_points()}}).
 }

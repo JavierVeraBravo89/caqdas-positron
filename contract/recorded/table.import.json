@@ -1,0 +1,71 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 42,
+    "method": "table.import",
+    "params": {
+      "spec": {
+        "path": "encuesta.csv",
+        "id_column": "id",
+        "text_columns": [
+          "respuesta"
+        ],
+        "variable_columns": [
+          {
+            "column": "edad",
+            "type": "Integer"
+          },
+          {
+            "column": "grupo",
+            "type": "Text"
+          }
+        ],
+        "source_naming": "per_cell"
+      }
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 42,
+    "result": {
+      "revision": 68,
+      "report": {
+        "cases_created": 0,
+        "cases_updated": 2,
+        "sources": [
+          {
+            "guid": "00000000-0000-4000-8000-000000000085",
+            "name": "P01 – respuesta",
+            "n_codepoints": 47,
+            "n_codings": 0,
+            "modified_at": "2026-11-28T12:00:00Z",
+            "kind": "text",
+            "original_format": "table-csv",
+            "case_guids": [
+              "00000000-0000-4000-8000-000000000077"
+            ]
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000086",
+            "name": "P02 – respuesta",
+            "n_codepoints": 44,
+            "n_codings": 0,
+            "modified_at": "2026-11-28T12:00:00Z",
+            "kind": "text",
+            "original_format": "table-csv",
+            "case_guids": [
+              "00000000-0000-4000-8000-000000000078"
+            ]
+          }
+        ],
+        "variables": [
+          "00000000-0000-4000-8000-000000000083",
+          "00000000-0000-4000-8000-000000000084"
+        ],
+        "skipped_rows": [
+
+        ]
+      }
+    }
+  }
+}

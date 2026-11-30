@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 43,
+    "id": 50,
     "method": "graph.list",
     "params": {
 
@@ -9,12 +9,12 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 43,
+    "id": 50,
     "result": {
-      "revision": 69,
+      "revision": 71,
       "graphs": [
         {
-          "guid": "00000000-0000-4000-8000-000000000091",
+          "guid": "00000000-0000-4000-8000-000000000095",
           "name": "Olvido y rutinas",
           "n_vertices": 4,
           "modified_at": "2026-11-28T12:00:00Z"

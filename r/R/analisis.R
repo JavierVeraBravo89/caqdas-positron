@@ -37,7 +37,7 @@ r_literal <- function(x) paste(deparse(x, width.cutoff = 500L, control = c("keep
 r_call <- function(fn, args) {
   args <- Filter(Negate(is.null), args)
   parts <- c("p", vapply(names(args), function(n) paste(n, "=", r_literal(args[[n]])), ""))
-  sprintf("caqdas::%s(%s)", fn, paste(parts, collapse = ", "))
+  sprintf("codifica::%s(%s)", fn, paste(parts, collapse = ", "))
 }
 
 norm_filter <- function(filter) {
@@ -63,17 +63,48 @@ filter_arg <- function(filter) {
 codings_base <- function(con) {
   df <- DBI::dbGetQuery(con,
     "SELECT k.guid AS coding_guid, k.selection_guid, s.source_guid, src.name AS source_name, k.code_guid,
-            s.start_pos AS start, s.end_pos AS \"end\", k.created_by AS user_guid, u.name AS user_name
+            s.start_pos AS start, s.end_pos AS \"end\", k.created_by AS user_guid, u.name AS user_name,
+            s.kind AS kind, s.start_ms AS start_ms, s.end_ms AS end_ms, s.x AS x, s.y AS y, s.w AS w, s.h AS h,
+            src.n_codepoints AS n_codepoints
      FROM coding k
      JOIN selection s ON s.guid = k.selection_guid AND s.deleted_at IS NULL
      JOIN source src ON src.guid = s.source_guid AND src.deleted_at IS NULL
      JOIN code c ON c.guid = k.code_guid AND c.deleted_at IS NULL
      JOIN \"user\" u ON u.guid = k.created_by
      WHERE k.deleted_at IS NULL
-     ORDER BY src.name, s.start_pos, s.end_pos, k.created_at, k.guid")
+     ORDER BY src.name, s.start_pos, s.end_pos, s.start_ms, s.end_ms, s.y, s.x, k.created_at, k.guid")
   df$start <- as.integer(df$start)
   df$end <- as.integer(df$end)
+  # Un intervalo de audio o video cuenta como el trozo de transcripción que
+  # cubre (si está sincronizada); una región de imagen no tiene texto. Sin
+  # texto, start = end = 0, y el tramo no entra en superposición ni cercanía
+  # de texto.
+  media <- which(df$kind != "text")
+  df$start[media] <- 0L
+  df$end[media] <- 0L
+  for (i in media[df$kind[media] == "time"]) {
+    rng <- time_to_text(sync_df(con, df$source_guid[i]), as.integer(df$n_codepoints[i]), df$start_ms[i], df$end_ms[i])
+    df$start[i] <- rng[1]; df$end[i] <- rng[2]
+  }
+  df$n_codepoints <- NULL
   df
+}
+
+# ¿Coocurren dos selecciones de la misma fuente? Para overlap: dos intervalos
+# se comparan por tiempo, dos regiones por área, y lo demás por el texto que
+# cubren. Para proximity, solo por texto.
+selection_gap_keep <- function(m, mode, dist) {
+  text_ok <- m$end.a > m$start.a & m$end.b > m$start.b
+  gap <- pmax(m$start.a, m$start.b) - pmin(m$end.a, m$end.b)
+  keep <- text_ok & (if (mode == "overlap") gap < 0 else gap <= dist)
+  if (mode == "overlap") {
+    tt <- m$kind.a == "time" & m$kind.b == "time"
+    keep[tt] <- (pmax(m$start_ms.a, m$start_ms.b) < pmin(m$end_ms.a, m$end_ms.b))[tt]
+    rr <- m$kind.a == "region" & m$kind.b == "region"
+    keep[rr] <- (pmax(m$x.a, m$x.b) < pmin(m$x.a + m$w.a, m$x.b + m$w.b) &
+                 pmax(m$y.a, m$y.b) < pmin(m$y.a + m$h.a, m$y.b + m$h.b))[rr]
+  }
+  keep & !is.na(keep)
 }
 
 # Codificación -> casos (por la fuente o por el tramo).
@@ -304,7 +335,7 @@ cooccurrence_impl <- function(con, filter = NULL, mode = "overlap", distance = N
   dist <- if (is.null(distance)) 100L else check_position(distance, "distance")
   d <- analysis_data(con, filter)
   units <- cooc_units(d, mode)
-  sel <- unique(d$cod[, c("selection_guid", "source_guid", "start", "end")])
+  sel <- unique(d$cod[, c("selection_guid", "source_guid", "start", "end", "kind", "start_ms", "end_ms", "x", "y", "w", "h")])
   cells <- list()
   set <- sort(d$set)
   for (i in seq_along(set)) for (j in seq_along(set)) {
@@ -316,9 +347,7 @@ cooccurrence_impl <- function(con, filter = NULL, mode = "overlap", distance = N
       sa <- sel[sel$selection_guid %in% units[[a]], , drop = FALSE]
       sb <- sel[sel$selection_guid %in% units[[b]], , drop = FALSE]
       m <- merge(sa, sb, by = "source_guid", suffixes = c(".a", ".b"))
-      gap <- pmax(m$start.a, m$start.b) - pmin(m$end.a, m$end.b)
-      keep <- if (mode == "overlap") gap < 0 else gap <= dist
-      m <- m[keep, , drop = FALSE]
+      m <- m[selection_gap_keep(m, mode, dist), , drop = FALSE]
       if (!nrow(m)) next
       key <- ifelse(m$selection_guid.a < m$selection_guid.b, paste(m$selection_guid.a, m$selection_guid.b),
                     paste(m$selection_guid.b, m$selection_guid.a))
@@ -406,7 +435,7 @@ network_impl <- function(con, filter = NULL, include = NULL, min_weight = NULL, 
 
 stopword_list <- function(lang) {
   if (identical(lang, "none")) return(character())
-  f <- system.file("stopwords", paste0(lang, ".txt"), package = "caqdas", mustWork = TRUE)
+  f <- system.file("stopwords", paste0(lang, ".txt"), package = "codifica", mustWork = TRUE)
   w <- readLines(f, encoding = "UTF-8", warn = FALSE)
   enc2utf8(w[nzchar(w)])
 }

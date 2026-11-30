@@ -81,7 +81,7 @@
           "pct_col": 100
         }
       ],
-      "r_call": "caqdas::qda_matrix(p, filter = list(code_guids = \"00000000-0000-4000-8000-000000000008\"), columns = \"case\")"
+      "r_call": "codifica::qda_matrix(p, filter = list(code_guids = \"00000000-0000-4000-8000-000000000008\"), columns = \"case\")"
     }
   }
 }

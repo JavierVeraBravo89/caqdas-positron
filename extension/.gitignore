@@ -3,3 +3,4 @@ out/
 *.vsix
 referencia/
 media/vendor/
+r-pkg/

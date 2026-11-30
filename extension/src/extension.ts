@@ -2,8 +2,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { bundledCore, coreStatus, installCore, installedCoreVersion } from './core/install';
 import { CoreHandle, CoreStartError, findRscript, rString, runR, startCore } from './core/process';
 import { findReferenceDir, loadReference } from './mock/reference';
+import { loadReferenceMedia, mediaKindOf } from './mock/stageB-medios';
 import { MockServer, startMockServer } from './mock/server';
 import { MockProject } from './mock/store';
 import { SessionSync } from './positron/sessionSync';
@@ -20,9 +22,13 @@ let client: QdaClient | undefined;
 /** Extensiones que se importan como planillas o como libro de códigos, en vez de como texto. */
 const TABLE_EXT = new Set(['.csv', '.tsv', '.xlsx', '.xls', '.ods']);
 const QDC_EXT = '.qdc';
+const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
+const AV_EXT = ['mp3', 'wav', 'ogg', 'oga', 'opus', 'flac', 'm4a', 'aac', 'weba', 'mp4', 'm4v', 'webm', 'ogv', 'mov'];
 const IMPORT_FILTERS = {
-  'Todo lo importable': ['txt', 'md', 'docx', 'odt', 'rtf', 'html', 'htm', 'pdf', 'srt', 'vtt', 'csv', 'tsv', 'xlsx', 'qdc'],
+  'Todo lo importable': ['txt', 'md', 'docx', 'odt', 'rtf', 'html', 'htm', 'pdf', 'srt', 'vtt', 'csv', 'tsv', 'xlsx', 'qdc', ...IMAGE_EXT, ...AV_EXT],
   'Documentos': ['txt', 'md', 'docx', 'odt', 'rtf', 'html', 'htm', 'pdf'],
+  'Imágenes': IMAGE_EXT,
+  'Audio y video (con su transcripción .vtt o .srt)': [...AV_EXT, 'vtt', 'srt'],
   'Transcripciones': ['srt', 'vtt', 'txt'],
   'Planillas y encuestas': ['csv', 'tsv', 'xlsx'],
   'Libro de códigos REFI-QDA': ['qdc'],
@@ -44,7 +50,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
   let project: (ProjectInfo & { mock: boolean }) | undefined;
   let unsubscribe: (() => void) | undefined;
 
-  const hub = new WebviewHub(ctx.extensionUri, (name, args) => hostAction(name, args));
+  const hub = new WebviewHub(ctx.extensionUri, (name, args, from) => hostAction(name, args, from));
   const codesView = vscode.window.createTreeView('qda.codes', { treeDataProvider: codes, dragAndDropController: codes, canSelectMany: true });
   const sourcesView = vscode.window.createTreeView('qda.sources', { treeDataProvider: sources, dragAndDropController: sources, canSelectMany: true });
   ctx.subscriptions.push(
@@ -136,10 +142,51 @@ export function activate(ctx: vscode.ExtensionContext): void {
     return found;
   };
 
+  /**
+   * Instala (o actualiza) el paquete R que viene dentro de la extensión.
+   * Devuelve true si quedó instalado.
+   */
+  const installBundledCore = async (rs: string): Promise<boolean> => {
+    const core = bundledCore(ctx.extensionPath);
+    if (!core) throw new Error('Esta copia de la extensión no trae el paquete R. Instálalo a mano: install.packages("codifica_<versión>.tar.gz", repos = NULL, type = "source").');
+    out.show(true);
+    out.appendLine(`Instalando codifica ${core.version} con ${rs}…`);
+    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `CAQDAS: instalando el paquete R codifica ${core.version} (la primera vez puede tardar unos minutos)…` }, async () => {
+      await installCore(rs, core, (chunk) => out.append(chunk));
+    });
+    coreChecked = rs;
+    vscode.window.showInformationMessage(`Paquete R codifica ${core.version} instalado.`);
+    return true;
+  };
+
+  /**
+   * Antes de usar el núcleo, mira si el paquete R está y si su versión es la
+   * que trae la extensión. Si falta o es antigua, ofrece instalarlo. Se revisa
+   * una vez por sesión y por Rscript.
+   */
+  let coreChecked: string | undefined;
+  const ensureCore = async (rs: string): Promise<void> => {
+    if (coreChecked === rs) return;
+    const core = bundledCore(ctx.extensionPath);
+    if (!core) { coreChecked = rs; return; }
+    const st = coreStatus(await installedCoreVersion(rs), core.version);
+    if (st.state === 'ok' || st.state === 'newer') { coreChecked = rs; return; }
+    const msg = st.state === 'missing'
+      ? 'El paquete R codifica no está instalado en este R. La extensión lo trae y puede instalarlo ahora (baja de CRAN las dependencias que falten).'
+      : `Este R tiene codifica ${st.installed}, y la extensión trae ${core.version}. Conviene actualizarlo.`;
+    const yes = st.state === 'missing' ? 'Instalar' : 'Actualizar';
+    const later = st.state === 'missing' ? undefined : 'Seguir con la versión instalada';
+    const pick = await vscode.window.showWarningMessage(msg, { modal: true }, ...[yes, later].filter((x): x is string => !!x));
+    if (pick === yes) { await installBundledCore(rs); return; }
+    if (pick === later) { coreChecked = rs; return; }
+    throw new Error('Sin el paquete R codifica no se puede abrir un proyecto. Puedes probar la interfaz con el simulador.');
+  };
+
   /** Abre (o crea) un archivo .qda con el núcleo R real. */
   const openWithCore = async (file: string, create?: string) => {
     await shutdown();
     const rs = await rscript();
+    await ensureCore(rs);
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'CAQDAS: iniciando el núcleo R…' }, async () => {
       core = await startCore(rs, {
         onExit: (code, stderr) => {
@@ -148,11 +195,11 @@ export function activate(ctx: vscode.ExtensionContext): void {
           void shutdown();
         },
       });
-      out.appendLine(`Núcleo caqdas ${core.packageVersion} en ${core.url} (pid ${core.pid}, ${rs}).`);
+      out.appendLine(`Núcleo codifica ${core.packageVersion} en ${core.url} (pid ${core.pid}, ${rs}).`);
       const norm = file.replace(/\\/g, '/');
       await attach(new QdaClient({ baseUrl: core.url, token: core.token }), file, {
         create,
-        syncCode: `if (requireNamespace("caqdas", quietly = TRUE)) caqdas::qda_sync(${rString(norm)})`,
+        syncCode: `if (requireNamespace("codifica", quietly = TRUE)) codifica::qda_sync(${rString(norm)})`,
       });
     });
   };
@@ -167,6 +214,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     maps: (args) => ['maps', { title: 'Mapas conceptuales', script: 'mapas.js', vendor: ['cytoscape'], args }],
     import: (args) => ['import', { title: 'Importar documentos', script: 'importar.js', args }],
     table: (args) => [`table:${args.path}`, { title: `Planilla: ${path.basename(args.path)}`, script: 'planilla.js', args }],
+    media: (args) => [`media:${args.guid}`, { title: args.name ?? 'Medio', script: 'medios.js', styles: ['medios.css'], args, resourceRoots: [args.root] }],
   };
   const openPanel = (kind: string, args?: any) => {
     need();
@@ -176,19 +224,54 @@ export function activate(ctx: vscode.ExtensionContext): void {
     hub.open(key, page);
   };
 
-  /** Reparte archivos: planillas al asistente, .qdc al libro de códigos, el resto a importar documentos. */
+  /**
+   * Reparte archivos: planillas al asistente, .qdc al libro de códigos,
+   * imágenes, audio y video (con su transcripción del mismo nombre) directo al
+   * núcleo, y el resto a importar documentos.
+   */
   async function routeImports(paths: string[]): Promise<void> {
     try {
       need();
+      const stem = (f: string) => path.basename(f, path.extname(f)).toLowerCase();
+      const media = paths.filter((f) => mediaKindOf(f));
+      const avStems = new Set(media.filter((f) => mediaKindOf(f) !== 'image').map(stem));
       const docsToImport: string[] = [];
       for (const f of paths) {
         const ext = path.extname(f).toLowerCase();
-        if (TABLE_EXT.has(ext)) openPanel('table', { path: f });
+        if (media.includes(f)) continue;
+        if (avStems.has(stem(f)) && !TABLE_EXT.has(ext) && ext !== QDC_EXT) media.push(f); // transcripción
+        else if (TABLE_EXT.has(ext)) openPanel('table', { path: f });
         else if (ext === QDC_EXT) await importQdc(f);
         else docsToImport.push(f);
       }
+      if (media.length) await importMediaFiles(media);
       if (docsToImport.length) openPanel('import', { paths: docsToImport });
     } catch (e) { showError(e); }
+  }
+
+  /** Importa imágenes, audio y video, y abre el primero en su visor. */
+  async function importMediaFiles(files: string[]): Promise<void> {
+    const c = need();
+    const r = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `CAQDAS: importando ${files.filter((f) => mediaKindOf(f)).length} archivo(s) de imagen, audio o video…` },
+      () => c.call('source.import', { paths: files }));
+    const rep = r.report;
+    for (const w of rep.warnings ?? []) out.appendLine(`${path.basename(w.path)}: ${w.message}`);
+    const lines = [
+      rep.imported.length ? `Importé ${rep.imported.map((s) => s.name).join(', ')}.` : 'No se importó ningún archivo.',
+      ...rep.skipped.map((s) => `Omití ${path.basename(s.path)}: ${s.reason}.`),
+      ...(rep.warnings ?? []).map((w) => w.message),
+    ];
+    const show = rep.skipped.length && !rep.imported.length ? vscode.window.showWarningMessage : vscode.window.showInformationMessage;
+    void show(lines.join(' '));
+    const first = rep.imported[0];
+    if (first) await openMedia(first.guid, first.name);
+  }
+
+  /** Abre una fuente de imagen, audio o video en su visor, opcionalmente en un lugar. */
+  async function openMedia(guid: Guid, name: string, focus?: unknown): Promise<void> {
+    const c = need();
+    const m = await c.call('source.media', { guid });
+    openPanel('media', { guid, name, root: path.dirname(m.media.path), focus });
   }
 
   async function importQdc(file?: string): Promise<void> {
@@ -212,7 +295,17 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.window.showInformationMessage(`Libro de códigos guardado en ${target.fsPath}. Se puede abrir en ATLAS.ti, MAXQDA, NVivo y otros programas compatibles con REFI-QDA.`);
   }
 
-  async function openPassage(guid: Guid, name: string, start?: number, end?: number): Promise<void> {
+  async function openPassage(guid: Guid, name: string, start?: number, end?: number, extra: { kind?: string; region?: unknown; time?: unknown } = {}): Promise<void> {
+    let kind = extra.kind;
+    if (!kind || kind === 'text') {
+      const s = client ? (await client.call('source.list', {})).sources.find((x) => x.guid === guid) : undefined;
+      if (s?.kind && s.kind !== 'text') kind = s.kind;
+    }
+    if (kind && kind !== 'text') {
+      const focus = extra.region ? { region: extra.region } : extra.time ? { time: extra.time } : start !== undefined ? { start, end, kind: 'text' } : undefined;
+      await openMedia(guid, name, focus);
+      return;
+    }
     const doc = await vscode.workspace.openTextDocument(sourceUri(guid, name));
     const ed = await vscode.window.showTextDocument(doc, { preview: false, viewColumn: vscode.ViewColumn.One });
     await docs.refresh([guid]);
@@ -238,14 +331,18 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   const rPrefix = () => {
     if (!project) return '';
-    if (project.mock) return `# Simulador: con un proyecto real, pon aquí la ruta de tu archivo .qda\np <- caqdas::qda_open('mi-proyecto.qda', user = ${rString(user())})`;
-    return `p <- caqdas::qda_open(${rString(project.path.replace(/\\/g, '/'))}, user = ${rString(user())})`;
+    if (project.mock) return `# Simulador: con un proyecto real, pon aquí la ruta de tu archivo .qda\np <- codifica::qda_open('mi-proyecto.qda', user = ${rString(user())})`;
+    return `p <- codifica::qda_open(${rString(project.path.replace(/\\/g, '/'))}, user = ${rString(user())})`;
   };
 
   // --------------------------------------------------------- acciones de página
 
-  async function hostAction(name: string, a: any): Promise<unknown> {
+  async function hostAction(name: string, a: any, from?: vscode.Webview): Promise<unknown> {
     switch (name) {
+      case 'mediaUri': {
+        const m = await need().call('source.media', { guid: a.guid });
+        return { media: m.media, uri: from ? from.asWebviewUri(vscode.Uri.file(m.media.path)).toString() : vscode.Uri.file(m.media.path).toString() };
+      }
       case 'context':
         return { connected: !!client, project: project ?? null, mock: !!project?.mock, rPrefix: rPrefix(), sessionSync: !!sync.code };
       case 'openPanel': openPanel(a.kind, a.args); return true;
@@ -301,7 +398,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
         vscode.window.showInformationMessage(`Gráfico guardado en ${t.fsPath}.`);
         return t.fsPath;
       }
-      case 'openPassage': await openPassage(a.source_guid, a.name ?? 'fuente', a.start, a.end); return true;
+      case 'openPassage': await openPassage(a.source_guid, a.name ?? 'fuente', a.start, a.end, { kind: a.kind, region: a.region, time: a.time }); return true;
       case 'pickTarget': return (await pickTarget()) ?? null;
       default: throw new Error(`Acción desconocida: ${name}`);
     }
@@ -335,10 +432,22 @@ export function activate(ctx: vscode.ExtensionContext): void {
       if (!target) return;
       const file = target.fsPath;
       const rs = await rscript();
+      await ensureCore(rs);
       await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'CAQDAS: creando el proyecto de ejemplo…' }, async () => {
-        await runR(rs, `if (file.exists(${rString(file.replace(/\\/g, '/'))})) file.remove(${rString(file.replace(/\\/g, '/'))}); invisible(caqdas::qda_example(${rString(file.replace(/\\/g, '/'))}, user = ${rString(user())}))`);
+        await runR(rs, `if (file.exists(${rString(file.replace(/\\/g, '/'))})) file.remove(${rString(file.replace(/\\/g, '/'))}); invisible(codifica::qda_example(${rString(file.replace(/\\/g, '/'))}, user = ${rString(user())}))`);
       });
       await openWithCore(file);
+    })),
+    vscode.commands.registerCommand('qda.installCore', guard(async () => {
+      const rs = await rscript();
+      const core = bundledCore(ctx.extensionPath);
+      const installed = await installedCoreVersion(rs);
+      if (core && installed) {
+        const st = coreStatus(installed, core.version);
+        const msg = st.state === 'ok' ? `codifica ${installed} ya está instalado en ${rs}. ¿Reinstalarlo?` : `Este R tiene codifica ${installed}; la extensión trae ${core.version}. ¿Instalar ${core.version}?`;
+        if (await vscode.window.showInformationMessage(msg, { modal: true }, 'Instalar') !== 'Instalar') return;
+      }
+      await installBundledCore(rs);
     })),
     vscode.commands.registerCommand('qda.mock.start', guard(async () => {
       let ref = findReferenceDir(ctx.extensionPath);
@@ -350,7 +459,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
       await shutdown();
       const proj = new MockProject();
       const refDir = ref;
-      proj.registerOpenable(refDir, (p) => loadReference(p, refDir));
+      proj.registerOpenable(refDir, (p) => { loadReference(p, refDir); loadReferenceMedia(p, path.join(refDir, 'medios')); });
       mock = await startMockServer({ project: proj });
       await attach(new QdaClient({ baseUrl: mock.url, token: mock.token }), refDir, { mock: true });
     })),
@@ -366,7 +475,16 @@ export function activate(ctx: vscode.ExtensionContext): void {
     })),
     vscode.commands.registerCommand('qda.disconnect', guard(shutdown)),
     vscode.commands.registerCommand('qda.refresh', guard(async () => { refreshTrees(); await docs.refresh(); hub.broadcast({ type: 'revision' }); })),
-    vscode.commands.registerCommand('qda.openSource', guard(async (guid: Guid, name: string) => openPassage(guid, name))),
+    vscode.commands.registerCommand('qda.openSource', guard(async (guid: Guid, name: string, kind?: string) => openPassage(guid, name, undefined, undefined, { kind }))),
+    vscode.commands.registerCommand('qda.panel.media', guard(async (s?: SourceSummary) => {
+      const c = need();
+      const list = (await c.call('source.list', {})).sources.filter((x) => x.kind && x.kind !== 'text');
+      const chosen = list.length === 1 ? list[0]
+        : (await vscode.window.showQuickPick(list.map((x) => ({ label: x.name, description: x.kind, src: x })), { placeHolder: 'Imagen, audio o video a abrir' }))?.src;
+      const pick = s && !Array.isArray(s) && s.guid ? s : chosen;
+      if (!pick) { if (!list.length) vscode.window.showInformationMessage('El proyecto no tiene imágenes, audios ni videos. Impórtalos desde el panel «Inicio».'); return; }
+      await openMedia(pick.guid, pick.name);
+    })),
     vscode.commands.registerCommand('qda.import', guard(async () => { await hostAction('importFiles', {}); })),
     vscode.commands.registerCommand('qda.importQdc', guard(() => importQdc())),
     vscode.commands.registerCommand('qda.exportQdc', guard(exportQdc)),

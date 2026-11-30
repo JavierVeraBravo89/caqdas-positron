@@ -1,7 +1,7 @@
 {
   "request": {
     "jsonrpc": "2.0",
-    "id": 45,
+    "id": 52,
     "method": "analysis.network",
     "params": {
       "filter": {
@@ -17,9 +17,9 @@
   },
   "response": {
     "jsonrpc": "2.0",
-    "id": 45,
+    "id": 52,
     "result": {
-      "revision": 69,
+      "revision": 71,
       "nodes": [
         {
           "id": "00000000-0000-4000-8000-000000000009",
@@ -48,7 +48,7 @@
           "directed": true
         }
       ],
-      "r_call": "caqdas::qda_network(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000009\", \"00000000-0000-4000-8000-000000000015\")), include = \"relation\")"
+      "r_call": "codifica::qda_network(p, filter = list(code_guids = c(\"00000000-0000-4000-8000-000000000009\", \"00000000-0000-4000-8000-000000000015\")), include = \"relation\")"
     }
   }
 }

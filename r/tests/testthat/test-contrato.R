@@ -1,14 +1,14 @@
 test_that("el contrato del paquete es el del repositorio", {
   repo <- testthat::test_path("..", "..", "..", "contract", "qda-rpc.openrpc.json")
   skip_if_not(file.exists(repo), "fuera del repositorio")
-  expect_identical(unname(tools::md5sum(repo)), unname(tools::md5sum(caqdas:::contract_path())))
+  expect_identical(unname(tools::md5sum(repo)), unname(tools::md5sum(codifica:::contract_path())))
   ref_repo <- testthat::test_path("..", "..", "..", "referencia")
   for (f in list.files(ref_repo, recursive = TRUE))
     expect_identical(unname(tools::md5sum(file.path(ref_repo, f))), unname(tools::md5sum(ref_file(f))), info = f)
 })
 
 test_that("el validador detecta incumplimientos", {
-  v <- caqdas:::json_validate
+  v <- codifica:::json_validate
   s <- list(`$ref` = "#/components/schemas/SourceSummary")
   ok <- list(guid = "00000000-0000-4000-8000-000000000001", name = "a", n_codepoints = 1L, n_codings = 0L,
              modified_at = "2026-11-28T12:00:00Z")
@@ -27,10 +27,13 @@ test_that("el validador detecta incumplimientos", {
 test_that("los m\u00e9todos implementados responden conforme al contrato", {
   d <- withr::local_tempdir()
   files <- qda_record_responses(d)
-  methods <- caqdas:::implemented_methods()
+  methods <- codifica:::implemented_methods()
   all <- vapply(qda_contract()$methods, `[[`, "", "name")
   expect_true(all(c(vapply(qda_contract()$methods[vapply(qda_contract()$methods, function(m) identical(m$`x-stage`, "0.1"), NA)],
                            `[[`, "", "name")) %in% methods))
+  # Los m\u00e9todos del contrato a\u00fan sin implementar responden -32601.
+  for (m in setdiff(all, methods))
+    expect_equal(rpc(m)$error$code, -32601L, info = m)
   checked <- character()
   for (m in methods) {
     f <- file.path(d, paste0(m, ".json"))
@@ -50,7 +53,7 @@ test_that("los m\u00e9todos implementados responden conforme al contrato", {
     code <- tools::file_path_sans_ext(basename(f))
     expect_identical(rec$response$error$message, code)
     expect_identical(rec$response$error$code, qda_contract()$components$errors[[code]]$code)
-    expect_length(caqdas:::json_validate(rec$response$error$data, list(`$ref` = "#/components/schemas/ErrorData")), 0)
+    expect_length(codifica:::json_validate(rec$response$error$data, list(`$ref` = "#/components/schemas/ErrorData")), 0)
   }
   # Las grabaciones son deterministas.
   d2 <- withr::local_tempdir()
@@ -62,7 +65,7 @@ test_that("los m\u00e9todos implementados responden conforme al contrato", {
 test_that("los m\u00e9todos del contrato a\u00fan sin implementar responden -32601", {
   local_ref_project()
   all <- vapply(qda_contract()$methods, `[[`, "", "name")
-  pending <- setdiff(all, caqdas:::implemented_methods())
+  pending <- setdiff(all, codifica:::implemented_methods())
   for (m in pending) {
     r <- rpc(m)
     expect_equal(r$error$code, -32601L, info = m)
@@ -115,7 +118,7 @@ test_that("el servidor HTTP atiende con clave, solo en local, y escribe la l\u00
   qda_example(f); qda_close()
   libs <- paste(.libPaths(), collapse = .Platform$path.sep)
   withr::local_envvar(QDA_TOKEN = token, R_LIBS = libs)
-  expr <- sprintf("caqdas::qda_serve(path = '%s', user = 'Servidor')", f)
+  expr <- sprintf("codifica::qda_serve(path = '%s', user = 'Servidor')", f)
   pid_file <- withr::local_tempfile()
   system2(rscript, c("-e", shQuote(expr)), stdout = out, stderr = FALSE, wait = FALSE)
   ready <- NULL

@@ -1,0 +1,158 @@
+name: Instalables
+
+# Construye el paquete R (tarball fuente) y la extensión (.vsix, con el paquete
+# R adentro), verifica que el build sea reproducible y que la instalación desde
+# la extensión funcione en Windows. Con una etiqueta vX.Y.Z deja además un
+# borrador de release con los archivos: publicarlo es una decisión humana.
+
+on:
+  pull_request:
+    paths: ['r/**', 'extension/**', 'contract/**', 'referencia/**', 'scripts/**', '.github/workflows/instalables.yml']
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LANG: C.UTF-8
+  NOT_CRAN: "true"
+  R_VERSION: "4.4.2"
+  NODE_VERSION: "22"
+
+jobs:
+  construir:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - id: v
+        name: Versión única
+        run: |
+          node scripts/version.js --check
+          echo "version=$(node -p "require('./extension/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ env.R_VERSION }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: r
+          extra-packages: any::rcmdcheck
+          needs: check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+        working-directory: extension
+      - name: Construir (con R CMD check --as-cran)
+        run: scripts/empaquetar.sh
+      - name: Pruebas de la extensión con el núcleo instalado
+        working-directory: extension
+        run: |
+          R CMD INSTALL ../dist/codifica_${{ steps.v.outputs.version }}.tar.gz
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalables-${{ steps.v.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+  reproducible:
+    needs: construir
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ env.R_VERSION }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: r
+          dependencies: '"hard"'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+        working-directory: extension
+      - run: scripts/empaquetar.sh --sin-check
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalables-${{ needs.construir.outputs.version }}
+          path: primero/
+      - name: Mismos bytes que el primer build
+        run: diff primero/SHA256SUMS dist/SHA256SUMS
+
+  windows:
+    needs: construir
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalables-${{ needs.construir.outputs.version }}
+          path: dist/
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ env.R_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Instalar en un R recién instalado (dependencias desde CRAN, sin Rtools)
+        working-directory: extension
+        shell: bash
+        env:
+          QDA_TEST_INSTALL_DEPS: "1"
+        run: |
+          npm ci
+          npm run build
+          node --test out/test/install.test.js
+      - name: Instalar como lo hace el comando de la extensión
+        working-directory: extension
+        shell: bash
+        run: |
+          lib="$RUNNER_TEMP/rlib"
+          echo "R_LIBS_USER=$lib" >> "$GITHUB_ENV"
+          node scripts/copiar-nucleo.js
+          R_LIBS_USER="$lib" node -e "
+            const i = require('./out/src/core/install'); const p = require('./out/src/core/process');
+            const rs = p.findRscript(); const core = i.bundledCore('.');
+            i.installCore(rs, core, (s) => process.stdout.write(s)).catch((e) => { console.error(e.message, e.stderr); process.exit(1); });"
+      - name: Núcleo real en Windows (abrir, codificar, sincronizar)
+        working-directory: extension
+        shell: bash
+        run: |
+          Rscript -e "quit(status = !requireNamespace('codifica', quietly = TRUE))"
+          node --test out/test/core.test.js
+
+  borrador-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [construir, reproducible, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalables-${{ needs.construir.outputs.version }}
+          path: dist/
+      - name: Borrador de release (no se publica solo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ needs.construir.outputs.version }}"
+          awk -v v="$v" '$0 ~ "^## " v {f=1; next} /^## /{f=0} f' CAMBIOS.md > notas.md
+          gh release create "v$v" dist/* --draft --title "Codifica $v" --notes-file notas.md

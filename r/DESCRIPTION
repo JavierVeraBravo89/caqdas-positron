@@ -1,6 +1,6 @@
-Package: caqdas
+Package: codifica
 Title: Núcleo de Análisis Cualitativo Asistido para R y Positron
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: person("Javier", "Vera Bravo", role = c("aut", "cre"),
     email = "98362690+javierverabravo@users.noreply.github.com")
 Description: Núcleo de un programa abierto de análisis cualitativo de datos.
@@ -27,8 +27,14 @@ Suggests:
     testthat (>= 3.0.0),
     withr,
     curl,
+    readxl,
+    pdftools,
+    xml2,
     writexl,
-    openxlsx
+    openxlsx,
+    av
+SystemRequirements: Pandoc (opcional, para Word, ODT, RTF y HTML; Positron
+    lo trae con Quarto)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1

@@ -1,6 +1,6 @@
 # Mapas conceptuales y relaciones entre códigos (contrato 0.2, etapa B: M1 y M2).
 
-g4 <- function() replicate(4, caqdas:::new_guid())
+g4 <- function() replicate(4, codifica:::new_guid())
 
 test_that("relaciones: crear, listar, evitar duplicados y actualizar", {
   local_ref_project()
@@ -139,7 +139,7 @@ test_that("mapas desde data.frame y en otro proyecto en solo lectura", {
 test_that("la migración 003 conserva los memos y acepta memos de mapas", {
   local_ref_project()
   con <- qda_project_con()
-  expect_equal(caqdas:::schema_version(con), caqdas:::latest_schema_version())
+  expect_equal(codifica:::schema_version(con), codifica:::latest_schema_version())
   expect_true(DBI::dbExistsTable(con, "note_link"))
   expect_equal(nrow(DBI::dbGetQuery(con, "PRAGMA foreign_key_check")), 0L)
   expect_equal(DBI::dbGetQuery(con, "PRAGMA foreign_keys")[[1]], 1L)
@@ -147,21 +147,26 @@ test_that("la migración 003 conserva los memos y acepta memos de mapas", {
 
 test_that("un proyecto de esquema 1 migra a 003 sin perder memos y admite memos de mapas", {
   f <- withr::local_tempfile(fileext = ".qda")
-  d <- withr::local_tempdir()
-  file.copy(system.file("migraciones", "001-esquema-inicial.sql", package = "caqdas"), d)
-  testthat::with_mocked_bindings({
-    qda_example(f)
-    qda_note_save("Memo previo", "texto", targets = list(list(type = "code", guid = code_guid("Olvido"))))
-    qda_close()
-  }, migrations_dir = function() d, .package = "caqdas")
+  file.copy(test_path("fixtures", "referencia-v1.qda"), f)
+  raw <- DBI::dbConnect(RSQLite::SQLite(), f)
+  expect_equal(DBI::dbGetQuery(raw, "PRAGMA user_version")[[1]], 1L)
+  u <- DBI::dbGetQuery(raw, 'SELECT guid FROM "user" LIMIT 1')$guid
+  ng <- "11111111-1111-4111-8111-111111111111"
+  DBI::dbExecute(raw, "INSERT INTO note (guid, title, text, created_by, created_at, modified_by, modified_at)
+                       VALUES (?, 'Memo previo', 'texto', ?, '2026-01-01T00:00:00Z', ?, '2026-01-01T00:00:00Z')",
+                 params = list(ng, u, u))
+  DBI::dbExecute(raw, "INSERT INTO note_link (note_guid, target_type, target_guid) SELECT ?, 'code', guid FROM code WHERE name = 'Olvido'",
+                 params = list(ng))
+  before <- DBI::dbGetQuery(raw, "SELECT note_guid, target_type, target_guid FROM note_link ORDER BY 1, 3")
+  DBI::dbDisconnect(raw)
+  expect_gt(nrow(before), 0L)
   qda_open(f, "Ana")
   withr::defer(qda_close())
   con <- qda_project_con()
-  expect_equal(caqdas:::schema_version(con), caqdas:::latest_schema_version())
+  expect_equal(codifica:::schema_version(con), codifica:::latest_schema_version())
   expect_equal(DBI::dbGetQuery(con, "PRAGMA foreign_keys")[[1]], 1L)
   expect_equal(nrow(DBI::dbGetQuery(con, "PRAGMA foreign_key_check")), 0L)
-  links <- DBI::dbGetQuery(con, "SELECT target_type FROM note_link")
-  expect_true("code" %in% links$target_type)
+  expect_equal(DBI::dbGetQuery(con, "SELECT note_guid, target_type, target_guid FROM note_link ORDER BY 1, 3"), before)
   g <- qda_graph_save("Mapa", list(list(target_type = "code", target_guid = code_guid("Olvido"), label = "O", x = 0, y = 0)))
   n <- qda_note_save("Sobre el mapa", "texto", targets = list(list(type = "graph", guid = g$guid)))
   expect_equal(n$targets[[1]]$type, "graph")

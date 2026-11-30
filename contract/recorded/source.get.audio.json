@@ -1,0 +1,78 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 60,
+    "method": "source.get",
+    "params": {
+      "guid": "00000000-0000-4000-8000-000000000099"
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 60,
+    "result": {
+      "revision": 79,
+      "source": {
+        "guid": "00000000-0000-4000-8000-000000000099",
+        "name": "M02-entrevista.wav",
+        "description": null,
+        "text": "Entrevistadora: ¿Cómo se acuerda de tomar la pastilla?\n\nParticipante: La dejo al lado del cepillo de dientes, así no se me olvida.\n\nParticipante: Cuando viajo es más difícil, ahí se me pasa.",
+        "sha256": "3f7608d27b68675bf74b65f1a5922d0efb18263373684a62b62da64cb0ffba5f",
+        "n_codepoints": 190,
+        "selections": [
+          {
+            "guid": "00000000-0000-4000-8000-000000000103",
+            "source_guid": "00000000-0000-4000-8000-000000000099",
+            "start": 0,
+            "end": 0,
+            "codings": [
+              {
+                "guid": "00000000-0000-4000-8000-000000000102",
+                "selection_guid": "00000000-0000-4000-8000-000000000103",
+                "code_guid": "00000000-0000-4000-8000-000000000015",
+                "origin": "human",
+                "created_by": "00000000-0000-4000-8000-000000000002",
+                "created_at": "2026-11-28T12:00:00Z"
+              }
+            ],
+            "created_by": "00000000-0000-4000-8000-000000000002",
+            "created_at": "2026-11-28T12:00:00Z",
+            "modified_by": "00000000-0000-4000-8000-000000000002",
+            "modified_at": "2026-11-28T12:00:00Z",
+            "kind": "time",
+            "time": {
+              "start_ms": 3500,
+              "end_ms": 8000
+            }
+          },
+          {
+            "guid": "00000000-0000-4000-8000-000000000105",
+            "source_guid": "00000000-0000-4000-8000-000000000099",
+            "start": 56,
+            "end": 130,
+            "codings": [
+              {
+                "guid": "00000000-0000-4000-8000-000000000104",
+                "selection_guid": "00000000-0000-4000-8000-000000000105",
+                "code_guid": "00000000-0000-4000-8000-000000000009",
+                "origin": "human",
+                "created_by": "00000000-0000-4000-8000-000000000002",
+                "created_at": "2026-11-28T12:00:00Z"
+              }
+            ],
+            "created_by": "00000000-0000-4000-8000-000000000002",
+            "created_at": "2026-11-28T12:00:00Z",
+            "modified_by": "00000000-0000-4000-8000-000000000002",
+            "modified_at": "2026-11-28T12:00:00Z"
+          }
+        ],
+        "created_by": "00000000-0000-4000-8000-000000000002",
+        "created_at": "2026-11-28T12:00:00Z",
+        "modified_by": "00000000-0000-4000-8000-000000000002",
+        "modified_at": "2026-11-28T12:00:00Z",
+        "kind": "audio",
+        "original_format": "wav"
+      }
+    }
+  }
+}

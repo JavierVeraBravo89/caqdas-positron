@@ -246,7 +246,7 @@
           "n_codepoints": 33
         }
       ],
-      "r_call": "caqdas::qda_frequencies(p, group_by = \"variable\", variable_guid = \"00000000-0000-4000-8000-000000000076\")"
+      "r_call": "codifica::qda_frequencies(p, group_by = \"variable\", variable_guid = \"00000000-0000-4000-8000-000000000076\")"
     }
   }
 }

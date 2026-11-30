@@ -8,7 +8,7 @@
 #      BEGIN y COMMIT del archivo se descartan);
 #   4. es idempotente: sin migraciones pendientes no hace nada.
 
-migrations_dir <- function() system.file("migraciones", package = "caqdas", mustWork = TRUE)
+migrations_dir <- function() system.file("migraciones", package = "codifica", mustWork = TRUE)
 
 list_migrations <- function(dir = migrations_dir()) {
   files <- list.files(dir, pattern = "^[0-9]{3}-.*\\.sql$", full.names = TRUE)

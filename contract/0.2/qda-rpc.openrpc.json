@@ -2869,7 +2869,7 @@
                   "n_codepoints": 412
                 }
               ],
-              "r_call": "caqdas::qda_frequencies(p)"
+              "r_call": "codifica::qda_frequencies(p)"
             }
           }
         }
@@ -3026,7 +3026,7 @@
                   "jaccard": 0.33
                 }
               ],
-              "r_call": "caqdas::qda_cooccurrence(p, mode = 'overlap')"
+              "r_call": "codifica::qda_cooccurrence(p, mode = 'overlap')"
             }
           }
         }

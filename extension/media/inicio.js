@@ -60,7 +60,7 @@
 
   function drawClosed() {
     add(app, 
-      h('h1', 'CAQDAS abierto'),
+      h('h1', 'Codifica'),
       h('p', 'Análisis cualitativo dentro de Positron. Todo se puede hacer con botones; el código R está siempre a mano si lo quieres.'),
       big('Nuevo proyecto', 'Crea un archivo .qda vacío', () => guard(() => host('command', { id: 'qda.newProject' }))),
       big('Abrir proyecto', 'Un archivo .qda existente', () => guard(() => host('command', { id: 'qda.openProject' }))),

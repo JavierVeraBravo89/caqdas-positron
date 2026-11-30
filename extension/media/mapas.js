@@ -182,7 +182,7 @@
         h('span.derecha',
           button('Imagen PNG', () => exportImage('png'), 'chico secundario'),
           button('Imagen SVG', () => exportImage('svg'), 'chico secundario'), ' ',
-          Q.rButton(() => `mapa <- caqdas::qda_graph(${Q.rLit(g.guid)}, p)\nmapa$vertices\nrelaciones <- caqdas::qda_relations(p = p)`,
+          Q.rButton(() => `mapa <- codifica::qda_graph(${Q.rLit(g.guid)}, p)\nmapa$vertices\nrelaciones <- codifica::qda_relations(p = p)`,
             'qda_graph() devuelve los vértices y aristas del mapa; qda_relations() las relaciones entre códigos.'))),
       h('div.mapa-cuerpo', h('div.paleta#paleta'), h('div#mapa'), h('div.inspector#inspector')));
     drawPalette();

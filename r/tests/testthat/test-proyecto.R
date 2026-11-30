@@ -1,7 +1,7 @@
 test_that("qda_create aplica todas las migraciones y deja el proyecto abierto", {
   f <- local_empty_project()
   info <- qda_project()
-  expect_equal(info$schema_version, caqdas:::latest_schema_version())
+  expect_equal(info$schema_version, codifica:::latest_schema_version())
   expect_false(info$read_only)
   expect_equal(info$revision, 0L)
   expect_match(info$project_guid, "^[0-9a-f-]{36}$")

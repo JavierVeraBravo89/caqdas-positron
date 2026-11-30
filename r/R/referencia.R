@@ -1,6 +1,6 @@
 # Proyecto sintético de referencia y respuestas grabadas (N14).
 
-reference_dir <- function() system.file("referencia", package = "caqdas", mustWork = TRUE)
+reference_dir <- function() system.file("referencia", package = "codifica", mustWork = TRUE)
 
 read_csv_utf8 <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, encoding = "UTF-8",
                                               na.strings = "")
@@ -56,8 +56,8 @@ qda_record_responses <- function(dir) {
   dir <- normalizePath(dir, winslash = "/")
   counter <- 0L
   old <- options(
-    caqdas.guid_fn = function() { counter <<- counter + 1L; sprintf("00000000-0000-4000-8000-%012d", counter) },
-    caqdas.now_fn = function() "2026-11-28T12:00:00Z"
+    codifica.guid_fn = function() { counter <<- counter + 1L; sprintf("00000000-0000-4000-8000-%012d", counter) },
+    codifica.now_fn = function() "2026-11-28T12:00:00Z"
   )
   work <- tempfile("grabacion")
   dir.create(work)
@@ -128,7 +128,24 @@ qda_record_responses <- function(dir) {
   call("coding.add", list(source_guid = "no-es-guid", start = 0L, end = 1L, code_guid = codes[["Olvido"]]),
        file = "errores/E_VALIDATION")
   record_analysis(call, src, codes)
+  # Importación (etapa A). Va al final para no mover las grabaciones de 0.1.
+  writeBin(charToRaw(enc2utf8(paste0("id;edad;grupo;respuesta\n",
+    "P01;34;A;Me cuesta acordarme de la pastilla de la noche.\n",
+    "P02;51;B;La tomo con el desayuno, nunca se me olvida.\n"))), "encuesta.csv")
+  call("source.importPreview", list(path = "fuentes/E01.txt"))
+  call("table.preview", list(path = "encuesta.csv"))
+  call("table.import", list(spec = list(path = "encuesta.csv", id_column = "id", text_columns = list("respuesta"),
+                                        variable_columns = list(list(column = "edad", type = "Integer"),
+                                                                list(column = "grupo", type = "Text")),
+                                        source_naming = "per_cell")))
+  call("codebook.exportQdc", list(path = "libro.qdc"))
+  call("codebook.importQdc", list(path = "libro.qdc"))
+  writeLines("x", "audio.xyz")
+  call("source.importPreview", list(path = "audio.xyz"), file = "errores/E_UNSUPPORTED_FORMAT")
+  file.create("vacio.txt")
+  call("source.importPreview", list(path = "vacio.txt"), file = "errores/E_EMPTY_IMPORT")
   record_maps(call, src, codes)
+  record_media(call, codes)
   invisible(written)
 }
 
@@ -202,5 +219,27 @@ record_maps <- function(call, src, codes) {
   tmp <- qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = "graph.save",
                            params = list(name = "Borrador", vertices = list(), edges = list())))$result$graph$guid
   call("graph.delete", list(guid = tmp))
+}
+
+# Multimedia (etapa B). Va al final para no mover las grabaciones anteriores.
+record_media <- function(call, codes) {
+  quiet <- function(method, params) qda_dispatch(list(jsonrpc = "2.0", id = 0L, method = method, params = params))$result
+  file.copy(file.path(reference_dir(), "medios"), ".", recursive = TRUE)
+  imp <- call("source.import", list(paths = list("medios/M01-sala-de-espera.png", "medios/M02-entrevista.wav",
+                                                 "medios/M02-entrevista.vtt")), file = "source.import.medios")
+  img <- imp$report$imported[[1]]$guid
+  aud <- imp$report$imported[[2]]$guid
+  call("source.media", list(guid = img))
+  call("source.media", list(guid = aud), file = "source.media.audio")
+  call("coding.addRegion", list(source_guid = img, code_guid = codes[["Rutinas y recordatorios"]],
+                                region = list(x = 130L, y = 30L, w = 100L, h = 120L)))
+  call("coding.addRegion", list(source_guid = aud, code_guid = codes[["Rutinas y recordatorios"]],
+                                time = list(start_ms = 3500L, end_ms = 8000L)), file = "coding.addRegion.tiempo")
+  quiet("coding.add", list(source_guid = aud, start = 56L, end = 130L, code_guid = codes[["Olvido"]]))
+  call("source.get", list(guid = aud), file = "source.get.audio")
+  call("sync.list", list(source_guid = aud))
+  call("sync.save", list(source_guid = aud, points = list(list(position = 0L, ms = 0L), list(position = 56L, ms = 3400L),
+                                                          list(position = 132L, ms = 8000L), list(position = 190L, ms = 12000L))))
+  call("segments.query", list(source_guids = list(img, aud)), file = "segments.query.medios")
   invisible()
 }

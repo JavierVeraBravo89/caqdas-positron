@@ -1,7 +1,7 @@
 /**
  * Ciclo de vida del proceso R dedicado (ítem X2, primera versión).
  *
- * Lanza `Rscript -e "caqdas::qda_serve()"` con QDA_TOKEN en el entorno, espera
+ * Lanza `Rscript -e "codifica::qda_serve()"` con QDA_TOKEN en el entorno, espera
  * la línea {"event":"qda-ready",...} en la salida estándar y devuelve la
  * dirección del servidor. El proceso se cierra con `stop()` o al salir.
  */
@@ -89,7 +89,7 @@ export function runR(rscript: string, code: string, timeoutMs = 120_000): Promis
 export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: (code: number | null, stderr: string) => void } = {}): Promise<CoreHandle> {
   const token = randomBytes(24).toString('hex');
   return new Promise((resolve, reject) => {
-    const child = spawn(rscript, ['-e', 'caqdas::qda_serve()'], {
+    const child = spawn(rscript, ['-e', 'codifica::qda_serve()'], {
       env: { ...process.env, QDA_TOKEN: token },
       windowsHide: true,
     });
@@ -118,7 +118,7 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
         const majorMinor = String(msg.protocol).split('.').slice(0, 2).join('.');
         if (!SUPPORTED_PROTOCOLS.includes(majorMinor)) {
           child.kill();
-          reject(new CoreStartError(`El núcleo habla el protocolo ${msg.protocol} y la extensión entiende ${SUPPORTED_PROTOCOLS.join(' y ')} (hasta ${PROTOCOL_VERSION}). Actualiza el paquete caqdas o la extensión.`));
+          reject(new CoreStartError(`El núcleo habla el protocolo ${msg.protocol} y la extensión entiende ${SUPPORTED_PROTOCOLS.join(' y ')} (hasta ${PROTOCOL_VERSION}). Actualiza el paquete codifica o la extensión.`));
           return;
         }
         resolve({
@@ -140,7 +140,7 @@ export function startCore(rscript: string, opts: { timeoutMs?: number; onExit?: 
       clearTimeout(timer);
       if (!ready) {
         const hint = /there is no package called|no hay paquete/i.test(stderr)
-          ? 'El paquete caqdas no está instalado en este R.'
+          ? 'El paquete codifica no está instalado en este R.'
           : lastLines(stderr) || `R terminó con código ${code} antes de estar listo.`;
         reject(new CoreStartError(hint, stderr));
       } else opts.onExit?.(code, stderr);

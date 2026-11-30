@@ -18,35 +18,45 @@
           "name": "E01.txt",
           "n_codepoints": 879,
           "n_codings": 7,
-          "modified_at": "2026-11-28T12:00:00Z"
+          "modified_at": "2026-11-28T12:00:00Z",
+          "kind": "text",
+          "original_format": "txt"
         },
         {
           "guid": "00000000-0000-4000-8000-000000000004",
           "name": "E02.txt",
           "n_codepoints": 770,
           "n_codings": 5,
-          "modified_at": "2026-11-28T12:00:00Z"
+          "modified_at": "2026-11-28T12:00:00Z",
+          "kind": "text",
+          "original_format": "txt"
         },
         {
           "guid": "00000000-0000-4000-8000-000000000005",
           "name": "E03.txt",
           "n_codepoints": 787,
           "n_codings": 4,
-          "modified_at": "2026-11-28T12:00:00Z"
+          "modified_at": "2026-11-28T12:00:00Z",
+          "kind": "text",
+          "original_format": "txt"
         },
         {
           "guid": "00000000-0000-4000-8000-000000000006",
           "name": "E04.txt",
           "n_codepoints": 778,
           "n_codings": 6,
-          "modified_at": "2026-11-28T12:00:00Z"
+          "modified_at": "2026-11-28T12:00:00Z",
+          "kind": "text",
+          "original_format": "txt"
         },
         {
           "guid": "00000000-0000-4000-8000-000000000007",
           "name": "X01-caracteres.txt",
           "n_codepoints": 190,
           "n_codings": 4,
-          "modified_at": "2026-11-28T12:00:00Z"
+          "modified_at": "2026-11-28T12:00:00Z",
+          "kind": "text",
+          "original_format": "txt"
         }
       ]
     }

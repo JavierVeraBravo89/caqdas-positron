@@ -13,7 +13,7 @@ test_that("frecuencias: sumar subcódigos, filtros y agrupación", {
   f0 <- qda_frequencies(filter = list(code_guids = code_guid("Barreras"), include_descendants = FALSE))
   expect_equal(f0$n_codings, sum(ref$codigo == "Barreras"))
   expect_equal(attr(f0, "r_call"), sprintf(
-    'caqdas::qda_frequencies(p, filter = list(code_guids = "%s", include_descendants = FALSE))', code_guid("Barreras")))
+    'codifica::qda_frequencies(p, filter = list(code_guids = "%s", include_descendants = FALSE))', code_guid("Barreras")))
   ol <- ref[ref$codigo == "Olvido", ]
   expect_equal(f$n_codepoints[f$code_name == "Olvido"], sum(ol$fin - ol$inicio))
   expect_equal(f$n_cases[f$code_name == "Olvido"], length(unique(ol$fuente[ol$fuente != "X01-caracteres.txt"])))
@@ -72,7 +72,7 @@ test_that("coocurrencia por superposici\u00f3n, cercan\u00eda, fuente y caso", {
   expect_equal(sc$n, c(1L, 1L))
   r <- rpc("analysis.cooccurrence", list(mode = "proximity", distance = 50L, include_pairs = TRUE))
   expect_length(qda_validate_result("analysis.cooccurrence", r$result), 0)
-  expect_equal(r$result$r_call, "caqdas::qda_cooccurrence(p, mode = \"proximity\", distance = 50, include_pairs = TRUE)")
+  expect_equal(r$result$r_call, "codifica::qda_cooccurrence(p, mode = \"proximity\", distance = 50, include_pairs = TRUE)")
   expect_error(qda_cooccurrence(mode = "otro"), class = "E_VALIDATION")
 })
 
