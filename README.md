@@ -29,7 +29,7 @@ Si la extensión no encuentra R, indica la ruta de `Rscript` (en Windows, `Rscri
 
 ```r
 install.packages(c("DBI", "RSQLite", "jsonlite", "httpuv", "openssl", "blob", "uuid"))
-install.packages("codifica_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("codifica_0.1.1.tar.gz", repos = NULL, type = "source")
 ```
 
 El paquete es solo código R, así que en Windows no necesita Rtools. Algunos formatos usan paquetes opcionales: `pdftools` para PDF, `readxl` para Excel, `xml2` para REFI-QDA, `av` para convertir audio y video; Word, ODT, RTF y HTML necesitan Pandoc, que Positron ya trae con Quarto. La extensión avisa cuál falta cuando hace falta.
@@ -41,7 +41,7 @@ Cada versión trae `SHA256SUMS`. En una terminal, en la carpeta de los archivos:
 ```sh
 sha256sum -c SHA256SUMS                     # Linux
 shasum -a 256 -c SHA256SUMS                 # macOS
-Get-FileHash codifica-0.1.0.vsix     # Windows (PowerShell), comparar a ojo
+Get-FileHash codifica-0.1.1.vsix     # Windows (PowerShell), comparar a ojo
 ```
 
 ## Para desarrollar

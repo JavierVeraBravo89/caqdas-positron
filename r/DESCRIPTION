@@ -1,6 +1,6 @@
 Package: codifica
 Title: Núcleo de Análisis Cualitativo Asistido para R y Positron
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: person("Javier", "Vera Bravo", role = c("aut", "cre"),
     email = "98362690+javierverabravo@users.noreply.github.com")
 Description: Núcleo de un programa abierto de análisis cualitativo de datos.

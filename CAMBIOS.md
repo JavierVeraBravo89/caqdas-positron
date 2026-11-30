@@ -2,6 +2,13 @@
 
 Una sola versión para la extensión y el paquete R. Cada entrada `## X.Y.Z` es la nota del borrador de release de esa etiqueta.
 
+## 0.1.1
+
+Une en una sola rama todo lo construido hasta ahora. Es la versión para la primera prueba en un Positron real.
+
+- Los instalables traen ahora el editor de mapas conceptuales y las relaciones entre códigos, que en los archivos 0.1.0 entregados no venían.
+- Sin cambios de esquema ni de contrato.
+
 ## 0.1.0
 
 Primera versión que se entrega como par de instalables. El paquete R se llama ahora `codifica` (antes `caqdas`, provisional) y la extensión, «Codifica»; las funciones mantienen el prefijo `qda_`.
