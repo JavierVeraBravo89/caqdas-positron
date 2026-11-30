@@ -8,7 +8,7 @@ abstract: >-
 authors:
   - family-names: "Vera Bravo"
     given-names: "Javier"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 repository-code: "https://github.com/javierverabravo89/caqdas-positron"
 keywords:
